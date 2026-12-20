@@ -3,12 +3,19 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @Environment(ReefWorld.self) private var world
     @Environment(\.scenePhase) private var scenePhase
     @State private var shakeShot: ShakeShot?
 
     var body: some View {
         Group {
-            if model.profile.onboardingDone {
+            if let page = Gallery.page {
+                GalleryPage(name: page)
+            } else if Gallery.launchRoute != nil {
+                GalleryRouteHost()
+            } else if case .today = Gallery.launch?.show {
+                GalleryRouteHost()
+            } else if model.profile.onboardingDone {
                 MainTabs()
                     .transition(.opacity)
             } else {
@@ -34,6 +41,9 @@ struct RootView: View {
                 model.tick()
             }
         }
+        .onChange(of: scenePhase, initial: true) { world.pause(.background, scenePhase != .active) }
+        .onChange(of: model.selectedTab, initial: true) { world.pause(.hiddenTab, ![.today, .reef].contains(model.selectedTab)) }
+        .onChange(of: model.celebration == nil, initial: true) { world.pause(.cover, model.celebration != nil) }
         .onChange(of: scenePhase) {
             if scenePhase == .active {
                 model.tick()

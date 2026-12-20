@@ -7,6 +7,7 @@ import UserNotifications
 @main
 struct SipApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    @State private var world = ReefWorld.fromLaunchArguments()
 
     var body: some Scene {
         WindowGroup { root }
@@ -15,6 +16,7 @@ struct SipApp: App {
     private var root: some View {
             RootView()
                 .environment(delegate.model)
+                .environment(world)
                 .onOpenURL { url in
                     if let link = DeepLink(url: url) { delegate.model.open(link) }
                 }
@@ -119,18 +121,21 @@ enum LaunchOptions {
     @MainActor
     static func makeModel() -> AppModel {
         let defaults = UserDefaults.standard
-        let fixture = defaults.string(forKey: "SipFixture")
+        // A Sip 2.0 screen id (`-SipFixture S0202`) names a Gallery entry, which names the data fixture (11.2).
+        let named = defaults.string(forKey: "SipFixture")
+        let entry = Gallery.launch
+        let fixture = entry?.fixture ?? named
         var clock: () -> Date = { Date() }
         let pinnedDefault: String? = switch fixture {
         case "figmaDay", "heatDay", "safety": "2026-12-13T16:10:00"
         case "lightDay": "2026-12-14T07:40:00"
         default: nil
         }
-        if let iso = defaults.string(forKey: "SipClock") ?? pinnedDefault, let pinned = localDate(iso) {
+        if let iso = defaults.string(forKey: "SipClock") ?? entry?.clock ?? pinnedDefault, let pinned = localDate(iso) {
             let launched = Date()
             clock = { pinned.addingTimeInterval(Date().timeIntervalSince(launched)) }
         }
-        let plus: Bool? = fixture == nil ? nil : defaults.object(forKey: "SipPlus").map { _ in defaults.bool(forKey: "SipPlus") }
+        let plus: Bool? = fixture == nil ? nil : defaults.object(forKey: "SipPlus").map { _ in defaults.bool(forKey: "SipPlus") } ?? entry?.plus
         let weather: WeatherSnapshot? = switch fixture {
         case nil, "fresh": nil
         case "heatDay": .curve(max: 33, humid: true)
@@ -145,7 +150,8 @@ enum LaunchOptions {
         }
         let model = AppModel(inMemory: fixture != nil, clock: clock, weatherFixture: weather, plusOverride: plus, partners: partners)
         if let fixture, fixture != "fresh" { Fixtures.seed(fixture, into: model) }
-        if fixture != nil { model.forceOffline = defaults.bool(forKey: "SipOffline") }
+        if fixture != nil { model.forceOffline = defaults.bool(forKey: "SipOffline") || entry?.offline == true }
+        if let entry { Gallery.apply(entry, to: model) }
         return model
     }
 

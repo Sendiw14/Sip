@@ -1,0 +1,142 @@
+import SipCore
+import SwiftUI
+
+/// The Gallery (upgrade prompt 11.2): every Sip 2.0 screen id is a launch fixture, so `-SipFixture S0203`
+/// opens that state, and `-SipGallery <page>` opens a design-system page. Never used by a normal launch.
+struct GalleryEntry {
+    enum Show {
+        case tab(AppTab)
+        case moment(Moment)
+        case route(Route)
+        case onboarding(Int)
+        /// Today with the post-log toast.
+        case toast
+        /// The goal-reached cover.
+        case celebration
+        /// Today's Day detail.
+        case today
+    }
+
+    var fixture = "figmaDay"
+    var clock: String?
+    var offline = false
+    var plus: Bool?
+    let show: Show
+    /// Set while the state the id draws does not exist yet; the entry shows the nearest built state.
+    var pending: String?
+}
+
+@MainActor
+enum Gallery {
+    static let night = "2026-12-13T21:30:00"
+
+    /// One entry per id of `design/sip2/screens.json`; `GalleryCatalogTests` fails if one is missing.
+    static let entries: [String: GalleryEntry] = [
+        "S0101": .init(fixture: "fresh", show: .onboarding(0)),
+        "S0102": .init(fixture: "fresh", show: .onboarding(1)),
+        "S0103": .init(fixture: "fresh", show: .onboarding(2)),
+        "S0104": .init(fixture: "fresh", show: .onboarding(3)),
+        "S0105": .init(show: .moment(.connectHealth)),
+        "S0106": .init(fixture: "fresh", show: .onboarding(5)),
+        "S0107": .init(fixture: "fresh", show: .onboarding(4)),
+        "S0201": .init(fixture: "newUser", clock: "2026-12-13T07:10:00", show: .tab(.today)),
+        "S0202": .init(show: .tab(.today)),
+        "S0203": .init(show: .tab(.today), pending: "hold to pour (U2)"),
+        "S0204": .init(show: .toast),
+        "S0205": .init(show: .celebration),
+        "S0206": .init(show: .tab(.today), pending: "dive on scroll (U2)"),
+        "S0207": .init(clock: night, show: .tab(.today)),
+        "S0208": .init(fixture: "heatDay", show: .tab(.today)),
+        "S0209": .init(fixture: "lightDay", show: .tab(.today)),
+        "S0210": .init(offline: true, show: .tab(.today)),
+        "S0301": .init(show: .moment(.log)),
+        "S0302": .init(show: .today, pending: "edit sheet opens from the Day row"),
+        "S0303": .init(show: .moment(.pour)),
+        "S0304": .init(show: .moment(.scan)),
+        "S0305": .init(show: .moment(.camera)),
+        "S0306": .init(show: .moment(.askSip)),
+        "S0307": .init(show: .moment(.run)),
+        "S0401": .init(show: .tab(.insights)),
+        "S0402": .init(fixture: "newUser", show: .tab(.insights)),
+        "S0403": .init(show: .today),
+        "S0404": .init(show: .route(.month)),
+        "S0405": .init(show: .moment(.recap)),
+        "S0406": .init(show: .route(.year)),
+        "S0407": .init(show: .route(.yearReef)),
+        "S0408": .init(show: .moment(.forecast)),
+        "S0409": .init(show: .moment(.energy)),
+        "S0410": .init(show: .tab(.search)),
+        "S0501": .init(show: .tab(.reef)),
+        "S0502": .init(clock: night, show: .tab(.reef)),
+        "S0503": .init(show: .tab(.reef), pending: "reef swim (U3)"),
+        "S0504": .init(fixture: "newUser", show: .tab(.reef)),
+        "S0505": .init(show: .route(.reefdex)),
+        "S0506": .init(show: .route(.species("blueTang"))),
+        "S0507": .init(show: .route(.themes)),
+        "S0601": .init(show: .route(.duo)),
+        "S0602": .init(fixture: "newUser", show: .route(.duo)),
+        "S0603": .init(show: .route(.invite)),
+        "S0604": .init(show: .route(.challenges)),
+        "S0605": .init(offline: true, show: .route(.duo)),
+        "S0606": .init(show: .route(.duo), pending: "splash sheet (U5)"),
+        "S0607": .init(show: .route(.pearls)),
+        "S0701": .init(show: .tab(.you)),
+        "S0702": .init(show: .route(.settings)),
+        "S0703": .init(show: .route(.goalBody)),
+        "S0704": .init(show: .route(.goalExplainer)),
+        "S0705": .init(show: .route(.drinkFactors)),
+        "S0706": .init(show: .route(.reminders)),
+        "S0707": .init(show: .route(.nudgeLimits)),
+        "S0708": .init(show: .route(.rhythm)),
+        "S0709": .init(show: .route(.drinks)),
+        "S0710": .init(show: .route(.editPreset(nil))),
+        "S0711": .init(show: .route(.units)),
+        "S0712": .init(show: .route(.shortcuts)),
+        "S0713": .init(show: .route(.privacy)),
+        "S0714": .init(show: .route(.privacyGlance)),
+        "S0715": .init(show: .route(.help)),
+        "S0801": .init(plus: false, show: .moment(.paywall)),
+        "S0802": .init(plus: true, show: .moment(.plusWelcome)),
+        "S0803": .init(show: .route(.share(.streak))),
+        "S0901": .init(show: .moment(.streakRisk)),
+        "S0902": .init(fixture: "safety", show: .moment(.safety)),
+        "S0903": .init(show: .route(.privacy), pending: "delete sheet opens from Privacy and data"),
+    ]
+
+    /// The entry named by `-SipFixture`, read once at launch.
+    static let launch: GalleryEntry? = UserDefaults.standard.string(forKey: "SipFixture").flatMap { entries[$0] }
+    /// `-SipGallery <page>`.
+    static let page: String? = UserDefaults.standard.string(forKey: "SipGallery")
+
+    static var launchRoute: Route? {
+        if case .route(let route) = launch?.show { return route }
+        return nil
+    }
+
+    static func apply(_ entry: GalleryEntry, to model: AppModel) {
+        switch entry.show {
+        case .tab(let tab): model.selectedTab = tab
+        case .moment(let moment): model.moment = moment
+        case .onboarding(let step): model.updateProfile { $0.onboardingStep = step }
+        case .toast: model.toast = Toast(message: "250 ml water logged", entryID: model.todayEntries.last?.id)
+        case .celebration: model.celebration = Celebration(reachedAt: model.now, countedML: model.goalML, streak: 12)
+        case .route, .today: break
+        }
+    }
+}
+
+/// A Gallery route shown as a pushed screen, as it appears after a tap.
+struct GalleryRouteHost: View {
+    @Environment(AppModel.self) private var model
+    @State private var path: [Route] = []
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            Color.clear.sipRoutes()
+        }
+        .onAppear {
+            if let route = Gallery.launchRoute { path = [route] }
+            else if case .today = Gallery.launch?.show { path = [.day(model.todayKey)] }
+        }
+    }
+}

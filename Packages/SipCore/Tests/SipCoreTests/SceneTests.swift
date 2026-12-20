@@ -117,3 +117,47 @@ import Testing
         #expect(abs(RGBA.contrast(RGBA(hex: 0xFFFFFF), RGBA(hex: 0x0B57D0)) - 6.39) < 0.05)
     }
 }
+
+@Suite struct ReefFlockTests {
+    private let found: Set<String> = ["blueTang", "clownFish", "goldenKoi", "moonJelly"]
+
+    @Test func sameSeedAndStateGiveTheSamePositions() {
+        var a = ReefFlock(seed: 42, fishCount: 12, foundIDs: found, cap: 24)
+        var b = ReefFlock(seed: 42, fishCount: 12, foundIDs: found, cap: 24)
+        #expect(a == b)
+        // Different frame pacing, same total time: identical worlds.
+        for _ in 0..<300 { a.advance(by: 1 / 60) }
+        for _ in 0..<150 { b.advance(by: 1 / 30) }
+        #expect(a == b)
+        let c = ReefFlock(seed: 43, fishCount: 12, foundIDs: found, cap: 24)
+        #expect(c.creatures.map(\.x) != ReefFlock(seed: 42, fishCount: 12, foundIDs: found, cap: 24).creatures.map(\.x))
+    }
+
+    @Test func notAdvancingIsPaused() {
+        var a = ReefFlock(seed: 1, fishCount: 6, foundIDs: found, cap: 24)
+        let start = a
+        #expect(a.advance(by: 0) == 0)
+        #expect(a == start)
+        #expect(a.advance(by: 1 / 120) == 0, "less than one step carries over")
+        #expect(a.creatures == start.creatures)
+    }
+
+    @Test func fishStayInsideTheWorldAndNearTheirBand() {
+        var a = ReefFlock(seed: 9, fishCount: 24, foundIDs: found, cap: 24)
+        for _ in 0..<(60 * 60) { a.advance(by: 1 / 60) }
+        for c in a.creatures {
+            #expect(c.x > -0.1 && c.x < 1.1)
+            #expect(c.depth > c.band.lowerBound - 0.1 && c.depth < c.band.upperBound + 0.1)
+            #expect(abs(c.tilt) <= 0.1746)
+        }
+    }
+
+    @Test func buildsFromTheReefEngineState() {
+        let a = ReefFlock(seed: 1, fishCount: 40, foundIDs: ["blueTang", "moonJelly"], cap: 24)
+        #expect(a.creatures.filter { $0.kind == .fish }.count == 24)
+        #expect(a.creatures.filter { $0.kind == .jelly }.count == 1)
+        #expect(Set(a.creatures.filter { $0.kind == .fish }.map(\.speciesID)) == ["blueTang"])
+        let empty = ReefFlock(seed: 1, fishCount: 3, foundIDs: [], cap: 24)
+        #expect(empty.creatures.map(\.speciesID) == Array(repeating: ReefCatalog.species[0].id, count: 3))
+    }
+}

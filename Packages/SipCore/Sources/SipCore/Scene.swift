@@ -163,6 +163,21 @@ public struct SceneLighting: Equatable, Sendable {
         sky: [RGBA(hex: 0x5A6BB8), .lerp(RGBA(hex: 0x5A6BB8), RGBA(hex: 0xFFD9B8), 0.28 / 0.45), RGBA(hex: 0xFFD9B8), RGBA(hex: 0xFFD9B8)],
         glow: RGBA(hex: 0xFFB98A, alpha: 0.8), starOpacity: 0.3, cloudOpacity: 0.5, moonOpacity: 0.3, shaftStrength: 0.6,
         nightWash: 0.15, chromeOnDark: 1, reef: zip(reefDay, reefNight).map { RGBA.lerp($0, $1, 0.5) }, heat: 0)
+
+    /// Reef themes `[derived]` (ND-06): the same art, hue and shaft strength shifted. Shown in the Gallery for approval.
+    public static let kelpForest: SceneLighting = {
+        var l = day
+        l.reef = [RGBA(hex: 0x1F9E86), RGBA(hex: 0x167A68), RGBA(hex: 0x0E5547), RGBA(hex: 0x063028)]
+        l.shaftStrength = 0.7
+        return l
+    }()
+
+    public static let lagoon: SceneLighting = {
+        var l = day
+        l.reef = [RGBA(hex: 0x4FC6F2), RGBA(hex: 0x2CA2E2), RGBA(hex: 0x1A7DC9), RGBA(hex: 0x0E5098)]
+        l.shaftStrength = 1
+        return l
+    }()
 }
 
 /// Turns local time, the Appearance setting and the hot-day flag into a lighting (D-18).
