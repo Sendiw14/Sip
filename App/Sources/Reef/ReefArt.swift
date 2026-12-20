@@ -17,7 +17,9 @@ struct SeededRandom {
     mutating func range(_ a: Double, _ b: Double) -> Double { a + (b - a) * next() }
 }
 
-/// Original parametric fish and coral, drawn in code (N-12).
+/// Original parametric fish and coral, drawn in code (N-12). The fish is the fallback for species without
+/// Sip 2.0 art (D-23), drawn to the paper-cut rules of 6.6: flat fills, one light from above, a darker fin layer,
+/// no outlines.
 enum ReefArt {
     static func drawFish(_ species: Species, in ctx: inout GraphicsContext, at p: CGPoint, length: CGFloat,
                          facingRight: Bool, wag: Double, silhouette: Bool = false) {
@@ -27,7 +29,7 @@ enum ReefArt {
         let heightRatio: CGFloat = [0.4, 0.62, 0.3][min(max(species.shape, 0), 2)]
         let bodyH = length * heightRatio
         let bodyColor = silhouette ? Color.black.opacity(0.25) : Color(hex: species.bodyHex)
-        let finColor = silhouette ? Color.black.opacity(0.2) : Color(hex: species.finHex)
+        let finColor = silhouette ? Color.black.opacity(0.2) : Color(hex: species.finHex).mix(with: .black, by: 0.18)
 
         let tailX = -length * 0.42
         let swing = CGFloat(sin(wag)) * bodyH * 0.25
@@ -50,6 +52,9 @@ enum ReefArt {
         if !silhouette {
             var band = c
             band.clip(to: body)
+            // The one light from above: a soft highlight over the top of the body.
+            band.fill(Path(ellipseIn: CGRect(x: -length * 0.36, y: -bodyH * 0.5, width: length * 0.72, height: bodyH * 0.5)),
+                      with: .color(.white.opacity(0.18)))
             band.fill(Path(CGRect(x: -length * 0.05, y: -bodyH, width: length * 0.1, height: bodyH * 2)),
                       with: .color(finColor.opacity(0.85)))
             c.fill(Path(ellipseIn: CGRect(x: length * 0.22, y: -bodyH * 0.18, width: length * 0.1, height: length * 0.1)),
