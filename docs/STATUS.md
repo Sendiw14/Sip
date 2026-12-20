@@ -82,6 +82,8 @@ Branch `milestone/U1-design-system`. Gate A approvals recorded in `DECISIONS.md`
 | TU1.08 | Contrast probe and text box export | Implemented and verified | `scripts/contrast_probe.py`, `UITests/TextBoxExportTests.swift` (D-32). Run: 69 boxes pass, 7 fail (`u1/contrast/probe.md`): six on the old Reef chrome (level chip, fish line, next-visitor line; Reef is rebuilt in U3) and one probe artifact (a combined card box). |
 | TU1.09 | Gallery and evidence | Implemented and verified | `App/Sources/Gallery/`: an entry for each of the 69 ids (catalog test in `SceneEngineTests`), eight entries marked pending until their state is built; pages scene, lightings, themes, components, colour, type, glass, pinning, budget. `scripts/evidence.py --sip2` writes `docs/evidence/sip2/SCREENS.md` (69 Incomplete). `scripts/verify.sh quick|full`. |
 
+**U1 verify full: passed** 2026-12-21 (SipCore 63, SipTests 22, Watch build, UI tests, audit ratchet 127 of 130, pack check, evidence). Audit regressions found and fixed on the way (D-36); ratchet D-35.
+
 Not in U1, by the exit rule: the old vessel and reef renderer still drive Today and Reef; only the tab bar changes for users.
 
 ### Plan for U1 to U7

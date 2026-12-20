@@ -74,14 +74,15 @@ struct SipChip: View {
             .padding(.horizontal, typeSize.isAccessibilitySize ? SipSpace.s : SipSpace.l)
             .frame(maxWidth: fill ? .infinity : nil, minHeight: 44)
             .foregroundStyle(selected ? Color.white : SipColor.textPrimary)
-            .background(selected ? SipColor.action : SipColor.textPrimary.opacity(0.06), in: .capsule)
+            // Opaque: ink at 6 percent failed the audit over the log sheet's tinted background (U1).
+            .background(selected ? SipColor.action : SipColor.surfaceRaised, in: .capsule)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
-/// Stat card: soft card, radius 22.
+/// Stat card, radius 22. Keeps `surfaceRaised`: `cardSoft` lowered the contrast of system bordered buttons on it (U1).
 struct SipCard<Content: View>: View {
     var padding: CGFloat = SipSpace.l
     @ViewBuilder let content: Content
@@ -90,7 +91,7 @@ struct SipCard<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(SipColor.cardSoft, in: .rect(cornerRadius: SipRadius.listCard))
+            .background(SipColor.surfaceRaised, in: .rect(cornerRadius: SipRadius.listCard))
     }
 }
 

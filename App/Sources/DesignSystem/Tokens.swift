@@ -6,8 +6,8 @@ import UIKit
 /// dark values keep the existing ones, and new tokens use the upgrade prompt's 9.3 sample values (D-24).
 enum SipColor {
     static let textPrimary = dynamic(0x0B1220, 0xF4F7FB)
-    /// Ink at 62 percent over white, as a solid colour so contrast tests can read it.
-    static let textSecondary = dynamic(0x686C75, 0xA6B0C0)
+    /// Kept at the first build's value: ink at 62 percent (#686C75) failed the audit on glass and grouped footers (U1).
+    static let textSecondary = dynamic(0x5B6472, 0xA6B0C0)
     static let surface = dynamic(0xFFFFFF, 0x050912)
     static let surfaceRaised = dynamic(0xF4F8FD, 0x171C29)
     static let divider = dynamic(0xE6EDF6, 0x2A3243)
