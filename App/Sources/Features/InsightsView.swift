@@ -6,20 +6,35 @@ import SwiftUI
 struct InsightsView: View {
     @Environment(AppModel.self) private var model
     @State private var period: Period = .week
+    @State private var query = ""
+    @State private var scope: SearchResults.Scope = .week
 
     enum Period: String, CaseIterable { case week = "Week", month = "Month" }
 
     var body: some View {
+        @Bindable var model = model
         NavigationStack {
-            ScrollView {
-                if model.daysOfData < SipConfig.minDaysForInsights.value {
-                    firstWeek
+            Group {
+                if model.searchActive || !query.isEmpty {
+                    SearchResults(query: query, scope: scope)
                 } else {
-                    content
+                    ScrollView {
+                        if model.daysOfData < SipConfig.minDaysForInsights.value {
+                            firstWeek
+                        } else {
+                            content
+                        }
+                    }
+                    .scrollEdgeEffectStyle(.soft, for: .bottom)
                 }
             }
             .background(SipColor.surface)
             .navigationTitle("Insights")
+            // Pull down to reveal search (D-16 changed); the search tab is gone.
+            .searchable(text: $query, isPresented: $model.searchActive, prompt: "Drinks and notes")
+            .searchScopes($scope) {
+                ForEach(SearchResults.Scope.allCases, id: \.self) { Text($0.rawValue) }
+            }
             .sipRoutes()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

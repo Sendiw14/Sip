@@ -10,7 +10,7 @@ import UIKit
 import UserNotifications
 import WidgetKit
 
-enum AppTab: Hashable { case today, insights, reef, you, search }
+enum AppTab: Hashable { case today, insights, reef, you }
 
 struct Toast: Identifiable, Equatable {
     let id = UUID()
@@ -55,6 +55,8 @@ final class AppModel {
     var toast: Toast?
     var celebration: Celebration?
     var selectedTab: AppTab = .today
+    /// Search lives on the Insights root (D-16 changed).
+    var searchActive = false
     var moment: Moment?
     var logDayKey: String?
     var notificationStatus: UNAuthorizationStatus = .notDetermined

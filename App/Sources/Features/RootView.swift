@@ -3,12 +3,19 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @Environment(ReefWorld.self) private var world
     @Environment(\.scenePhase) private var scenePhase
     @State private var shakeShot: ShakeShot?
 
     var body: some View {
         Group {
-            if model.profile.onboardingDone {
+            if let page = Gallery.page {
+                GalleryPage(name: page)
+            } else if Gallery.launchRoute != nil {
+                GalleryRouteHost()
+            } else if case .today = Gallery.launch?.show {
+                GalleryRouteHost()
+            } else if model.profile.onboardingDone {
                 MainTabs()
                     .transition(.opacity)
             } else {
@@ -34,6 +41,9 @@ struct RootView: View {
                 model.tick()
             }
         }
+        .onChange(of: scenePhase, initial: true) { world.pause(.background, scenePhase != .active) }
+        .onChange(of: model.selectedTab, initial: true) { world.pause(.hiddenTab, ![.today, .reef].contains(model.selectedTab)) }
+        .onChange(of: model.celebration == nil, initial: true) { world.pause(.cover, model.celebration != nil) }
         .onChange(of: scenePhase) {
             if scenePhase == .active {
                 model.tick()
@@ -73,7 +83,6 @@ struct MainTabs: View {
             Tab("Insights", systemImage: "chart.bar.fill", value: AppTab.insights) { InsightsView() }
             Tab("Reef", systemImage: "fish.fill", value: AppTab.reef) { ReefView() }
             Tab("You", systemImage: "person.fill", value: AppTab.you) { YouView() }
-            Tab(value: AppTab.search, role: .search) { SearchView() }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .sensoryFeedback(.impact(weight: .light), trigger: model.logCount)
@@ -100,19 +109,20 @@ struct ToastHost: View {
         ZStack {
             if let toast = model.toast {
                 HStack(spacing: SipSpace.m) {
-                    Image(systemName: "fish.fill").foregroundStyle(SipColor.accentWater).accessibilityHidden(true)
-                    Text(toast.message).font(.subheadline.weight(.semibold)).foregroundStyle(SipColor.textPrimary)
+                    IconTile(symbol: "drop.fill", accent: SipColor.action, size: SipSize.iconTileSmall)
+                    Text(toast.message).sipText(.rowTitleSmall).foregroundStyle(SipColor.ink)
                         .lineLimit(2)
                     Spacer(minLength: 0)
                     if let id = toast.entryID {
                         Button("Undo") { withAnimation(SipMotion.tap) { model.undo(id) } }
-                            .font(.subheadline.weight(.bold))
+                            .sipText(.button).foregroundStyle(SipColor.action)
                             .frame(minWidth: 44, minHeight: 44)
                             .accessibilityIdentifier("04b.undo")
                     }
                 }
-                .padding(.leading, SipSpace.l).padding(.trailing, SipSpace.s)
-                .glassEffect(.regular, in: .rect(cornerRadius: 22))
+                .padding(.leading, SipSpace.s).padding(.trailing, SipSpace.s).padding(.vertical, SipSpace.s)
+                // glass.lightSolid: ink text passes 4.5:1 over anything behind it (F-03).
+                .sipGlass(.lightSolid, in: .capsule)
                 .padding(.horizontal, SipSpace.margin)
                 .padding(.bottom, 70)
                 .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))

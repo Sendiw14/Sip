@@ -1,0 +1,136 @@
+import Foundation
+
+/// Deterministic random numbers (SplitMix64), so the reef looks the same after relaunch (master 10.6).
+public struct SplitMix: Sendable, Equatable {
+    private var state: UInt64
+    public init(seed: UInt64) { state = seed &+ 0x9E37_79B9_7F4A_7C15 }
+
+    public mutating func next() -> Double {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return Double((z ^ (z >> 31)) >> 11) / Double(1 << 53)
+    }
+
+    public mutating func range(_ a: Double, _ b: Double) -> Double { a + (b - a) * next() }
+}
+
+/// The creatures of the shared reef world and their flocking step (upgrade prompt 6.5).
+/// World units: x from 0 (left) to 1 (right), depth from 0 (surface) to 1 (sand). The view maps them to points.
+public struct ReefFlock: Sendable, Equatable {
+    public enum Kind: Sendable, Equatable { case fish, jelly }
+
+    public struct Creature: Sendable, Equatable, Identifiable {
+        public let id: Int
+        public let speciesID: String
+        public let kind: Kind
+        /// Length relative to the species' drawn width, 0.8 to 1.1, so a shoal is not identical.
+        public let scale: Double
+        public let band: ClosedRange<Double>
+        public var x: Double
+        public var depth: Double
+        public var vx: Double
+        public var vy: Double
+        /// Advances with speed; drives the tail beat or the bell pulse.
+        public var phase: Double
+
+        public var facingRight: Bool { vx >= 0 }
+        /// Climb angle in radians, limited to 10 degrees (6.6).
+        public var tilt: Double { max(-0.1745, min(0.1745, atan2(vy, abs(vx) + 1e-9))) }
+        public var speed: Double { (vx * vx + vy * vy).squareRoot() }
+    }
+
+    /// Fixed step so the same seed and state give the same positions whatever the frame rate.
+    public static let step = 1.0 / 60.0
+    public static let jellyID = "moonJelly"
+
+    public private(set) var creatures: [Creature]
+    public private(set) var time: Double = 0
+    private var rng: SplitMix
+    private var carry: Double = 0
+
+    /// One fish per counted glass up to `cap`, each a found species in turn, plus the jelly when found.
+    public init(seed: UInt64, fishCount: Int, foundIDs: Set<String>, cap: Int) {
+        var rng = SplitMix(seed: seed)
+        let pool = ReefCatalog.species.map(\.id).filter { foundIDs.contains($0) && $0 != Self.jellyID }
+        let species = pool.isEmpty ? [ReefCatalog.species[0].id] : pool
+        var list: [Creature] = []
+        for i in 0..<max(0, min(fishCount, cap)) {
+            let top = rng.range(0.30, 0.62)
+            let band = top...(top + 0.14)
+            let heading = rng.next() > 0.5 ? 1.0 : -1.0
+            list.append(Creature(id: i, speciesID: species[i % species.count], kind: .fish, scale: rng.range(0.8, 1.1), band: band,
+                                 x: rng.range(0.05, 0.95), depth: rng.range(band.lowerBound, band.upperBound),
+                                 vx: heading * rng.range(0.05, 0.09), vy: 0, phase: rng.range(0, 2 * .pi)))
+        }
+        if foundIDs.contains(Self.jellyID) {
+            list.append(Creature(id: list.count, speciesID: Self.jellyID, kind: .jelly, scale: 1, band: 0.18...0.40,
+                                 x: rng.range(0.2, 0.8), depth: rng.range(0.22, 0.36), vx: 0, vy: 0, phase: 0))
+        }
+        creatures = list
+        self.rng = rng
+    }
+
+    /// Advances the world by `dt` seconds in fixed steps. Returns the number of steps taken.
+    @discardableResult
+    public mutating func advance(by dt: Double) -> Int {
+        carry += max(0, min(dt, 0.25))
+        var n = 0
+        while carry >= Self.step {
+            tick()
+            carry -= Self.step
+            n += 1
+        }
+        return n
+    }
+
+    private mutating func tick() {
+        let dt = Self.step
+        time += dt
+        let fish = creatures.indices.filter { creatures[$0].kind == .fish }
+        var next = creatures
+        for i in fish {
+            let c = creatures[i]
+            var (sx, sy, ax, ay, cx, cy, count) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+            for j in fish where j != i {
+                let o = creatures[j]
+                let dx = c.x - o.x, dy = c.depth - o.depth
+                let d2 = dx * dx + dy * dy
+                guard d2 < 0.04 else { continue }  // neighbours within 0.2
+                if d2 < 0.0036 { sx += dx / (d2 + 1e-4); sy += dy / (d2 + 1e-4) }  // separation inside 0.06
+                if o.speciesID == c.speciesID { ax += o.vx; ay += o.vy; cx += o.x; cy += o.depth; count += 1 }
+            }
+            var fx = sx * 0.00002, fy = sy * 0.00002
+            if count > 0 {
+                fx += (ax / count - c.vx) * 0.6 + (cx / count - c.x) * 0.25
+                fy += (ay / count - c.vy) * 0.6 + (cy / count - c.depth) * 0.25
+            }
+            fx += rng.range(-0.02, 0.02)  // wander
+            fy += rng.range(-0.02, 0.02)
+            if c.x < 0.04 { fx += 0.3 } else if c.x > 0.96 { fx -= 0.3 }  // bounds
+            if c.depth < c.band.lowerBound { fy += 0.2 } else if c.depth > c.band.upperBound { fy -= 0.2 }  // depth band
+            var vx = c.vx + fx * dt, vy = c.vy + fy * dt
+            let speed = (vx * vx + vy * vy).squareRoot()
+            let limited = min(max(speed, 0.04), 0.11)
+            if speed > 0 { vx *= limited / speed; vy *= limited / speed }
+            vy = max(-0.03, min(0.03, vy))
+            next[i].vx = vx
+            next[i].vy = vy
+            next[i].x = c.x + vx * dt
+            next[i].depth = c.depth + vy * dt
+            // Tail beat: 2 to 3.5 beats a second, faster with speed (6.6).
+            next[i].phase = c.phase + 2 * .pi * (2 + 1.5 * (limited - 0.04) / 0.07) * dt
+        }
+        for i in creatures.indices where creatures[i].kind == .jelly {
+            // A pulse every 2.4 s lifts the jelly; it sinks slowly between.
+            var c = creatures[i]
+            c.phase = (c.phase + dt / 2.4).truncatingRemainder(dividingBy: 1)
+            let lift = c.phase < 0.25 ? -0.03 : 0.008
+            c.depth = min(max(c.depth + lift * dt, c.band.lowerBound), c.band.upperBound)
+            c.x += sin(time * 0.2 + Double(c.id)) * 0.004 * dt
+            next[i] = c
+        }
+        creatures = next
+    }
+}

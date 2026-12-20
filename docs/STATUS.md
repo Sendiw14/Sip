@@ -66,6 +66,26 @@ Recommendation: keep `glass.light` at 0.74; raise `glass.dark` to abyss at 0.80 
 3. Approve `glass.dark` at 0.80 tint (D-30).
 4. Supply `docs/SIP_FIX_PROMPT_01.md`, or close F-04 to F-06.
 
+### U1 Design system 2.0 and scene engine
+
+Branch `milestone/U1-design-system`. Gate A approvals recorded in `DECISIONS.md` (all approved; F-04 to F-06 closed).
+
+| Id | Task | Status | Evidence |
+|---|---|---|---|
+| TU1.01 | Tokens, type roles, radii, sizes, glass recipes, contrast test | Implemented and verified | `Tests/TokenContrastTests.swift`: every text and background pair passes in light, dark and Increase Contrast. Dark `danger` changed from #FF6F80 to #E0334E (white on it measured 2.68:1). |
+| TU1.02 | Components of 5.5 | Implemented, partially verified | Restyled in place: buttons, chips, rows, stat card, toast. New in `SceneComponents.swift`: icon tile, hero number and label, pace chip, goal line, quick add, glass card and chip, preset, list card, water column, mini water, live glass, volume dial, sheet scaffold. Seen on the Gallery `components` and `glass` pages; not yet used by screens (U2 onwards). |
+| TU1.03 | ArtStore, registry, fallback | Implemented and verified | `Tests/ArtRegistryTests.swift`, `Tests/ArtRouteTests.swift`. Registry generated from the manifest by `scripts/import_art.py`. |
+| TU1.04 | SceneLayout, SceneLighting, LightingClock | Implemented and verified | `Packages/SipCore/Tests/SipCoreTests/SceneTests.swift` (vectors, pinning, other sizes, bands, blends, override, interpolation bounds). |
+| TU1.05 | ReefWorld | Implemented and verified | `ReefFlockTests` (SipCore: determinism across frame pacing, pause, bounds, build from state) and `Tests/SceneEngineTests.swift` (pause reasons, Reduce Motion, rebuild, fixed time). |
+| TU1.06 | SceneView | Implemented, partially verified | Gallery stills of day and night at surface and garden (`docs/evidence/sip2/u1/scene-day-night-surface-garden.png`). Budget: p95 0.98 ms, 0 static redraws at rest over 30 s, Debug simulator (`u1/scene-budget.txt`). Release-build run and phone frame pacing not done. |
+| TU1.07 | Four tabs, search in Insights, pushed screens hide the bar | Implemented and verified (simulator) | `UITests/TabBarTests.swift`: four tabs and no search, pull down in Insights shows search, push hides and pop shows the bar. |
+| TU1.08 | Contrast probe and text box export | Implemented and verified | `scripts/contrast_probe.py`, `UITests/TextBoxExportTests.swift` (D-32). Run: 69 boxes pass, 7 fail (`u1/contrast/probe.md`): six on the old Reef chrome (level chip, fish line, next-visitor line; Reef is rebuilt in U3) and one probe artifact (a combined card box). |
+| TU1.09 | Gallery and evidence | Implemented and verified | `App/Sources/Gallery/`: an entry for each of the 69 ids (catalog test in `SceneEngineTests`), eight entries marked pending until their state is built; pages scene, lightings, themes, components, colour, type, glass, pinning, budget. `scripts/evidence.py --sip2` writes `docs/evidence/sip2/SCREENS.md` (69 Incomplete). `scripts/verify.sh quick|full`. |
+
+**U1 verify full: passed** 2026-12-21 (SipCore 63, SipTests 22, Watch build, UI tests, audit ratchet 127 of 130, pack check, evidence). Audit regressions found and fixed on the way (D-36); ratchet D-35.
+
+Not in U1, by the exit rule: the old vessel and reef renderer still drive Today and Reef; only the tab bar changes for users.
+
 ### Plan for U1 to U7
 
 | Milestone | Scope | Gate |

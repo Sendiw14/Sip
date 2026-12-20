@@ -1,0 +1,9 @@
+Scene budget, TU1.06 (upgrade prompt section 10)
+Run: Gallery page `-SipGallery budget`, fixture figmaDay, Today camera at 58 percent, day lighting, 12 fish and the jelly.
+Build: Debug, simulator "SPLIT iPhone 17 Pro" (402 by 874 pt), 2026-12-21. Not the release build the prompt names; a release run is still to do.
+Window: 30 s after the counters were reset on page appear.
+
+frames 1795 (59.8 a second), static redraws 0, draw p50 0.51 ms, p95 0.98 ms, max 28.48 ms
+
+Target: draw under 6 ms per frame (p95 met in Debug). Static layer: zero redraws at rest (met).
+Frame pacing on a phone is Unverified (U-10).
