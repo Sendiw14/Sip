@@ -124,10 +124,10 @@ struct QuickAddButton: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 0) {
-                Text(amount).sipText(.quickAdd).monospacedDigit()
-                Text(label).sipText(.caption).opacity(0.75)
+                Text(amount).sipText(.quickAdd).monospacedDigit().foregroundStyle(dark ? Color.white : SipColor.action)
+                // Ink at 62 percent `[Figma2]`; Sip Blue at 75 percent measured 3.85:1.
+                Text(label).sipText(.caption).foregroundStyle(dark ? Color.white.opacity(0.85) : SipColor.ink.opacity(0.62))
             }
-            .foregroundStyle(dark ? Color.white : SipColor.action)
             .frame(maxWidth: .infinity, minHeight: SipSize.quickAdd.height)
             .contentShape(.rect(cornerRadius: SipRadius.quickAdd))
         }
