@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Sip</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIcons</key>
+	<dict>
+		<key>CFBundleAlternateIcons</key>
+		<dict>
+			<key>AppIcon-Clown</key>
+			<dict>
+				<key>CFBundleIconName</key>
+				<string>AppIcon-Clown</string>
+			</dict>
+			<key>AppIcon-Midnight</key>
+			<dict>
+				<key>CFBundleIconName</key>
+				<string>AppIcon-Midnight</string>
+			</dict>
+			<key>AppIcon-Paper</key>
+			<dict>
+				<key>CFBundleIconName</key>
+				<string>AppIcon-Paper</string>
+			</dict>
+		</dict>
+		<key>CFBundlePrimaryIcon</key>
+		<dict>
+			<key>CFBundleIconName</key>
+			<string>AppIcon</string>
+		</dict>
+	</dict>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(SIP_ID_PREFIX).sip</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>sip</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Sip uses the camera to measure a bottle or recognise a drink. Photos are never saved or sent.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Sip reads your workouts and body weight to set your daily goal, and saves the water you log to Health.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Sip reads your workouts and body weight to set your daily goal, and saves the water you log to Health.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Sip uses your approximate location to adjust your goal on hot days.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Sip uses motion to pour water when you tilt your phone.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>SipCloudKit</key>
+	<string>$(SIP_CLOUDKIT_$(SIP_SIGNING))</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+		<key>UIImageName</key>
+		<string>LaunchMark</string>
+	</dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+</dict>
+</plist>

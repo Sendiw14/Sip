@@ -1,0 +1,79 @@
+# Status
+
+## Upgrade 02 (Sip 2.0 look and feel)
+
+Spec: `docs/SIP_UPGRADE_PROMPT_02.md`. Pack: `design/sip2/`. Audit: `docs/UPGRADE_AUDIT.md`. Decisions: `docs/DECISIONS.md`.
+
+### U0 Audit, baseline, spikes: done, stopped at Gate A
+
+| Id | Task | Status | Evidence |
+|---|---|---|---|
+| TU0.01 | Baseline before changes | Implemented and verified | `docs/evidence/sip2/baseline.txt`: SipCore 47/47, SipTests 11/11, Watch build succeeded. No `verify.sh` exists; parts run by hand. UI audit suite not rerun (known large-text backlog in `HANDOFF.md`). |
+| TU0.02 | Code audit and name mapping | Implemented and verified | `docs/UPGRADE_AUDIT.md` |
+| TU0.03 | Pack check | Implemented and verified | `scripts/check_pack.py`: 139 files referenced, 0 missing. Figma MCP not connected (needs authentication); the pack was used alone. |
+| TU0.04 | Fix prompt status | Blocked | `docs/SIP_FIX_PROMPT_01.md` is not in the repo; audit section 4 lists what can be inferred. |
+| TU0.05 | SP-U1 scene budget | Implemented and verified (simulator only) | See Gate A, spike 1 |
+| TU0.06 | SP-U2 art route | Implemented and verified | See Gate A, spike 2 |
+| TU0.07 | SP-U3 pour and scroll | Implemented and verified (simulator only) | See Gate A, spike 3 |
+| TU0.08 | SP-U4 glass legibility | Implemented and verified (simulator only) | See Gate A, spike 4 |
+| TU0.09 | Decisions and plan | Implemented and verified | `docs/DECISIONS.md` (D-16 changed, D-17 to D-29), plan below |
+
+### Gate A report
+
+**Spike 1, SP-U1 scene budget.** Throwaway scene: two waves, five blurred shafts, a cached static layer (sky, reef band) and 24 animated layered fish (7 layers each, tail and side fin on their pivots). 30 s scripted run, Debug build, iPhone 17 Pro simulator (`docs/evidence/sip2/spikes/scene-budget-*.txt`, screenshots beside them).
+
+| Variant | Draw p50 | Draw p95 | Draw max | Frame rate | Frames over 25 ms |
+|---|---|---|---|---|---|
+| Vector art and blur redrawn every frame | 0.98 ms | 1.40 ms | 49.9 ms | 48.4 fps | 172 |
+| Art rasterised once per size, shafts cached | 0.40 ms | 0.59 ms | 9.2 ms | 57.6 fps | 2 |
+
+Pass: draw time is far under the 6 ms target, but only with caching, so `ArtStore` must rasterise each layer once per size class and the shafts must be one cached image. The draw time measures command recording, not GPU work; the frame-rate column is the better signal. A first run straight after a cold simulator boot gave 14.5 fps and was discarded. Device frame pacing, memory and thermals are Unverified until the owner runs Instruments on a phone.
+
+**Spike 2, SP-U2 art route.** Route A works: per-layer SVGs in the asset catalog with vector data preserved (`scripts/import_art.py`, 41 image sets). All 16 assets match their 3x references (mean difference 0.0002 to 0.0169, limit 0.02; `art-route.txt`, `blue-tang-compare.png`). The match test is kept as `Tests/ArtRouteTests.swift`. Route B is not needed.
+
+**Spike 3, SP-U3 pour and scroll.** A SwiftUI `LongPressGesture(0.25 s, 10 pt)` followed by a drag, attached as a simultaneous gesture, stopped the content scrolling (the drag test failed twice, with a press-drag and with a swipe). A UIKit long-press recogniser bridged with `UIGestureRecognizerRepresentable` passes all three UI tests: hold pours and logs, a drag scrolls without pouring, and a drag after arming keeps pouring with no scroll (`pour-scroll.txt`). Recommendation: D-28, use the UIKit recogniser.
+
+**Spike 4, SP-U4 glass legibility.** System `glassEffect` tinted per recipe over five pack renders (day, hot day, night, reef day, reef night), 18 capsules each, 13 pt Semibold text (`glass-legibility.md`, sample screenshots beside it).
+
+| Recipe | Text | Tint | Worst contrast over all five scenes | Result |
+|---|---|---|---|---|
+| `glass.light` | ink | 0.30 | 8.98 | pass |
+| `glass.light` | ink | 0.74 (design) | 16.60 | pass |
+| `glass.dark` | white | 0.42 (design) | 2.50 | **fail** |
+| `glass.dark` | white | 0.60 | 3.91 | fail |
+| `glass.dark` | white | 0.80 | 6.98 | pass |
+
+Recommendation: keep `glass.light` at 0.74; raise `glass.dark` to abyss at 0.80 (D-30, proposed). The backgrounds are the pack renders, which include mock text under some capsules; the real check is `contrast_probe.py` over the Gallery in U1.
+
+**What does not fit the real code** (details in the audit):
+1. Not a git repository. Branches, commits, merges and hooks (U-11, 2.4) cannot happen. Owner decides: `git init` plus a baseline commit before U1 (recommended), or continue without history.
+2. No `verify.sh`, Gallery, `evidence.py`, `.claude/agents`, `SipDesignSystem` or `SipReef` packages. U1 builds the scripts and the Gallery; the design system stays in `App/Sources/DesignSystem`, pure maths goes in `SipCore`.
+3. No droplet sound, Sound toggle or haptics service. D-26 is proposed as deferred; D-29 makes `SipHaptics` follow the system setting only.
+4. The fix prompt is missing, so F-04 to F-06 cannot be checked.
+5. Species ids are camelCase in the engine and kebab-case in the art; a registry maps them.
+
+**Derived rules applied and awaiting approval:** none yet (U0 builds no screens).
+
+**Effects cut or simplified for budget:** none cut. Caching is required (spike 1).
+
+**Needs a real phone:** frame pacing at 60 and 120 Hz, art memory, thermals, the feel of hold-to-pour.
+
+**Throwaway code to delete in U1:** `App/Sources/Spikes/U0Spikes.swift`, `UITests/PourScrollSpikeTests.swift`, the `-SipSpike` branch in `App/Sources/SipApp.swift`, `scripts/glass_probe.py` (superseded by `contrast_probe.py`).
+
+**Owner decisions needed at Gate A:**
+1. Git: initialise a repository and make a baseline commit before U1?
+2. Confirm D-16 (changed) and D-17 to D-29, in particular D-22 route A, D-24 the dark rule, D-26 sound deferred, and D-28 the UIKit pour gesture.
+3. Approve `glass.dark` at 0.80 tint (D-30).
+4. Supply `docs/SIP_FIX_PROMPT_01.md`, or close F-04 to F-06.
+
+### Plan for U1 to U7
+
+| Milestone | Scope | Gate |
+|---|---|---|
+| U1 | Tokens and components (5.1–5.5), route-A `ArtStore` and species registry, `SceneLayout`/`LightingClock` in SipCore with tests, `ReefWorld`, `SceneView`, four-tab bar with search in Insights, `verify.sh`, `evidence.py --sip2`, `contrast_probe.py`, Gallery; delete the U0 spikes | none |
+| U2 | Today S0201–S0210, log and edit sheets S0301–S0302, hold to pour, goal flood; retire `VesselView` on Today | **Gate B** (owner tries it on a phone) |
+| U3 | Reef S0501–S0507; retire `ReefScene`/`ReefArt` | none |
+| U4 | Onboarding, Plus, Duo, stories, capture, care sheets | none |
+| U5 | Plain tier S0401–S0410, S0701–S0715, old 41 and 77, dark appearance | **Gate C** |
+| U6 | Widgets, Live Activity, controls, Watch | none |
+| U7 | Fallbacks, performance, accessibility, cleanup, security, review | **Gate D** |

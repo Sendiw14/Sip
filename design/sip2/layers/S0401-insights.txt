@@ -1,0 +1,41 @@
+# Layer tree read from Figma on 2026-12-21. box = [x, y, width, height] in points from the screen origin.
+# t: FRAM frame, INST component instance (comp = component name), TEXT, VECT vector, RECT, ELLI, LINE, GROU group.
+# f fill, st stroke, op opacity, r corner radius, e effects, al auto layout. LIN and RAD are gradients with stops.
+
+FRAM 'Insights · week' box=[0, 0, 402, 874] f=LIN[0.00 #DCEFFF, 0.38 #FFFFFF, 1.00 #FFFFFF] r=44
+  TEXT 'Insights' box=[20, 62, 124, 41] f=#0B1220 txt=Insights font=SFP Rounded Bold 34
+  FRAM 'Week or month' box=[20, 114, 362, 36] f=#0B1220@0.06 r=18
+    FRAM 'Frame' box=[22, 116, 179, 32] f=#FFFFFF e=DROP_S r4 r=16
+    TEXT 'Week' box=[22, 123, 179, 17] f=#0B1220 txt=Week font=SFP Rounded Semibold 14
+    TEXT 'Month' box=[201, 123, 179, 17] f=#0B1220@0.60 txt=Month font=SFP Rounded Semibold 14
+  TEXT 'Daily average' box=[20, 168, 76, 16] f=#0B1220@0.60 txt=Daily average font=SFP Rounded Medium 13
+  TEXT '2.3' box=[20, 186, 94, 60] f=#0B1220 txt=2.3 font=SFP Rounded Heavy 60
+  TEXT 'L' box=[120, 214, 15, 31] f=#0B1220@0.75 txt=L font=SFP Rounded Bold 26
+  FRAM 'Trend chip' box=[200, 206, 182, 28] f=#1AA873@0.12 r=15 al=H gap5 pad6/10/6/10
+    TEXT '0.2 L more than last week' box=[226, 212, 146, 16] f=#0E7A53 txt=0.2 L more than last week font=SFP Rounded Semibold 13
+  FRAM 'Water columns' box=[20, 290, 362, 184] kids=18 shapes sample=#0B1220@0.05 38x170
+  TEXT 'M' box=[20, 482, 38, 14] f=#0B1220@0.55 txt=M font=SFP Rounded Medium 12
+  TEXT 'T' box=[74, 482, 38, 14] f=#0B1220@0.55 txt=T font=SFP Rounded Medium 12
+  TEXT 'W' box=[128, 482, 38, 14] f=#0B1220@0.55 txt=W font=SFP Rounded Medium 12
+  TEXT 'T' box=[182, 482, 38, 14] f=#0B1220@0.55 txt=T font=SFP Rounded Medium 12
+  TEXT 'F' box=[236, 482, 38, 14] f=#0B1220@0.55 txt=F font=SFP Rounded Medium 12
+  TEXT 'S' box=[290, 482, 38, 14] f=#0B1220@0.55 txt=S font=SFP Rounded Medium 12
+  TEXT 'S' box=[344, 482, 38, 14] f=#0B1220 txt=S font=SFP Rounded Bold 12
+  TEXT 'Goal' box=[356, 284, 22, 13] f=#0B1220@0.55 txt=Goal font=SFP Rounded Medium 11
+  FRAM 'Stat · Goal days' box=[20, 518, 175, 84] f=#F1F6FC r=24
+    TEXT 'Goal days' box=[36, 532, 56, 16] f=#0B1220@0.60 txt=Goal days font=SFP Rounded Medium 13
+    TEXT '3 of 7' box=[36, 556, 61, 29] f=#0B1220 txt=3 of 7 font=SFP Rounded Bold 24
+  FRAM 'Stat · Streak' box=[207, 518, 175, 84] f=#F1F6FC r=24
+    TEXT 'Streak' box=[223, 532, 37, 16] f=#0B1220@0.60 txt=Streak font=SFP Rounded Medium 13
+    TEXT '12 days' box=[223, 556, 84, 29] f=#0B1220 txt=12 days font=SFP Rounded Bold 24
+  FRAM 'Insight' box=[20, 614, 362, 84] f=#F1F6FC r=24
+    FRAM 'Frame' box=[36, 634, 44, 44] f=#DDE7F8 r=22
+    TEXT '7 PM to 10 PM is your dip' box=[94, 634, 176, 19] f=#0B1220 txt=7 PM to 10 PM is your dip font=SFP Rounded Semibold 16
+    TEXT 'A glass then evens out your day.' box=[94, 658, 179, 16] f=#0B1220@0.62 txt=A glass then evens out your day. font=SFP Rounded Medium 13
+  FRAM 'This week in the reef' box=[20, 712, 362, 62] f=LIN[0.00 #2E9BF0, 1.00 #0E47AC] r=24
+    INST 'Species/Blue Tang' box=[242, 722, 66, 39] comp=Species/Blue Tang
+    INST 'Species/Clown Fish' box=[318, 738, 44, 29] comp=Species/Clown Fish
+    INST 'Species/Golden Koi' box=[282, 716, 52, 24] op=0.9 comp=Species/Golden Koi
+    TEXT 'This week in the reef' box=[36, 724, 106, 14] f=#FFFFFF@0.85 txt=This week in the reef font=SFP Rounded Medium 12
+    TEXT '16 fish · 1 new coral' box=[36, 741, 150, 20] f=#FFFFFF txt=16 fish · 1 new coral font=SFP Rounded Bold 17
+  INST 'Chrome/Tab bar · Today' box=[16, 790, 370, 62] comp=Chrome/Tab bar · Today

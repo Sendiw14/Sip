@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="190" viewBox="0 0 150 190" fill="none"><defs>
+<radialGradient id="moon-jelly-jb" cx="0.5" cy="0.35" r="0.75"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95" /><stop offset="0.6" stop-color="#D9D2FF" stop-opacity="0.7" /><stop offset="1" stop-color="#A99BFF" stop-opacity="0.5" /></radialGradient>
+<linearGradient id="moon-jelly-jt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9E4FF" stop-opacity="0.85" /><stop offset="1" stop-color="#C9BEFF" stop-opacity="0" /></linearGradient>
+</defs>
+<g id="frill"><path d="M24 76L22 96M34 79L33 102M44 81L44 100M116 80L118 100M126 78L128 98M110 81L110 96" stroke="#E9E4FF" stroke-width="1.6" stroke-linecap="round" opacity="0.7" />
+</g></svg>

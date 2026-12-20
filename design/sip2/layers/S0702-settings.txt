@@ -1,0 +1,17 @@
+# Layer tree read from Figma on 2026-12-21. box = [x, y, width, height] in points from the screen origin.
+# t: FRAM frame, INST component instance (comp = component name), TEXT, VECT vector, RECT, ELLI, LINE, GROU group.
+# f fill, st stroke, op opacity, r corner radius, e effects, al auto layout. LIN and RAD are gradients with stops.
+
+FRAM 'Settings' box=[0, 0, 402, 874] f=LIN[0.00 #E3F0FF, 0.24 #F4F7FB, 1.00 #F4F7FB] r=44
+  FRAM 'Back' box=[16, 58, 44, 44] f=#FFFFFF e=DROP_S r8 r=22
+  TEXT 'Settings' box=[20, 112, 115, 36] f=#0B1220 txt=Settings font=SFP Rounded Bold 30
+  FRAM 'Content' box=[20, 162, 362, 644] al=V gap16 pad0/0/0/0
+    FRAM 'Group · Appearance' box=[20, 162, 362, 132] al=V gap8 pad0/0/0/0
+      TEXT 'Appearance' box=[20, 162, 69, 16] f=#0B1220@0.55 txt=Appearance font=SFP Rounded Medium 13
+      FRAM 'Card' box=[20, 186, 362, 108] f=#FFFFFF r=22 al=V gap0 pad0/0/0/0
+    FRAM 'Group · Hydration' box=[20, 310, 362, 294] al=V gap8 pad0/0/0/0
+      TEXT 'Hydration' box=[20, 310, 56, 16] f=#0B1220@0.55 txt=Hydration font=SFP Rounded Medium 13
+      FRAM 'Card' box=[20, 334, 362, 270] f=#FFFFFF r=22 al=V gap0 pad0/0/0/0
+    FRAM 'Group · Connected' box=[20, 620, 362, 186] al=V gap8 pad0/0/0/0
+      TEXT 'Connected' box=[20, 620, 63, 16] f=#0B1220@0.55 txt=Connected font=SFP Rounded Medium 13
+      FRAM 'Card' box=[20, 644, 362, 162] f=#FFFFFF r=22 al=V gap0 pad0/0/0/0

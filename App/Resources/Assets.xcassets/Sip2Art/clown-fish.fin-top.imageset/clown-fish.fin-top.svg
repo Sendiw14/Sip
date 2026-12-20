@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="130" viewBox="0 0 200 130" fill="none"><defs>
+<linearGradient id="clown-fish-cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9A3D" /><stop offset="0.6" stop-color="#FF7A1F" /><stop offset="1" stop-color="#E85F0C" /></linearGradient>
+<clipPath id="clown-fish-cc"><path d="M172 66C164 40 132 24 98 26C70 28 48 44 38 58L38 76C50 92 72 106 100 106C134 106 164 92 172 66Z" /></clipPath>
+</defs>
+<g id="fin-top"><path d="M128 30C116 8 84 8 70 30C88 24 110 24 128 30Z" fill="#1A1206" /><path d="M124 30C114 14 88 14 76 30C92 26 108 26 124 30Z" fill="#FF8A2B" />
+</g></svg>

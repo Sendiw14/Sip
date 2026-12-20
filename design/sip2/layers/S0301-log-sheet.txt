@@ -1,0 +1,58 @@
+# Layer tree read from Figma on 2026-12-21. box = [x, y, width, height] in points from the screen origin.
+# t: FRAM frame, INST component instance (comp = component name), TEXT, VECT vector, RECT, ELLI, LINE, GROU group.
+# f fill, st stroke, op opacity, r corner radius, e effects, al auto layout. LIN and RAD are gradients with stops.
+
+FRAM 'Sheet' box=[0, 318, 402, 556] f=#FFFFFF@0.94 e=BACKGR r24,DROP_S r30
+  RECT 'Grabber' box=[183, 326, 36, 5] f=#0B1220@0.20 r=3
+  TEXT 'Add a drink' box=[0, 342, 402, 24] f=#0B1220 txt=Add a drink font=SFP Rounded Bold 20
+  FRAM 'Kinds' box=[20, 384, 497, 36] al=H gap8 pad0/0/0/0
+    FRAM 'Kind · Water' box=[20, 384, 86, 36] f=#0B57D0 r=19 al=H gap6 pad9/14/9/14
+      TEXT 'Water' box=[52, 393, 40, 18] f=#FFFFFF txt=Water font=SFP Rounded Semibold 15
+    FRAM 'Kind · Tea' box=[114, 384, 79, 36] f=#0B1220@0.06 r=19 al=H gap6 pad9/14/9/14
+      TEXT 'Tea' box=[155, 393, 24, 18] f=#0B1220 txt=Tea font=SFP Rounded Semibold 15
+    FRAM 'Kind · Coffee' box=[201, 384, 96, 36] f=#0B1220@0.06 r=19 al=H gap6 pad9/14/9/14
+      TEXT 'Coffee' box=[238, 393, 45, 18] f=#0B1220 txt=Coffee font=SFP Rounded Semibold 15
+    FRAM 'Kind · Juice' box=[305, 384, 90, 36] f=#0B1220@0.06 r=19 al=H gap6 pad9/14/9/14
+      TEXT 'Juice' box=[345, 393, 36, 18] f=#0B1220 txt=Juice font=SFP Rounded Semibold 15
+    FRAM 'Kind · Sparkling' box=[403, 384, 114, 36] f=#0B1220@0.06 r=19 al=H gap6 pad9/14/9/14
+      TEXT 'Sparkling' box=[440, 393, 63, 18] f=#0B1220 txt=Sparkling font=SFP Rounded Semibold 15
+  FRAM 'Live preview glass' box=[24, 440, 76, 104]
+    GROU 'Clip path group' box=[30, 444, 64, 96]
+      GROU 'c' box=[30, 444, 64, 96]
+        VECT 'Vector' box=[30, 444, 64, 96] f=#000000
+      GROU 'Group' box=[24, 440, 76, 104]
+        VECT 'Vector' box=[24, 440, 76, 104] f=#0B1220@0.04
+        VECT 'Vector' box=[24, 488, 76, 56] f=LIN[0.00 #58CBF8, 1.00 #1259C3]
+        VECT 'Vector' box=[24, 488, 76, 8] f=#FFFFFF op=0.6
+        VECT 'Vector' box=[47, 511, 6, 6] op=0.8 st=#FFFFFF w1.2000000476837158
+        VECT 'Vector' box=[68, 524, 4, 4] op=0.8 st=#FFFFFF w1.2000000476837158
+    VECT 'Vector' box=[30, 444, 64, 96] st=#0B1220@0.18 w2
+    VECT 'Vector' box=[40, 452, 3, 58] op=0.7 st=#FFFFFF w3
+  TEXT '250' box=[122, 444, 133, 68] f=#0B1220 txt=250 font=SFP Rounded Heavy 68
+  TEXT 'ml' box=[261, 480, 27, 29] f=#0B1220@0.75 txt=ml font=SFP Rounded Bold 24
+  TEXT 'Counts as 250 ml of water' box=[124, 520, 147, 16] f=#0B1220@0.60 txt=Counts as 250 ml of water font=SFP Rounded Medium 13
+  FRAM 'Volume dial' box=[20, 562, 362, 44] kids=39 shapes sample= 0x16
+  TEXT '150' box=[36, 608, 19, 13] f=#0B1220@0.50 txt=150 font=SFP Rounded Medium 11
+  TEXT '250' box=[191, 608, 20, 13] f=#0B1220@0.50 txt=250 font=SFP Rounded Medium 11
+  TEXT '350' box=[335, 608, 21, 13] f=#0B1220@0.50 txt=350 font=SFP Rounded Medium 11
+  FRAM 'Presets' box=[20, 636, 362, 42] al=H gap10 pad0/0/0/0
+    FRAM 'Preset · 150 ml' box=[20, 636, 83, 42] f=#0B1220@0.06 r=21 al=H gap0 pad0/0/0/0
+      TEXT '150 ml' box=[39, 648, 45, 18] f=#0B1220 txt=150 ml font=SFP Rounded Semibold 15
+    FRAM 'Preset · 250 ml' box=[113, 636, 83, 42] f=#DDE7F8 r=21 al=H gap0 pad0/0/0/0
+      TEXT '250 ml' box=[131, 648, 47, 18] f=#0B57D0 txt=250 ml font=SFP Rounded Semibold 15
+    FRAM 'Preset · 330 ml' box=[206, 636, 83, 42] f=#0B1220@0.06 r=21 al=H gap0 pad0/0/0/0
+      TEXT '330 ml' box=[224, 648, 48, 18] f=#0B1220 txt=330 ml font=SFP Rounded Semibold 15
+    FRAM 'Preset · 500 ml' box=[299, 636, 83, 42] f=#0B1220@0.06 r=21 al=H gap0 pad0/0/0/0
+      TEXT '500 ml' box=[317, 648, 48, 18] f=#0B1220 txt=500 ml font=SFP Rounded Semibold 15
+  FRAM 'Add button' box=[20, 696, 362, 56] f=#0B57D0 r=28 al=H gap8 pad0/0/0/0
+    TEXT 'Add 250 ml' box=[169, 714, 90, 20] f=#FFFFFF txt=Add 250 ml font=SFP Rounded Bold 17
+  TEXT 'Other ways' box=[22, 766, 64, 16] f=#0B1220@0.55 txt=Other ways font=SFP Rounded Medium 13
+  FRAM 'Other ways' box=[20, 790, 362, 60] al=H gap10 pad0/0/0/0
+    FRAM 'Way · Pour' box=[20, 790, 83, 60] f=#0B1220@0.05 r=20 al=V gap4 pad0/0/0/0
+      TEXT 'Pour' box=[50, 826, 24, 14] f=#0B1220 txt=Pour font=SFP Rounded Medium 12
+    FRAM 'Way · Scan' box=[113, 790, 83, 60] f=#0B1220@0.05 r=20 al=V gap4 pad0/0/0/0
+      TEXT 'Scan' box=[141, 826, 27, 14] f=#0B1220 txt=Scan font=SFP Rounded Medium 12
+    FRAM 'Way · Camera' box=[206, 790, 83, 60] f=#0B1220@0.05 r=20 al=V gap4 pad0/0/0/0
+      TEXT 'Camera' box=[227, 826, 41, 14] f=#0B1220 txt=Camera font=SFP Rounded Medium 12
+    FRAM 'Way · Ask Sip' box=[299, 790, 83, 60] f=#0B1220@0.05 r=20 al=V gap4 pad0/0/0/0
+      TEXT 'Ask Sip' box=[321, 826, 39, 14] f=#0B1220 txt=Ask Sip font=SFP Rounded Medium 12

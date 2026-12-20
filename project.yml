@@ -1,0 +1,214 @@
+name: Sip
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "26.0"
+    watchOS: "26.0"
+  createIntermediateGroups: true
+packages:
+  SipCore:
+    path: Packages/SipCore
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Identifier prefix for every bundle id, the App Group and the iCloud container.
+    # A personal build overrides it on the command line (see docs/HANDOFF.md).
+    SIP_ID_PREFIX: com.example
+    # full: every capability. personal: a free team, which cannot sign iCloud, push, WeatherKit or App Groups,
+    # so the app gets App/SipPersonal.entitlements and the extensions get none (see docs/HANDOFF.md).
+    SIP_SIGNING: full
+    SIP_APP_ENTITLEMENTS_full: App/Sip.entitlements
+    SIP_APP_ENTITLEMENTS_personal: App/SipPersonal.entitlements
+    SIP_CLOUDKIT_full: "YES"
+    SIP_CLOUDKIT_personal: "NO"
+    SIP_WIDGETS_ENTITLEMENTS_full: Widgets/SipWidgets.entitlements
+    SIP_WATCH_ENTITLEMENTS_full: Watch/SipWatch.entitlements
+    SIP_WATCHWIDGETS_ENTITLEMENTS_full: WatchWidgets/SipWatchWidgets.entitlements
+targets:
+  Sip:
+    type: application
+    platform: iOS
+    sources:
+      - App/Sources
+      - App/Resources
+      - Shared
+      - path: App/Products.storekit
+        buildPhase: none
+    dependencies:
+      - package: SipCore
+      - target: SipWidgets
+      - target: SipWatch
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Sip
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchMark
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
+        # Whether this build is signed with iCloud; CloudKit traps at launch without the entitlement.
+        SipCloudKit: $(SIP_CLOUDKIT_$(SIP_SIGNING))
+        CFBundleURLTypes:
+          - CFBundleURLName: $(SIP_ID_PREFIX).sip
+            CFBundleURLSchemes: [sip]
+        NSHealthShareUsageDescription: Sip reads your workouts and body weight to set your daily goal, and saves the water you log to Health.
+        NSHealthUpdateUsageDescription: Sip reads your workouts and body weight to set your daily goal, and saves the water you log to Health.
+        NSCameraUsageDescription: Sip uses the camera to measure a bottle or recognise a drink. Photos are never saved or sent.
+        NSLocationWhenInUseUsageDescription: Sip uses your approximate location to adjust your goal on hot days.
+        NSMotionUsageDescription: Sip uses motion to pour water when you tilt your phone.
+        UIBackgroundModes: [remote-notification]
+        CFBundleIcons:
+          CFBundleAlternateIcons:
+            AppIcon-Paper:
+              CFBundleIconName: AppIcon-Paper
+            AppIcon-Midnight:
+              CFBundleIconName: AppIcon-Midnight
+            AppIcon-Clown:
+              CFBundleIconName: AppIcon-Clown
+          CFBundlePrimaryIcon:
+            CFBundleIconName: AppIcon
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SIP_ID_PREFIX).sip
+        TARGETED_DEVICE_FAMILY: "1"
+        # Plain files, not an XcodeGen entitlements block, which would pin this and ignore the switch.
+        CODE_SIGN_ENTITLEMENTS: $(SIP_APP_ENTITLEMENTS_$(SIP_SIGNING))
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIcon-Paper AppIcon-Midnight AppIcon-Clown
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+  SipWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - Shared
+      - path: App/Sources/DesignSystem/Tokens.swift
+      - path: App/Sources/Reef/ReefArt.swift
+    dependencies:
+      - package: SipCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Sip
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SIP_ID_PREFIX).sip.widgets
+        CODE_SIGN_ENTITLEMENTS: $(SIP_WIDGETS_ENTITLEMENTS_$(SIP_SIGNING))
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
+  SipWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - Watch
+      - Shared/Records.swift
+      - Shared/SharedStore.swift
+      - Shared/WatchLink.swift
+    dependencies:
+      - package: SipCore
+      - target: SipWatchWidgets
+    info:
+      path: Watch/Info.plist
+      properties:
+        CFBundleDisplayName: Sip
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: $(SIP_ID_PREFIX).sip
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SIP_ID_PREFIX).sip.watchkitapp
+        CODE_SIGN_ENTITLEMENTS: $(SIP_WATCH_ENTITLEMENTS_$(SIP_SIGNING))
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+  SipWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - WatchWidgets
+      - Shared/Records.swift
+      - Shared/SharedStore.swift
+    dependencies:
+      - package: SipCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: WatchWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Sip
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SIP_ID_PREFIX).sip.watchkitapp.widgets
+        CODE_SIGN_ENTITLEMENTS: $(SIP_WATCHWIDGETS_ENTITLEMENTS_$(SIP_SIGNING))
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
+  SipTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests
+      - path: App/Products.storekit
+        buildPhase: resources
+    dependencies:
+      - target: Sip
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SIP_ID_PREFIX).sip.tests
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Sip.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Sip
+        BUNDLE_LOADER: $(TEST_HOST)
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+  SipUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: Sip
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(SIP_ID_PREFIX).sip.uitests
+        TEST_TARGET_NAME: Sip
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+schemes:
+  SipWatch:
+    build:
+      targets:
+        SipWatch: all
+        SipWatchWidgets: all
+  Sip:
+    build:
+      targets:
+        Sip: all
+        SipWidgets: all
+    run:
+      config: Debug
+      storeKitConfiguration: App/Products.storekit
+    test:
+      config: Debug
+      targets:
+        - SipTests
+        - SipUITests

@@ -1,0 +1,309 @@
+{
+ "species": {
+  "blue-tang": {
+   "file": "art/species/blue-tang.svg",
+   "viewBox": [
+    220.0,
+    130.0
+   ],
+   "layers": [
+    "fin-top",
+    "fin-bottom",
+    "tail",
+    "body",
+    "fin-side",
+    "eye",
+    "mouth"
+   ],
+   "display": "Blue Tang",
+   "figma": "4:32",
+   "faces": "right",
+   "pivots": {
+    "tail": [
+     40,
+     65
+    ],
+    "fin-side": [
+     151,
+     73
+    ]
+   },
+   "reefWidth": 136,
+   "todayWidth": 110,
+   "motion": "fish",
+   "layerFiles": [
+    "art/species/layers/blue-tang.fin-top.svg",
+    "art/species/layers/blue-tang.fin-bottom.svg",
+    "art/species/layers/blue-tang.tail.svg",
+    "art/species/layers/blue-tang.body.svg",
+    "art/species/layers/blue-tang.fin-side.svg",
+    "art/species/layers/blue-tang.eye.svg",
+    "art/species/layers/blue-tang.mouth.svg"
+   ],
+   "reference": "art/reference/blue-tang@3x.png"
+  },
+  "clown-fish": {
+   "file": "art/species/clown-fish.svg",
+   "viewBox": [
+    200.0,
+    130.0
+   ],
+   "layers": [
+    "fin-top",
+    "fin-bottom",
+    "tail",
+    "body",
+    "fin-side",
+    "eye",
+    "mouth"
+   ],
+   "display": "Clown Fish",
+   "figma": "4:58",
+   "faces": "right",
+   "pivots": {
+    "tail": [
+     42,
+     66
+    ],
+    "fin-side": [
+     138,
+     76
+    ]
+   },
+   "reefWidth": 68,
+   "todayWidth": 60,
+   "motion": "fish",
+   "layerFiles": [
+    "art/species/layers/clown-fish.fin-top.svg",
+    "art/species/layers/clown-fish.fin-bottom.svg",
+    "art/species/layers/clown-fish.tail.svg",
+    "art/species/layers/clown-fish.body.svg",
+    "art/species/layers/clown-fish.fin-side.svg",
+    "art/species/layers/clown-fish.eye.svg",
+    "art/species/layers/clown-fish.mouth.svg"
+   ],
+   "reference": "art/reference/clown-fish@3x.png"
+  },
+  "golden-koi": {
+   "file": "art/species/golden-koi.svg",
+   "viewBox": [
+    260.0,
+    120.0
+   ],
+   "layers": [
+    "tail",
+    "fin-top",
+    "fin-bottom",
+    "body",
+    "fin-side",
+    "eye",
+    "mouth"
+   ],
+   "display": "Golden Koi",
+   "figma": "4:79",
+   "faces": "right",
+   "pivots": {
+    "tail": [
+     72,
+     61
+    ],
+    "fin-side": [
+     198,
+     74
+    ]
+   },
+   "reefWidth": 130,
+   "todayWidth": 94,
+   "motion": "fish",
+   "layerFiles": [
+    "art/species/layers/golden-koi.tail.svg",
+    "art/species/layers/golden-koi.fin-top.svg",
+    "art/species/layers/golden-koi.fin-bottom.svg",
+    "art/species/layers/golden-koi.body.svg",
+    "art/species/layers/golden-koi.fin-side.svg",
+    "art/species/layers/golden-koi.eye.svg",
+    "art/species/layers/golden-koi.mouth.svg"
+   ],
+   "reference": "art/reference/golden-koi@3x.png"
+  },
+  "moon-jelly": {
+   "file": "art/species/moon-jelly.svg",
+   "viewBox": [
+    150.0,
+    190.0
+   ],
+   "layers": [
+    "tentacles",
+    "frill",
+    "bell"
+   ],
+   "display": "Moon Jelly",
+   "figma": "4:93",
+   "faces": "up",
+   "pivots": {
+    "bell": [
+     75,
+     45
+    ],
+    "tentacles": [
+     75,
+     80
+    ]
+   },
+   "reefWidth": 60,
+   "todayWidth": 39,
+   "motion": "jelly",
+   "layerFiles": [
+    "art/species/layers/moon-jelly.tentacles.svg",
+    "art/species/layers/moon-jelly.frill.svg",
+    "art/species/layers/moon-jelly.bell.svg"
+   ],
+   "reference": "art/reference/moon-jelly@3x.png"
+  },
+  "sea-turtle": {
+   "file": "art/species/sea-turtle.svg",
+   "viewBox": [
+    240.0,
+    150.0
+   ],
+   "layers": [
+    "body"
+   ],
+   "display": "Sea Turtle (silhouette only)",
+   "figma": "4:96",
+   "faces": "right",
+   "pivots": {},
+   "reefWidth": 96,
+   "todayWidth": null,
+   "motion": "glide",
+   "note": "Only the ghost silhouette is drawn. The found version of the Sea Turtle is not designed.",
+   "layerFiles": [
+    "art/species/layers/sea-turtle.body.svg"
+   ],
+   "reference": "art/reference/sea-turtle@3x.png"
+  }
+ },
+ "scenery": {
+  "staghorn-pink": {
+   "file": "art/scenery/staghorn-pink.svg",
+   "viewBox": [
+    120.0,
+    156.0
+   ],
+   "figma": "5:36",
+   "component": "Coral/Staghorn pink",
+   "anchor": "bottom-centre",
+   "reference": "art/reference/staghorn-pink@3x.png"
+  },
+  "staghorn-gold": {
+   "file": "art/scenery/staghorn-gold.svg",
+   "viewBox": [
+    120.0,
+    156.0
+   ],
+   "figma": "5:71",
+   "component": "Coral/Staghorn gold",
+   "anchor": "bottom-centre",
+   "reference": "art/reference/staghorn-gold@3x.png"
+  },
+  "brain": {
+   "file": "art/scenery/brain.svg",
+   "viewBox": [
+    150.0,
+    96.0
+   ],
+   "figma": "5:86",
+   "component": "Coral/Brain",
+   "anchor": "bottom-centre",
+   "reference": "art/reference/brain@3x.png"
+  },
+  "sea-fan": {
+   "file": "art/scenery/sea-fan.svg",
+   "viewBox": [
+    150.0,
+    170.0
+   ],
+   "figma": "5:107",
+   "component": "Coral/Sea fan",
+   "anchor": "bottom-centre",
+   "reference": "art/reference/sea-fan@3x.png"
+  },
+  "tube-sponge": {
+   "file": "art/scenery/tube-sponge.svg",
+   "viewBox": [
+    110.0,
+    130.0
+   ],
+   "figma": "5:126",
+   "component": "Coral/Tube sponge",
+   "anchor": "bottom-centre",
+   "reference": "art/reference/tube-sponge@3x.png"
+  },
+  "table": {
+   "file": "art/scenery/table.svg",
+   "viewBox": [
+    170.0,
+    110.0
+   ],
+   "figma": "5:140",
+   "component": "Coral/Table",
+   "anchor": "bottom-centre",
+   "reference": "art/reference/table@3x.png"
+  },
+  "anemone": {
+   "file": "art/scenery/anemone.svg",
+   "viewBox": [
+    140.0,
+    100.0
+   ],
+   "figma": "5:169",
+   "component": "Coral/Anemone",
+   "anchor": "bottom-centre",
+   "reference": "art/reference/anemone@3x.png"
+  },
+  "kelp": {
+   "file": "art/scenery/kelp.svg",
+   "viewBox": [
+    90.0,
+    300.0
+   ],
+   "figma": "5:175",
+   "component": "Flora/Kelp",
+   "anchor": "bottom-centre",
+   "reference": "art/reference/kelp@3x.png"
+  },
+  "rock": {
+   "file": "art/scenery/rock.svg",
+   "viewBox": [
+    220.0,
+    120.0
+   ],
+   "figma": "5:181",
+   "component": "Scenery/Rock",
+   "anchor": "bottom-centre",
+   "reference": "art/reference/rock@3x.png"
+  },
+  "starfish": {
+   "file": "art/scenery/starfish.svg",
+   "viewBox": [
+    44.0,
+    44.0
+   ],
+   "figma": "5:191",
+   "component": "Scenery/Starfish",
+   "anchor": "centre",
+   "reference": "art/reference/starfish@3x.png"
+  },
+  "bubble": {
+   "file": "art/scenery/bubble.svg",
+   "viewBox": [
+    24.0,
+    24.0
+   ],
+   "figma": "5:195",
+   "component": "Scenery/Bubble",
+   "anchor": "centre",
+   "reference": "art/reference/bubble@3x.png"
+  }
+ }
+}

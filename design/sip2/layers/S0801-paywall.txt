@@ -1,0 +1,52 @@
+# Layer tree read from Figma on 2026-12-21. box = [x, y, width, height] in points from the screen origin.
+# t: FRAM frame, INST component instance (comp = component name), TEXT, VECT vector, RECT, ELLI, LINE, GROU group.
+# f fill, st stroke, op opacity, r corner radius, e effects, al auto layout. LIN and RAD are gradients with stops.
+
+FRAM 'Sip Plus · paywall' box=[0, 0, 402, 874] f=LIN[0.00 #0C1C66, 0.40 #081247, 0.75 #050A2E, 1.00 #03061C] r=44
+  ELLI 'Surface light' box=[-180, -230, 520, 420] f=RAD[0.00 #BFD0FF@0.35, 1.00 #BFD0FF@0.00]
+  FRAM 'Light shafts' box=[0, 0, 402, 700] op=0.5 e=LAYER_ r9
+  FRAM 'Far reef' box=[0, 0, 402, 874] e=LAYER_ r2
+  FRAM 'Plankton particles' box=[0, 0, 402, 874] op=0.45
+  INST 'Sea Turtle · on the way (ghost)' box=[18, 296, 96, 60] op=0.26 e=LAYER_ r1.5 comp=Species/Sea Turtle silhouette
+  INST 'Blue Tang · far' box=[300, 520, 48, 29] op=0.45 comp=Species/Blue Tang
+  FRAM 'Silver school · far' box=[250, 420, 120, 60] op=0.55
+  INST 'Scenery/Rock' box=[-70, 590, 253, 138] op=0.95 comp=Scenery/Rock
+  INST 'Scenery/Rock' box=[250, 600, 220, 120] op=0.95 comp=Scenery/Rock
+  FRAM 'Sand' box=[0, 0, 402, 874]
+  FRAM 'Sand caustics' box=[0, 704, 402, 170] op=0.28 e=LAYER_ r1.5
+  INST 'Flora/Kelp' box=[-14, 420, 94, 315] comp=Flora/Kelp
+  INST 'Flora/Kelp' box=[330, 400, 104, 345] comp=Flora/Kelp
+  INST 'Coral/Sea fan' box=[262, 560, 143, 162] comp=Coral/Sea fan
+  INST 'Coral/Staghorn pink' box=[24, 566, 120, 156] comp=Coral/Staghorn pink
+  INST 'Coral/Staghorn gold' box=[318, 610, 96, 125] comp=Coral/Staghorn gold
+  INST 'Coral/Table' box=[190, 650, 122, 79] comp=Coral/Table
+  INST 'Coral/Tube sponge' box=[322, 660, 79, 94] comp=Coral/Tube sponge
+  INST 'Coral/Brain' box=[78, 664, 117, 75] comp=Coral/Brain
+  INST 'Coral/Anemone' box=[0, 676, 101, 72] comp=Coral/Anemone
+  INST 'Scenery/Starfish' box=[168, 742, 31, 31] comp=Scenery/Starfish
+  INST 'Species/Moon Jelly' box=[322, 300, 60, 76] op=0.92 comp=Species/Moon Jelly
+  INST 'Species/Blue Tang' box=[132, 432, 136, 81] comp=Species/Blue Tang
+  INST 'Species/Clown Fish' box=[30, 610, 68, 44] comp=Species/Clown Fish
+  INST 'Species/Clown Fish' box=[96, 636, 52, 34] comp=Species/Clown Fish
+  INST 'Scenery/Bubble' box=[118, 404, 12, 12] op=0.9 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[126, 380, 8, 8] op=0.8 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[286, 490, 14, 14] op=0.8 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[60, 372, 10, 10] op=0.7 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[350, 560, 11, 11] op=0.7 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[300, 286, 7, 7] op=0.7 comp=Scenery/Bubble
+  RECT 'Night shade' box=[0, 0, 402, 874] f=#030824@0.50
+  FRAM 'Bioluminescent plankton' box=[0, 120, 402, 560] op=0.9 e=DROP_S r6
+  ELLI 'Jelly glow' box=[266, 232, 170, 170] f=RAD[0.00 #B9A8FF@0.60, 1.00 #B9A8FF@0.00]
+  INST 'Moon Jelly · glowing' box=[318, 292, 66, 84] comp=Species/Moon Jelly
+  RECT 'Bottom veil' box=[0, 414, 402, 460] f=LIN[0.00 #030824@0.00, 0.40 #030824@0.78, 1.00 #030824@0.92]
+  FRAM 'Button · xmark' box=[16, 58, 44, 44] f=#0A2F7A@0.45 e=BACKGR r16 r=22 st=#FFFFFF@0.28 w1
+  TEXT 'SIP PLUS' box=[24, 120, 63, 16] f=#FFFFFF@0.80 txt=SIP PLUS font=SFP Rounded Semibold 13
+  TEXT 'The night reef opens.' box=[24, 142, 240, 86] f=#FFFFFF txt=The night reef
+opens. font=SFP Rounded Bold 38
+  FRAM 'Features' box=[24, 252, 256, 186] al=V gap14 pad0/0/0/0
+  TEXT 'Logging, reminders and the coral reef stay free.' box=[0, 520, 402, 16] f=#FFFFFF@0.80 txt=Logging, reminders and the coral reef stay free. font=SFP Rounded Medium 13
+  FRAM 'Plan · Yearly' box=[20, 550, 176, 96] f=#FFFFFF@0.18 e=BACKGR r16 r=24 st=#FFFFFF@0.95 w2
+  FRAM 'Plan · Monthly' box=[206, 550, 176, 96] f=#FFFFFF@0.08 e=BACKGR r16 r=24 st=#FFFFFF@0.25 w1
+  FRAM 'Start trial' box=[20, 664, 362, 56] f=#FFFFFF@0.97 e=DROP_S r20 r=28 al=H gap8 pad0/0/0/0
+  TEXT 'Renews until cancelled. Cancel in Settings at least 24 hours before the period ends.' box=[36, 734, 330, 30] f=#FFFFFF@0.70 txt=Renews until cancelled. Cancel in Settings at least 24 hours before th font=SFP Regular 11
+  TEXT 'Restore purchases · Terms · Privacy' box=[0, 776, 402, 16] f=#FFFFFF@0.90 txt=Restore purchases   ·   Terms   ·   Privacy font=SFP Rounded Medium 13

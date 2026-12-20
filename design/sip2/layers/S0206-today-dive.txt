@@ -1,0 +1,111 @@
+# Layer tree read from Figma on 2026-12-21. box = [x, y, width, height] in points from the screen origin.
+# t: FRAM frame, INST component instance (comp = component name), TEXT, VECT vector, RECT, ELLI, LINE, GROU group.
+# f fill, st stroke, op opacity, r corner radius, e effects, al auto layout. LIN and RAD are gradients with stops.
+
+FRAM 'Today · scrolled (dive)' box=[0, 0, 402, 874] f=LIN[0.00 #1F8FE8, 0.35 #1669D2, 0.70 #0E47AC, 1.00 #082668] r=44
+  ELLI 'Surface light' box=[-180, -230, 520, 420] f=RAD[0.00 #FFFFFF@0.55, 1.00 #FFFFFF@0.00]
+  FRAM 'Light shafts' box=[0, 0, 402, 700] e=LAYER_ r9
+    VECT 'Vector' box=[30, 0, 220, 700] f=LIN[0.00 #FFFFFF@0.30, 1.00 #FFFFFF@0.00]
+    VECT 'Vector' box=[110, 0, 230, 700] f=LIN[0.00 #FFFFFF@0.30, 1.00 #FFFFFF@0.00]
+    VECT 'Vector' box=[200, 0, 190, 700] f=LIN[0.00 #FFFFFF@0.30, 1.00 #FFFFFF@0.00]
+    VECT 'Vector' box=[250, 0, 270, 700] f=LIN[0.00 #FFFFFF@0.30, 1.00 #FFFFFF@0.00]
+    VECT 'Vector' box=[-40, 0, 160, 700] f=LIN[0.00 #FFFFFF@0.30, 1.00 #FFFFFF@0.00]
+  FRAM 'Far reef' box=[0, 0, 402, 874] e=LAYER_ r2
+    VECT 'Vector' box=[0, 459, 402, 415] f=#2B7DE0 op=0.45
+    VECT 'Vector' box=[0, 556, 402, 318] f=#164DB0 op=0.8
+  FRAM 'Plankton particles' box=[0, 0, 402, 874] op=0.45 kids=14 shapes sample=#FFFFFF 4x4
+  INST 'Sea Turtle · on the way (ghost)' box=[18, 296, 96, 60] op=0.26 e=LAYER_ r1.5 comp=Species/Sea Turtle silhouette
+  INST 'Blue Tang · far' box=[300, 520, 48, 29] op=0.45 comp=Species/Blue Tang
+  FRAM 'Silver school · far' box=[250, 420, 120, 60] op=0.55 kids=9 shapes sample=#CFEBFF 19x8
+  INST 'Scenery/Rock' box=[-70, 590, 253, 138] op=0.95 comp=Scenery/Rock
+  INST 'Scenery/Rock' box=[250, 600, 220, 120] op=0.95 comp=Scenery/Rock
+  FRAM 'Sand' box=[0, 0, 402, 874]
+    VECT 'Vector' box=[0, 663, 402, 211] f=#6F93D6
+    VECT 'Vector' box=[0, 685, 402, 189] f=LIN[0.00 #F6E7C3, 1.00 #C6AE84]
+    GROU 'Group' box=[30, 714, 336, 88] op=0.4 kids=6 shapes sample= 66x5
+    GROU 'Group' box=[35, 739, 251, 41] op=0.6
+      VECT 'Vector' box=[135, 739, 10, 6] f=#B79E74
+      VECT 'Vector' box=[230, 773, 12, 7] f=#B79E74
+      VECT 'Vector' box=[278, 750, 8, 5] f=#B79E74
+      VECT 'Vector' box=[35, 769, 10, 6] f=#B79E74
+  FRAM 'Sand caustics' box=[0, 704, 402, 170] op=0.28 e=LAYER_ r1.5
+    GROU 'Group' box=[-10, 718, 422, 122]
+      VECT 'Vector' box=[-10, 718, 422, 31] st=#FFFFFF w1.7999999523162842
+      VECT 'Vector' box=[-10, 762, 422, 32] st=#FFFFFF w1.7999999523162842
+      VECT 'Vector' box=[-10, 809, 422, 31] st=#FFFFFF w1.7999999523162842
+      VECT 'Vector' box=[52, 726, 294, 100] st=#FFFFFF w1.7999999523162842
+  INST 'Flora/Kelp' box=[-14, 420, 94, 315] comp=Flora/Kelp
+  INST 'Flora/Kelp' box=[330, 400, 104, 345] comp=Flora/Kelp
+  INST 'Coral/Sea fan' box=[262, 560, 143, 162] comp=Coral/Sea fan
+  INST 'Coral/Staghorn pink' box=[24, 566, 120, 156] comp=Coral/Staghorn pink
+  INST 'Coral/Staghorn gold' box=[318, 610, 96, 125] comp=Coral/Staghorn gold
+  INST 'Coral/Table' box=[190, 650, 122, 79] comp=Coral/Table
+  INST 'Coral/Tube sponge' box=[322, 660, 79, 94] comp=Coral/Tube sponge
+  INST 'Coral/Brain' box=[78, 664, 117, 75] comp=Coral/Brain
+  INST 'Coral/Anemone' box=[0, 676, 101, 72] comp=Coral/Anemone
+  INST 'Scenery/Starfish' box=[168, 742, 31, 31] comp=Scenery/Starfish
+  INST 'Species/Golden Koi' box=[146, 322, 130, 60] comp=Species/Golden Koi
+  INST 'Species/Moon Jelly' box=[322, 300, 60, 76] op=0.92 comp=Species/Moon Jelly
+  INST 'Species/Blue Tang' box=[132, 432, 136, 81] comp=Species/Blue Tang
+  INST 'Species/Clown Fish' box=[30, 610, 68, 44] comp=Species/Clown Fish
+  INST 'Species/Clown Fish' box=[96, 636, 52, 34] comp=Species/Clown Fish
+  INST 'Scenery/Bubble' box=[118, 404, 12, 12] op=0.9 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[126, 380, 8, 8] op=0.8 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[286, 490, 14, 14] op=0.8 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[60, 372, 10, 10] op=0.7 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[350, 560, 11, 11] op=0.7 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[300, 286, 7, 7] op=0.7 comp=Scenery/Bubble
+  RECT 'Depth veil' box=[0, 0, 402, 874] f=#0A2F7A@0.32
+  FRAM 'Collapsed header' box=[16, 58, 370, 52] f=#FFFFFF@0.82 e=BACKGR r18 r=26
+    TEXT 'Today' box=[34, 74, 221, 20] f=#0B1220 txt=Today font=SFP Rounded Bold 17
+    TEXT '1,450 ml' box=[265, 75, 60, 18] f=#0B1220 txt=1,450 ml font=SFP Rounded Bold 15
+    TEXT '58%' box=[335, 75, 33, 18] f=#0B57D0 txt=58% font=SFP Rounded Bold 15
+  FRAM "Today's mix" box=[16, 124, 370, 116] f=#FFFFFF@0.86 e=BACKGR r18 r=26
+    TEXT "Today's mix" box=[32, 138, 83, 19] f=#0B1220 txt=Today's mix font=SFP Rounded Semibold 16
+    RECT 'Rectangle' box=[32, 168, 253, 10] f=#2496F0
+    RECT 'Rectangle' box=[287, 168, 83, 10] f=#C98A3A
+    ELLI 'Ellipse' box=[32, 193, 8, 8] f=#2496F0
+    TEXT 'Water' box=[48, 188, 36, 17] f=#0B1220 txt=Water font=SFP Rounded Medium 14
+    TEXT '1,090 ml' box=[315, 188, 55, 17] f=#0B1220 txt=1,090 ml font=SFP Rounded Semibold 14
+    ELLI 'Ellipse' box=[32, 215, 8, 8] f=#C98A3A
+    TEXT 'Tea and coffee' box=[48, 210, 89, 17] f=#0B1220 txt=Tea and coffee font=SFP Rounded Medium 14
+    TEXT '360 ml' box=[325, 210, 45, 17] f=#0B1220 txt=360 ml font=SFP Rounded Semibold 14
+  TEXT "Today's sips" box=[20, 258, 95, 20] f=#FFFFFF txt=Today's sips font=SFP Rounded Bold 17
+  TEXT 'See your day' box=[302, 260, 80, 17] f=#FFFFFF@0.90 txt=See your day font=SFP Rounded Semibold 14
+  FRAM 'Sip · Sparkling' box=[16, 290, 370, 56] f=#FFFFFF@0.86 e=BACKGR r18 r=22
+    FRAM 'Icon' box=[28, 300, 36, 36] f=#0B57D0@0.14 r=12.239999771118164
+    FRAM 'Copy' box=[76, 302, 240, 32]
+      TEXT 'Sparkling' box=[76, 302, 63, 18] f=#0B1220 txt=Sparkling font=SFP Rounded Semibold 15
+      TEXT '4:05 PM · Can' box=[76, 320, 75, 14] f=#0B1220@0.60 txt=4:05 PM · Can font=SFP Rounded Medium 12
+    TEXT '270 ml' box=[328, 309, 46, 18] f=#0B1220 txt=270 ml font=SFP Rounded Semibold 15
+  FRAM 'Sip · Water' box=[16, 354, 370, 56] f=#FFFFFF@0.86 e=BACKGR r18 r=22
+    FRAM 'Icon' box=[28, 364, 36, 36] f=#0B57D0@0.14 r=12.239999771118164
+    FRAM 'Copy' box=[76, 366, 240, 32]
+      TEXT 'Water' box=[76, 366, 40, 18] f=#0B1220 txt=Water font=SFP Rounded Semibold 15
+      TEXT '3:10 PM' box=[76, 384, 44, 14] f=#0B1220@0.60 txt=3:10 PM font=SFP Rounded Medium 12
+    TEXT '270 ml' box=[328, 373, 46, 18] f=#0B1220 txt=270 ml font=SFP Rounded Semibold 15
+  FRAM 'Sip · Tea' box=[16, 418, 370, 56] f=#FFFFFF@0.86 e=BACKGR r18 r=22
+    FRAM 'Icon' box=[28, 428, 36, 36] f=#0B57D0@0.14 r=12.239999771118164
+    FRAM 'Copy' box=[76, 430, 239, 32]
+      TEXT 'Tea' box=[76, 430, 24, 18] f=#0B1220 txt=Tea font=SFP Rounded Semibold 15
+      TEXT '1:00 PM · Counts at 90%' box=[76, 448, 129, 14] f=#0B1220@0.60 txt=1:00 PM · Counts at 90% font=SFP Rounded Medium 12
+    TEXT '240 ml' box=[327, 437, 47, 18] f=#0B1220 txt=240 ml font=SFP Rounded Semibold 15
+  FRAM 'Sip · Water' box=[16, 482, 370, 56] f=#FFFFFF@0.86 e=BACKGR r18 r=22
+    FRAM 'Icon' box=[28, 492, 36, 36] f=#0B57D0@0.14 r=12.239999771118164
+    FRAM 'Copy' box=[76, 494, 238, 32]
+      TEXT 'Water' box=[76, 494, 40, 18] f=#0B1220 txt=Water font=SFP Rounded Semibold 15
+      TEXT '10:15 AM' box=[76, 512, 50, 14] f=#0B1220@0.60 txt=10:15 AM font=SFP Rounded Medium 12
+    TEXT '300 ml' box=[326, 501, 48, 18] f=#0B1220 txt=300 ml font=SFP Rounded Semibold 15
+  FRAM 'Sip · Coffee' box=[16, 546, 370, 56] f=#FFFFFF@0.86 e=BACKGR r18 r=22
+    FRAM 'Icon' box=[28, 556, 36, 36] f=#0B57D0@0.14 r=12.239999771118164
+    FRAM 'Copy' box=[76, 558, 240, 32]
+      TEXT 'Coffee' box=[76, 558, 45, 18] f=#0B1220 txt=Coffee font=SFP Rounded Semibold 15
+      TEXT '8:40 AM · Counts at 80%' box=[76, 576, 132, 14] f=#0B1220@0.60 txt=8:40 AM · Counts at 80% font=SFP Rounded Medium 12
+    TEXT '180 ml' box=[328, 565, 46, 18] f=#0B1220 txt=180 ml font=SFP Rounded Semibold 15
+  FRAM 'Sip · Water' box=[16, 610, 370, 56] f=#FFFFFF@0.86 e=BACKGR r18 r=22
+    FRAM 'Icon' box=[28, 620, 36, 36] f=#0B57D0@0.14 r=12.239999771118164
+    FRAM 'Copy' box=[76, 622, 239, 32]
+      TEXT 'Water' box=[76, 622, 40, 18] f=#0B1220 txt=Water font=SFP Rounded Semibold 15
+      TEXT '7:05 AM · Right after waking' box=[76, 640, 147, 14] f=#0B1220@0.60 txt=7:05 AM · Right after waking font=SFP Rounded Medium 12
+    TEXT '250 ml' box=[327, 629, 47, 18] f=#0B1220 txt=250 ml font=SFP Rounded Semibold 15
+  INST 'Chrome/Tab bar · Today' box=[16, 790, 370, 62] comp=Chrome/Tab bar · Today

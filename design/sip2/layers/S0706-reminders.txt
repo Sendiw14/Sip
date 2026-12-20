@@ -1,0 +1,12 @@
+# Layer tree read from Figma on 2026-12-21. box = [x, y, width, height] in points from the screen origin.
+# t: FRAM frame, INST component instance (comp = component name), TEXT, VECT vector, RECT, ELLI, LINE, GROU group.
+# f fill, st stroke, op opacity, r corner radius, e effects, al auto layout. LIN and RAD are gradients with stops.
+
+FRAM 'Reminders' box=[0, 0, 402, 874] f=LIN[0.00 #E3F0FF, 0.24 #F4F7FB, 1.00 #F4F7FB] r=44
+  FRAM 'Back' box=[16, 58, 44, 44] f=#FFFFFF e=DROP_S r8 r=22
+  TEXT 'Reminders' box=[20, 112, 148, 36] f=#0B1220 txt=Reminders font=SFP Rounded Bold 30
+  FRAM 'Content' box=[20, 162, 362, 503] al=V gap16 pad0/0/0/0
+    FRAM 'Group · list' box=[20, 162, 362, 78] al=V gap8 pad0/0/0/0
+    FRAM 'Group · Style' box=[20, 256, 362, 154] al=V gap8 pad0/0/0/0
+    FRAM 'Group · Your day' box=[20, 426, 362, 106] al=V gap8 pad0/0/0/0
+    FRAM 'Group · Stay quiet' box=[20, 548, 362, 117] al=V gap8 pad0/0/0/0

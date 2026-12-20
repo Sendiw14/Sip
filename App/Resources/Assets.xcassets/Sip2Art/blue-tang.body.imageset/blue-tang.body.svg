@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="130" viewBox="0 0 220 130" fill="none"><defs>
+<linearGradient id="blue-tang-tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D8BFF" /><stop offset="0.55" stop-color="#1F5FE8" /><stop offset="1" stop-color="#1746B8" /></linearGradient>
+<linearGradient id="blue-tang-ty" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FFC533" /><stop offset="1" stop-color="#FFE27A" /></linearGradient>
+<linearGradient id="blue-tang-tf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B3FA6" /><stop offset="1" stop-color="#0F2A78" /></linearGradient>
+</defs>
+<g id="body"><path d="M184 66C172 40 132 22 94 26C64 29 46 46 34 58L34 74C46 88 64 104 96 106C134 108 172 92 184 66Z" fill="url(#blue-tang-tb)" />
+<path d="M176 60C160 40 128 30 96 32C72 34 56 44 44 54C64 42 92 37 118 39C142 41 162 48 176 60Z" fill="#FFFFFF" opacity="0.22" />
+<path d="M164 50C144 32 98 30 62 44C48 50 40 58 35 65C52 62 64 67 76 76C94 88 120 86 130 71C136 61 150 55 164 50Z" fill="#0E1E4A" />
+<path d="M124 58C116 70 96 74 80 64C70 58 76 48 92 47C108 46 122 50 124 58Z" fill="#2B6BF0" />
+</g></svg>

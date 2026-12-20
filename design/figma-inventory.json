@@ -1,0 +1,4697 @@
+{
+ "figma_file_key": "ES6PmQ4S7pGR1jRTOvNjyx",
+ "figma_file_name": "Sip-water-app-screens",
+ "page": "Page 1 (0:1)",
+ "generated": "2026-12-20",
+ "source": "Figma MCP get_metadata plus use_figma read-only (full text of 102 cut-off layers)",
+ "notes": [
+  "Copy is mined from text layers and is sample data throughout. Verify against get_design_context before building a screen.",
+  "navigates_to is derived from hotspot layers named \"Tap -> NN Name\" in the prototype. \"Back\" means the previous screen.",
+  "Status-bar \"Time\" placeholders are removed. Tab bar usage is detected from the Tab bar instance."
+ ],
+ "screen_count": 86,
+ "screens": [
+  {
+   "id": "13:92",
+   "number": "01a",
+   "name": "01a Splash · intro",
+   "section": "01 Onboarding",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "sip",
+    "Drink well. Feel it."
+   ],
+   "navigates_to": []
+  },
+  {
+   "id": "1:2",
+   "number": "01",
+   "name": "01 Splash",
+   "section": "01 Onboarding",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "sip",
+    "Drink well. Feel it."
+   ],
+   "navigates_to": [
+    {
+     "to": "02 Welcome",
+     "to_ids": [
+      "1:23"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1:23",
+   "number": "02",
+   "name": "02 Welcome",
+   "section": "01 Onboarding",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Today",
+    "1,450 ml",
+    "Next sip 4:30 PM",
+    "before your run",
+    "A new fish joined your reef",
+    "Hydration that runs on its own.",
+    "Sip learns your day, nudges at the right moment and turns every glass into something you can see grow.",
+    "Continue with Apple",
+    "Start without an account"
+   ],
+   "navigates_to": [
+    {
+     "to": "03 Your goal",
+     "to_ids": [
+      "1:59"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1:59",
+   "number": "03",
+   "name": "03 Your goal",
+   "section": "01 Onboarding",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Back",
+    "Your daily goal",
+    "Sip works it out from you and your day. You can change it any time.",
+    "2,500",
+    "ml a day",
+    "About 10 glasses",
+    "Weight",
+    "−",
+    "63 kg",
+    "+",
+    "Activity",
+    "Light",
+    "Active",
+    "Athlete",
+    "Where You Live",
+    "Mild",
+    "Warm",
+    "Hot",
+    "Use workouts from Apple Health",
+    "Start sipping"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "13 Permissions",
+     "to_ids": [
+      "2:3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2:3",
+   "number": "13",
+   "name": "13 Permissions",
+   "section": "01 Onboarding",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Back",
+    "Make your goal smarter.",
+    "Each one makes your goal smarter. You can change them any time in You.",
+    "Smart reminders",
+    "A nudge only when you are behind, never during focus or sleep.",
+    "Apple Health",
+    "Workouts and sleep adjust how much you need today.",
+    "Local weather",
+    "Hot and humid days raise your goal a little.",
+    "Your health data stays on your iPhone and in your iCloud. Sip never sells it.",
+    "Continue"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "14 Sign in",
+     "to_ids": [
+      "2:52"
+     ]
+    },
+    {
+     "to": "72 Privacy at a glance",
+     "to_ids": [
+      "40:523"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2:52",
+   "number": "14",
+   "name": "14 Sign in",
+   "section": "01 Onboarding",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Keep your reef safe",
+    "Save your streak, fish and drinks to iCloud, so a new phone picks up right where you left off.",
+    "Sign in with Apple",
+    "Not now",
+    "No account needed. Sip works fully on your phone."
+   ],
+   "navigates_to": [
+    {
+     "to": "15 Your plan",
+     "to_ids": [
+      "2:78"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2:78",
+   "number": "15",
+   "name": "15 Your plan",
+   "section": "01 Onboarding",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "BUILDING YOUR PLAN",
+    "2,500 ml a day",
+    "10 glasses",
+    "Goal from your body and day",
+    "Weight, age and activity",
+    "Reminders that fit your day",
+    "Wake 7 AM, sleep 11 PM",
+    "Weather boost turned on",
+    "Adds water on hot afternoons",
+    "Your reef is ready",
+    "First fish hatches at 25%",
+    "Log your first glass"
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1:104",
+   "number": "04",
+   "name": "04 Today",
+   "section": "02 Today",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Sunday, 13 December",
+    "Today",
+    "12",
+    "Hydration",
+    "1,450",
+    "ml",
+    "of 2,500 ml · 1,050 ml left",
+    "58%",
+    "Ahead by 150 ml",
+    "+ 250",
+    "Glass",
+    "+ 500",
+    "Bottle",
+    "Other",
+    "Tea, coffee…",
+    "Next sip at 4:30 PM",
+    "before your run",
+    "Undo",
+    "+250 ml · A Blue Tang joined your reef"
+   ],
+   "navigates_to": [
+    {
+     "to": "06 Insights",
+     "to_ids": [
+      "1:238"
+     ]
+    },
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    },
+    {
+     "to": "10 You",
+     "to_ids": [
+      "1:506"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    },
+    {
+     "to": "18 Day",
+     "to_ids": [
+      "2:251"
+     ]
+    },
+    {
+     "to": "58 Today · ripple",
+     "to_ids": [
+      "27:101"
+     ]
+    },
+    {
+     "to": "27 Ask Sip",
+     "to_ids": [
+      "4:80"
+     ]
+    },
+    {
+     "to": "20 Rhythm",
+     "to_ids": [
+      "2:418"
+     ]
+    },
+    {
+     "to": "21 Thirst forecast",
+     "to_ids": [
+      "2:496"
+     ]
+    },
+    {
+     "to": "07 Weekly recap",
+     "to_ids": [
+      "1:315"
+     ]
+    },
+    {
+     "to": "05 Log a drink",
+     "to_ids": [
+      "1:170"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "10:2",
+   "number": "04b",
+   "name": "04b Today · logged",
+   "section": "02 Today",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Sunday, 13 December",
+    "Today",
+    "12",
+    "Hydration",
+    "1,700",
+    "ml",
+    "of 2,500 ml · 800 ml left",
+    "68%",
+    "Ahead by 400 ml",
+    "+ 250",
+    "Glass",
+    "+ 500",
+    "Bottle",
+    "Other",
+    "Tea, coffee…",
+    "Next sip at 4:30 PM",
+    "before your run",
+    "Undo",
+    "+250 ml · A Blue Tang joined your reef"
+   ],
+   "navigates_to": [
+    {
+     "to": "06 Insights",
+     "to_ids": [
+      "1:238"
+     ]
+    },
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    },
+    {
+     "to": "10 You",
+     "to_ids": [
+      "1:506"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    },
+    {
+     "to": "18 Day",
+     "to_ids": [
+      "2:251"
+     ]
+    },
+    {
+     "to": "05 Log a drink",
+     "to_ids": [
+      "1:170"
+     ]
+    },
+    {
+     "to": "27 Ask Sip",
+     "to_ids": [
+      "4:80"
+     ]
+    },
+    {
+     "to": "20 Rhythm",
+     "to_ids": [
+      "2:418"
+     ]
+    },
+    {
+     "to": "21 Thirst forecast",
+     "to_ids": [
+      "2:496"
+     ]
+    },
+    {
+     "to": "07 Weekly recap",
+     "to_ids": [
+      "1:315"
+     ]
+    },
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "20:2",
+   "number": "56",
+   "name": "56 Today · scrolled",
+   "section": "02 Today",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Sunday, 13 December",
+    "Today",
+    "12",
+    "Hydration",
+    "1,450",
+    "ml",
+    "of 2,500 ml · 1,050 ml left",
+    "58%",
+    "Ahead by 150 ml",
+    "+ 250",
+    "Glass",
+    "+ 500",
+    "Bottle",
+    "Other",
+    "Tea, coffee…",
+    "Next sip at 4:30 PM",
+    "before your run",
+    "Undo",
+    "Today",
+    "Insights",
+    "Reef",
+    "You",
+    "+250 ml · A Blue Tang joined your reef",
+    "Today's Sips",
+    "Bottle",
+    "2:05 PM",
+    "500 ml",
+    "Tea",
+    "12:40 PM",
+    "200 ml",
+    "Bottle",
+    "10:15 AM",
+    "500 ml",
+    "Glass",
+    "7:30 AM",
+    "250 ml",
+    "Inline title",
+    "1,450 of 2,500 ml"
+   ],
+   "navigates_to": [
+    {
+     "to": "04b Today · logged",
+     "to_ids": [
+      "10:2"
+     ]
+    },
+    {
+     "to": "27 Ask Sip",
+     "to_ids": [
+      "4:80"
+     ]
+    },
+    {
+     "to": "20 Rhythm",
+     "to_ids": [
+      "2:418"
+     ]
+    },
+    {
+     "to": "21 Thirst forecast",
+     "to_ids": [
+      "2:496"
+     ]
+    },
+    {
+     "to": "05 Log a drink",
+     "to_ids": [
+      "1:170"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "19:20",
+   "number": "55",
+   "name": "55 Today · Dark",
+   "section": "02 Today",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Sunday, 13 December",
+    "Today",
+    "12",
+    "Hydration",
+    "1,450",
+    "ml",
+    "of 2,500 ml · 1,050 ml left",
+    "58%",
+    "Ahead by 150 ml",
+    "+ 250",
+    "Glass",
+    "+ 500",
+    "Bottle",
+    "Other",
+    "Tea, coffee…",
+    "Next sip at 4:30 PM",
+    "before your run",
+    "Undo",
+    "Today",
+    "Insights",
+    "Reef",
+    "You",
+    "+250 ml · A Blue Tang joined your reef"
+   ],
+   "navigates_to": [
+    {
+     "to": "06 Insights",
+     "to_ids": [
+      "1:238"
+     ]
+    },
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    },
+    {
+     "to": "10 You",
+     "to_ids": [
+      "1:506"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    },
+    {
+     "to": "18 Day",
+     "to_ids": [
+      "2:251"
+     ]
+    },
+    {
+     "to": "04b Today · logged",
+     "to_ids": [
+      "10:2"
+     ]
+    },
+    {
+     "to": "27 Ask Sip",
+     "to_ids": [
+      "4:80"
+     ]
+    },
+    {
+     "to": "20 Rhythm",
+     "to_ids": [
+      "2:418"
+     ]
+    },
+    {
+     "to": "21 Thirst forecast",
+     "to_ids": [
+      "2:496"
+     ]
+    },
+    {
+     "to": "07 Weekly recap",
+     "to_ids": [
+      "1:315"
+     ]
+    },
+    {
+     "to": "05 Log a drink",
+     "to_ids": [
+      "1:170"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2:129",
+   "number": "16",
+   "name": "16 Morning",
+   "section": "02 Today",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Monday, 14 December · 6:40 AM",
+    "Good morning",
+    "FRESH DAY",
+    "0 ml",
+    "A Clown Fish joins if you log before 9 AM.",
+    "Slept",
+    "7 h 10 m",
+    "Today's goal",
+    "2,700 ml",
+    "Log my first glass, 300 ml"
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "06 Insights",
+     "to_ids": [
+      "1:238"
+     ]
+    },
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    },
+    {
+     "to": "10 You",
+     "to_ids": [
+      "1:506"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2:176",
+   "number": "17",
+   "name": "17 Night",
+   "section": "02 Today",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Sunday, 13 December · 10:15 PM",
+    "Goal done. Rest easy.",
+    "Your reef is asleep. 9 fish, 4 corals.",
+    "Today",
+    "2,620 ml",
+    "105% of goal",
+    "Quiet until 7 AM",
+    "No reminders. A small glass by the bed is fine."
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "06 Insights",
+     "to_ids": [
+      "1:238"
+     ]
+    },
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    },
+    {
+     "to": "10 You",
+     "to_ids": [
+      "1:506"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2:251",
+   "number": "18",
+   "name": "18 Day",
+   "section": "02 Today",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Today",
+    "Month",
+    "Sunday, 13 December",
+    "1,450 ml",
+    "of 2,500 ml",
+    "6 AM",
+    "12 PM",
+    "6 PM",
+    "11 PM",
+    "Timeline",
+    "7:05",
+    "Water",
+    "Glass, right after waking",
+    "250 ml",
+    "8:40",
+    "Coffee",
+    "Counts at 80%",
+    "180 ml",
+    "10:15",
+    "Water",
+    "Bottle scan",
+    "300 ml",
+    "1:00",
+    "Green tea",
+    "With lunch",
+    "250 ml",
+    "3:10",
+    "Water",
+    "Tilt to pour",
+    "200 ml",
+    "4:05",
+    "Sparkling",
+    "Can",
+    "270 ml",
+    "Add a drink"
+   ],
+   "navigates_to": [
+    {
+     "to": "19 Month",
+     "to_ids": [
+      "2:315"
+     ]
+    },
+    {
+     "to": "36 Edit drink",
+     "to_ids": [
+      "4:554"
+     ]
+    },
+    {
+     "to": "05 Log a drink",
+     "to_ids": [
+      "1:170"
+     ]
+    },
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "57 Today · Your mix",
+     "to_ids": [
+      "27:2"
+     ]
+    },
+    {
+     "to": "74 Edit a drink",
+     "to_ids": [
+      "41:307"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:828",
+   "number": "42",
+   "name": "42 States",
+   "section": "02 Today",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Design States",
+    "Empty",
+    "Offline",
+    "Error",
+    "You're offline. Drinks save here and sync later.",
+    "Your first sip awaits",
+    "Log a glass to start today. Your reef wakes up at 25%.",
+    "Log a glass",
+    "Scan a bottle instead",
+    "Health did not answer",
+    "Error state",
+    "Try again"
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "06 Insights",
+     "to_ids": [
+      "1:238"
+     ]
+    },
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    },
+    {
+     "to": "10 You",
+     "to_ids": [
+      "1:506"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    },
+    {
+     "to": "05 Log a drink",
+     "to_ids": [
+      "1:170"
+     ]
+    },
+    {
+     "to": "26 Scan bottle",
+     "to_ids": [
+      "4:37"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1:170",
+   "number": "05",
+   "name": "05 Log a drink",
+   "section": "03 Logging",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Add a drink",
+    "Water",
+    "Sparkling",
+    "Coffee",
+    "Juice",
+    "Milk",
+    "Water",
+    "−",
+    "+",
+    "250 ml",
+    "Counts as 250 ml of water",
+    "150 ml",
+    "250 ml",
+    "330 ml",
+    "500 ml",
+    "Smart tip. It is 31° in Colombo today. Sip adds 300 ml to your goal.",
+    "See forecast",
+    "Add 250 ml of water"
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "21 Thirst forecast",
+     "to_ids": [
+      "2:496"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:2",
+   "number": "25",
+   "name": "25 Tilt to pour",
+   "section": "03 Logging",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Today",
+    "TILT YOUR PHONE",
+    "Pour it in",
+    "Tip your phone like a jug. Sip measures the pour and logs it.",
+    "230",
+    "ml",
+    "Pouring… level your phone to stop",
+    "Log 230 ml"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "13:115",
+   "number": "25b",
+   "name": "25b Tilt to pour · pouring",
+   "section": "03 Logging",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Today",
+    "TILT YOUR PHONE",
+    "Pour it in",
+    "Tip your phone like a jug. Sip measures the pour and logs it.",
+    "340",
+    "ml",
+    "Pouring… level your phone to stop",
+    "Log 340 ml"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:37",
+   "number": "26",
+   "name": "26 Scan bottle",
+   "section": "03 Logging",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Water line · 58%",
+    "Scan bottle",
+    "RECOGNISED",
+    "Your 750 ml bottle",
+    "Match 98%",
+    "Left in bottle",
+    "435 ml",
+    "Drunk since 1:15",
+    "315 ml",
+    "Log 315 ml",
+    "Measured on your iPhone. Photos never leave it."
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "14:14",
+   "number": "49",
+   "name": "49 Point at a drink",
+   "section": "03 Logging",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Point at a drink",
+    "×",
+    "Iced tea · 92% sure",
+    "Works from Control Center or the Camera button. Seen on your iPhone, never uploaded.",
+    "RECOGNISED",
+    "Iced tea with lemon",
+    "About 400 ml in the glass · counts as 90% water",
+    "300 ml",
+    "400 ml",
+    "500 ml",
+    "Edit",
+    "Log 360 ml"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "04b Today · logged",
+     "to_ids": [
+      "10:2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:80",
+   "number": "27",
+   "name": "27 Ask Sip",
+   "section": "03 Logging",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Today",
+    "Ask Sip",
+    "Runs on your iPhone",
+    "Had a big iced latte and two glasses of water at lunch",
+    "Got it, all logged.",
+    "Iced latte",
+    "350 ml × 80%",
+    "Water",
+    "2 glasses · 600 ml",
+    "Counts as 880 ml. You are at 74% for today.",
+    "Why a higher goal?",
+    "Plan my day",
+    "Undo last",
+    "Tell me what you drank"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "21 Thirst forecast",
+     "to_ids": [
+      "2:496"
+     ]
+    },
+    {
+     "to": "20 Rhythm",
+     "to_ids": [
+      "2:418"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:554",
+   "number": "36",
+   "name": "36 Edit drink",
+   "section": "03 Logging",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Cancel",
+    "Edit drink",
+    "Save",
+    "King coconut",
+    "Colour",
+    "Cup Size",
+    "−",
+    "330 ml",
+    "+",
+    "Counts Toward Your Goal",
+    "90%",
+    "Counts as 297 ml",
+    "Delete drink"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "1:426",
+   "number": "09",
+   "name": "09 Drinks and cups",
+   "section": "03 Logging",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Settings",
+    "New drink",
+    "Drinks and cups",
+    "Starred drinks show first when you log. Each cup moves like its drink.",
+    "Search drinks",
+    "Iced water",
+    "300 ml glass · counts 100%",
+    "Coffee",
+    "240 ml mug · counts 80%",
+    "Green tea",
+    "220 ml cup · counts 90%",
+    "King coconut",
+    "350 ml · counts 100%",
+    "Sparkling water",
+    "330 ml can · counts 100%",
+    "Milk tea",
+    "250 ml · counts 85%",
+    "Orange juice",
+    "200 ml · counts 85%"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "36 Edit drink",
+     "to_ids": [
+      "4:554"
+     ]
+    },
+    {
+     "to": "71 How drinks count",
+     "to_ids": [
+      "40:448"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1:238",
+   "number": "06",
+   "name": "06 Insights",
+   "section": "04 Insights",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Insights",
+    "Your week",
+    "Week",
+    "Month",
+    "Year",
+    "Daily average",
+    "2.4 L",
+    "+0.2 L vs last week",
+    "S",
+    "M",
+    "T",
+    "W",
+    "T",
+    "F",
+    "S",
+    "Goal",
+    "5 of 7",
+    "goal days",
+    "12 days",
+    "streak",
+    "Afternoons are your dip.",
+    "You drink least between 2 and 5 PM. Sip will nudge you then.",
+    "Check your energy"
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    },
+    {
+     "to": "10 You",
+     "to_ids": [
+      "1:506"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    },
+    {
+     "to": "07 Weekly recap",
+     "to_ids": [
+      "1:315"
+     ]
+    },
+    {
+     "to": "19 Month",
+     "to_ids": [
+      "2:315"
+     ]
+    },
+    {
+     "to": "22 Energy check-in",
+     "to_ids": [
+      "2:542"
+     ]
+    },
+    {
+     "to": "21 Thirst forecast",
+     "to_ids": [
+      "2:496"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1:315",
+   "number": "07",
+   "name": "07 Weekly recap",
+   "section": "04 Insights",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Your week · Dec 7 to 13",
+    "This week you drank",
+    "16.8 L",
+    "That's about 56 glasses, and 1.4 L more than last week.",
+    "Share",
+    "Next"
+   ],
+   "navigates_to": [
+    {
+     "to": "34 Share",
+     "to_ids": [
+      "4:444"
+     ]
+    },
+    {
+     "to": "33 Your year in water",
+     "to_ids": [
+      "4:404"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2:315",
+   "number": "19",
+   "name": "19 Month",
+   "section": "04 Insights",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Insights",
+    "December",
+    "10 of 13 days on goal so far",
+    "M",
+    "T",
+    "W",
+    "T",
+    "F",
+    "S",
+    "S",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "Less",
+    "Goal",
+    "Today, 13 Dec",
+    "Still going. Next sip at 4:30 PM.",
+    "58%",
+    "Average",
+    "2,410 ml",
+    "Best streak",
+    "7 days"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "2:418",
+   "number": "20",
+   "name": "20 Rhythm",
+   "section": "04 Insights",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Today",
+    "Rhythm",
+    "Nudges planned around your calendar, workouts and the weather",
+    "7:10",
+    "Wake-up glass",
+    "300 ml",
+    "9:30",
+    "Desk refill",
+    "250 ml",
+    "11:00",
+    "Design review",
+    "Held quietly, 45 min meeting",
+    "1:00",
+    "With lunch",
+    "300 ml",
+    "4:30",
+    "Before your run",
+    "500 ml",
+    "6:15",
+    "Recovery",
+    "400 ml",
+    "8:45",
+    "Last sip",
+    "Quiet after 9 for better sleep",
+    "Quiet during meetings and Focus",
+    "Adapt to heat and workouts"
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "06 Insights",
+     "to_ids": [
+      "1:238"
+     ]
+    },
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    },
+    {
+     "to": "10 You",
+     "to_ids": [
+      "1:506"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    },
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "2:496",
+   "number": "21",
+   "name": "21 Thirst forecast",
+   "section": "04 Insights",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Today",
+    "Thirst forecast",
+    "Your need, hour by hour",
+    "2,800 ml",
+    "+300 today",
+    "Heat and your evening run raise today’s goal",
+    "7 AM",
+    "Now",
+    "Noon",
+    "5 PM",
+    "10 PM",
+    "What shaped it",
+    "31°",
+    "Hot and humid · +200 ml",
+    "5 km",
+    "Run at 5 PM · +500 ml",
+    "2 coffees",
+    "Counted at 80%",
+    "6h 40m",
+    "Sleep · start slow",
+    "Uses Weather, your Calendar and Apple Health on your iPhone. This is general guidance, not medical advice."
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "50 Run mode",
+     "to_ids": [
+      "14:58"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2:542",
+   "number": "22",
+   "name": "22 Energy check-in",
+   "section": "04 Insights",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Insights",
+    "3:00 PM CHECK-IN",
+    "How is your energy right now?",
+    "Drained",
+    "Low",
+    "Okay",
+    "Good",
+    "Sharp",
+    "WHAT SIP NOTICED",
+    "On days you reach 1.5 L by 2 PM, you rate your afternoon energy higher.",
+    "Based on 18 check-ins. A pattern, not medical advice.",
+    "Below 1.5 L",
+    "3.1 of 5",
+    "Above 1.5 L",
+    "4.2 of 5",
+    "Save check-in",
+    "Log a glass and save"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:404",
+   "number": "33",
+   "name": "33 Your year in water",
+   "section": "04 Insights",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "SIP 2026",
+    "This year you drank",
+    "812",
+    "litres of water.",
+    "That’s about five bathtubs, filled one sip at a time.",
+    "Best month",
+    "April",
+    "Longest streak",
+    "41 days",
+    "Share your year",
+    "5 bathtubs"
+   ],
+   "navigates_to": [
+    {
+     "to": "34 Share",
+     "to_ids": [
+      "4:444"
+     ]
+    },
+    {
+     "to": "62 Your year in the reef",
+     "to_ids": [
+      "28:83"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:444",
+   "number": "34",
+   "name": "34 Share",
+   "section": "04 Insights",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Done",
+    "Share your streak",
+    "sip",
+    "13",
+    "day streak",
+    "Sendiw · December 2026",
+    "Ocean",
+    "Paper",
+    "Sunset",
+    "Streak",
+    "Year",
+    "Reefdex",
+    "Save image",
+    "Share"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "4:483",
+   "number": "35",
+   "name": "35 Search",
+   "section": "04 Insights",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "coffee",
+    "Cancel",
+    "Today",
+    "Week",
+    "All",
+    "COFFEE, THIS WEEK",
+    "7 cups",
+    "About 1 a day, down 12% from November",
+    "Results",
+    "Flat white",
+    "Today, 9:12 AM",
+    "180 ml",
+    "Iced latte",
+    "Yesterday, 3:40 PM",
+    "350 ml",
+    "Flat white",
+    "Yesterday, 8:55 AM",
+    "180 ml",
+    "Black coffee",
+    "Thu, 4:20 PM",
+    "240 ml",
+    "Flat white",
+    "Thu, 9:01 AM",
+    "180 ml",
+    "Cold brew",
+    "Wed, 2:15 PM",
+    "300 ml"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "36 Edit drink",
+     "to_ids": [
+      "4:554"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1:350",
+   "number": "08",
+   "name": "08 Reef",
+   "section": "05 Reef and friends",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Level 4 · Lagoon",
+    "Your reef",
+    "Visit Maya’s",
+    "5 fish today · 3 corals",
+    "Each glass adds a fish. Each goal day grows coral.",
+    "2 more goal days unlock a sea turtle.",
+    "Reefdex"
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "06 Insights",
+     "to_ids": [
+      "1:238"
+     ]
+    },
+    {
+     "to": "10 You",
+     "to_ids": [
+      "1:506"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    },
+    {
+     "to": "28 Duo",
+     "to_ids": [
+      "4:123"
+     ]
+    },
+    {
+     "to": "31 Reefdex",
+     "to_ids": [
+      "4:284"
+     ]
+    },
+    {
+     "to": "30 Challenges",
+     "to_ids": [
+      "4:223"
+     ]
+    },
+    {
+     "to": "32 Reef themes",
+     "to_ids": [
+      "4:356"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "10:86",
+   "number": "08b",
+   "name": "08b Reef · swim",
+   "section": "05 Reef and friends",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Level 4 · Lagoon",
+    "Your reef",
+    "Visit Maya’s",
+    "5 fish today · 3 corals",
+    "Each glass adds a fish. Each goal day grows coral.",
+    "2 more goal days unlock a sea turtle.",
+    "Reefdex"
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "06 Insights",
+     "to_ids": [
+      "1:238"
+     ]
+    },
+    {
+     "to": "10 You",
+     "to_ids": [
+      "1:506"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    },
+    {
+     "to": "28 Duo",
+     "to_ids": [
+      "4:123"
+     ]
+    },
+    {
+     "to": "31 Reefdex",
+     "to_ids": [
+      "4:284"
+     ]
+    },
+    {
+     "to": "30 Challenges",
+     "to_ids": [
+      "4:223"
+     ]
+    },
+    {
+     "to": "32 Reef themes",
+     "to_ids": [
+      "4:356"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:284",
+   "number": "31",
+   "name": "31 Reefdex",
+   "section": "05 Reef and friends",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Reef",
+    "Reefdex",
+    "9 of 15 found. Rare fish visit on streak days.",
+    "Blue Tang",
+    "Clown Fish",
+    "Golden Koi",
+    "Mint Wrasse",
+    "Coral Puff",
+    "Night Tetra",
+    "Moon Jelly",
+    "Sea Glass",
+    "Reef Ray",
+    "?",
+    "?",
+    "?",
+    "Next likely visitor",
+    "Hit your goal 3 days running to meet the Lantern Fish.",
+    "2/3"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "4:356",
+   "number": "32",
+   "name": "32 Reef themes",
+   "section": "05 Reef and friends",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Reef",
+    "Preview",
+    "Coral reef",
+    "Warm water, bright fish.",
+    "Coral reef",
+    "Free",
+    "Kelp forest",
+    "Plus",
+    "Lagoon",
+    "Plus",
+    "Night reef",
+    "Plus",
+    "Use Coral reef"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2:610",
+   "number": "23",
+   "name": "23 Goal reached",
+   "section": "05 Reef and friends",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "GOAL REACHED · 6:42 PM",
+    "2,500",
+    "millilitres today",
+    "13-day streak. A new coral just bloomed in your reef.",
+    "See your reef",
+    "Done"
+   ],
+   "navigates_to": [
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    },
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "10:172",
+   "number": "23a",
+   "name": "23a Goal reached · burst",
+   "section": "05 Reef and friends",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "GOAL REACHED · 6:42 PM",
+    "2,500",
+    "millilitres today",
+    "13-day streak. A new coral just bloomed in your reef.",
+    "See your reef",
+    "Done"
+   ],
+   "navigates_to": [
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    },
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2:664",
+   "number": "24",
+   "name": "24 Streak at risk",
+   "section": "05 Reef and friends",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "9:40 PM",
+    "12",
+    "DAY STREAK",
+    "Two glasses to keep it alive",
+    "You are at 71% with 2 hours 20 minutes left. 500 ml gets you over 80%.",
+    "80%",
+    "Log 500 ml now",
+    "Use a streak freeze · 1 left"
+   ],
+   "navigates_to": [
+    {
+     "to": "23 Goal reached",
+     "to_ids": [
+      "2:610"
+     ]
+    },
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "4:123",
+   "number": "28",
+   "name": "28 Duo",
+   "section": "05 Reef and friends",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Reef",
+    "You and Maya",
+    "Shared streak · 9 days. Both hit goal and the reef gets a pearl.",
+    "S",
+    "You",
+    "1.45 L · 58%",
+    "M",
+    "Maya",
+    "2.1 L · 74%",
+    "Maya is ahead by 650 ml",
+    "Send a splash, a gentle tap to drink together",
+    "Splash",
+    "Your circle",
+    "D",
+    "Dev",
+    "81% · 4 days",
+    "A",
+    "Amaya",
+    "40% · 2 days",
+    "+ Invite"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "29 Invite",
+     "to_ids": [
+      "4:171"
+     ]
+    },
+    {
+     "to": "61 Pearls",
+     "to_ids": [
+      "28:36"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:171",
+   "number": "29",
+   "name": "29 Invite",
+   "section": "05 Reef and friends",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Duo",
+    "S",
+    "M",
+    "K",
+    "+",
+    "Hydrate with someone",
+    "Friends see your progress ring and can splash you a nudge. They never see what you drink.",
+    "Your invite code",
+    "WAVE 4821",
+    "Copy",
+    "Messages",
+    "QR code",
+    "Nearby",
+    "Share invite link"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "4:223",
+   "number": "30",
+   "name": "30 Challenges",
+   "section": "05 Reef and friends",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Reef",
+    "Reefdex",
+    "This week",
+    "Resets Monday",
+    "FEATURED · WITH MAYA",
+    "Fill the lagoon",
+    "Drink 30 litres together by Sunday.",
+    "23.4 L",
+    "You 13.8 L · Maya 9.6 L",
+    "Pick Up a Challenge",
+    "Early bird",
+    "A glass before 8 AM, five days. Prize: Clown Fish.",
+    "Joined",
+    "Swap one soda",
+    "Swap a fizzy drink for tea, three times. Prize: Mint Wrasse.",
+    "Join",
+    "Steady rhythm",
+    "No three-hour gaps for a full day. Prize: Moon Jelly.",
+    "Join",
+    "Wind down",
+    "Finish your goal before 8 PM, four days. Prize: Night Tetra.",
+    "Join"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "31 Reefdex",
+     "to_ids": [
+      "4:284"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1:506",
+   "number": "10",
+   "name": "10 You",
+   "section": "06 You and settings",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "S",
+    "Sendiw",
+    "Sipping since March · 812 L so far",
+    "Sip Plus",
+    "Forecast, Duo circles, every reef",
+    "Try free",
+    "Your Plan",
+    "Daily goal",
+    "2,500 ml",
+    "Reminders",
+    "Smart",
+    "Duo circle",
+    "Maya +2",
+    "All settings",
+    "Smart Sources",
+    "Apple Health",
+    "Weather boost",
+    "Quiet during sleep"
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "06 Insights",
+     "to_ids": [
+      "1:238"
+     ]
+    },
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    },
+    {
+     "to": "12 Sip Plus",
+     "to_ids": [
+      "1:680"
+     ]
+    },
+    {
+     "to": "03 Your goal",
+     "to_ids": [
+      "1:59"
+     ]
+    },
+    {
+     "to": "20 Rhythm",
+     "to_ids": [
+      "2:418"
+     ]
+    },
+    {
+     "to": "28 Duo",
+     "to_ids": [
+      "4:123"
+     ]
+    },
+    {
+     "to": "11 Settings",
+     "to_ids": [
+      "1:595"
+     ]
+    },
+    {
+     "to": "39 Privacy and data",
+     "to_ids": [
+      "4:691"
+     ]
+    },
+    {
+     "to": "21 Thirst forecast",
+     "to_ids": [
+      "2:496"
+     ]
+    },
+    {
+     "to": "17 Night",
+     "to_ids": [
+      "2:176"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1:595",
+   "number": "11",
+   "name": "11 Settings",
+   "section": "06 You and settings",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "You",
+    "Settings",
+    "Appearance",
+    "Auto",
+    "Light",
+    "Dark",
+    "App Icon",
+    "Ocean",
+    "Paper",
+    "Midnight",
+    "Clown Fish",
+    "Hydration",
+    "Goal and body",
+    "2,500 ml",
+    "Reminders",
+    "Smart",
+    "Drinks and cups",
+    "7",
+    "Units",
+    "ml",
+    "Connected",
+    "Apple Health",
+    "On",
+    "Smart bottle",
+    "Not paired",
+    "Help and feedback · Sip 1.0"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "52 Goal and body",
+     "to_ids": [
+      "18:58"
+     ]
+    },
+    {
+     "to": "51 Reminders",
+     "to_ids": [
+      "18:2"
+     ]
+    },
+    {
+     "to": "37 Units",
+     "to_ids": [
+      "4:594"
+     ]
+    },
+    {
+     "to": "40 Help",
+     "to_ids": [
+      "4:739"
+     ]
+    },
+    {
+     "to": "41 Smart bottle",
+     "to_ids": [
+      "4:791"
+     ]
+    },
+    {
+     "to": "32 Reef themes",
+     "to_ids": [
+      "4:356"
+     ]
+    },
+    {
+     "to": "55 Today · Dark",
+     "to_ids": [
+      "19:20"
+     ]
+    },
+    {
+     "to": "09 Drinks and cups",
+     "to_ids": [
+      "1:426"
+     ]
+    },
+    {
+     "to": "73 Connect Apple Health",
+     "to_ids": [
+      "40:593"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "1:680",
+   "number": "12",
+   "name": "12 Sip Plus",
+   "section": "06 You and settings",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Restore",
+    "SIP PLUS",
+    "Go deeper than a glass count.",
+    "Thirst forecast",
+    "Your goal moves with heat, runs and sleep.",
+    "Duo circles",
+    "Hydrate with up to five friends.",
+    "Every reef",
+    "Kelp forest, lagoon and night reef themes.",
+    "Watch and widgets",
+    "Log from your wrist and Lock Screen.",
+    "Yearly",
+    "Best value",
+    "$19.99",
+    "per year",
+    "Monthly",
+    "$2.99",
+    "per month",
+    "Start yearly plan",
+    "Logging, reminders and the coral reef stay free. Sample prices."
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "54 Welcome to Sip Plus",
+     "to_ids": [
+      "18:162"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "18:162",
+   "number": "54",
+   "name": "54 Welcome to Sip Plus",
+   "section": "06 You and settings",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "WELCOME TO SIP PLUS",
+    "The night reef is open.",
+    "A Moon Jelly swam in to say thanks. Here is what you just unlocked.",
+    "Thirst forecast",
+    "Your goal moves with heat and runs",
+    "Duo circles",
+    "Up to five friends",
+    "Every reef theme",
+    "Kelp, lagoon and night",
+    "Run mode",
+    "Sweat-loss estimate on your Watch",
+    "Dive in"
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "18:2",
+   "number": "51",
+   "name": "51 Reminders",
+   "section": "06 You and settings",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Settings",
+    "Reminders",
+    "Sip nudges you only when you are behind, and never twice in a row.",
+    "S",
+    "Before your run",
+    "now",
+    "300 ml now keeps you ahead. +250 · +500",
+    "Preview",
+    "Style",
+    "Gentle",
+    "Balanced",
+    "Nudgy",
+    "Your Day",
+    "Wake up",
+    "7:00 AM",
+    "Bedtime",
+    "11:00 PM",
+    "Stay Quiet",
+    "During Focus",
+    "In calendar meetings",
+    "After goal is reached",
+    "Sound: Droplet · Haptic: soft tap"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "76 Nudge limits",
+     "to_ids": [
+      "41:445"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "18:58",
+   "number": "52",
+   "name": "52 Goal and body",
+   "section": "06 You and settings",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Settings",
+    "Goal and body",
+    "2,500",
+    "ml a day",
+    "Drag the ring to set your own goal",
+    "About You",
+    "Weight",
+    "63 kg",
+    "Activity",
+    "Active",
+    "Where you live",
+    "Warm",
+    "Adjust each day",
+    "Sip starts from about 35 ml per kg, then adds water for workouts, heat and humidity. This is general guidance, not medical advice.",
+    "Save goal"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "70 How your goal works",
+     "to_ids": [
+      "40:376"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:594",
+   "number": "37",
+   "name": "37 Units",
+   "section": "06 You and settings",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Settings",
+    "Units",
+    "Your daily goal",
+    "2,500 ml",
+    "About 10 glasses of 250 ml",
+    "Volume",
+    "ml",
+    "oz",
+    "Cups",
+    "Cups are US cups of 237 ml",
+    "Show Progress As",
+    "Amount",
+    "1,450 ml",
+    "Percent",
+    "58%",
+    "Glasses left",
+    "4 left",
+    "Day starts at",
+    "4:00 AM",
+    "For night owls, a late glass still counts today"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "4:641",
+   "number": "38",
+   "name": "38 Shortcuts",
+   "section": "06 You and settings",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Settings",
+    "Shortcuts",
+    "Action Button",
+    "Add a glass",
+    "Press and hold the side button. No unlock needed.",
+    "Add a glass",
+    "Open Pour",
+    "Scan a bottle",
+    "Say to Siri",
+    "“Log a glass with Sip”",
+    "Adds your usual 250 ml",
+    "“I had a coffee”",
+    "Logs it and counts it at 80%",
+    "“Remind me to drink in an hour”",
+    "Sets a single nudge",
+    "Back Tap",
+    "Double tap the back of your iPhone to add a glass",
+    "Set up"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "25 Tilt to pour",
+     "to_ids": [
+      "4:2"
+     ]
+    },
+    {
+     "to": "26 Scan bottle",
+     "to_ids": [
+      "4:37"
+     ]
+    },
+    {
+     "to": "05 Log a drink",
+     "to_ids": [
+      "1:170"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:691",
+   "number": "39",
+   "name": "39 Privacy and data",
+   "section": "06 You and settings",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Settings",
+    "Your water stays on your phone",
+    "Sip keeps your drinks on this device and in your own iCloud. No ads, no selling.",
+    "Sharing",
+    "Apple Health",
+    "Write water to Health",
+    "iCloud",
+    "Keep iPhone and Watch in step",
+    "Share with your duo",
+    "Only your daily percent",
+    "Your Data",
+    "Export everything",
+    "A CSV of every drink",
+    "Export",
+    "Storage used",
+    "2,418 drinks since March",
+    "1.2 MB",
+    "Delete all my data"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "53 Delete all data",
+     "to_ids": [
+      "18:104"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "18:104",
+   "number": "53",
+   "name": "53 Delete all data",
+   "section": "06 You and settings",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Settings",
+    "Your water stays on your phone",
+    "Sip keeps your drinks on this device and in your own iCloud. No ads, no selling.",
+    "Sharing",
+    "Apple Health",
+    "Write water to Health",
+    "iCloud",
+    "Keep iPhone and Watch in step",
+    "Share with your duo",
+    "Only your daily percent",
+    "Your Data",
+    "Export everything",
+    "A CSV of every drink",
+    "Export",
+    "Storage used",
+    "2,418 drinks since March",
+    "1.2 MB",
+    "Delete all my data",
+    "Delete all your Sip data?",
+    "2,418 drinks, your reef and your streak. This cannot be undone.",
+    "Delete everything",
+    "Export a CSV first",
+    "Cancel"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "4:739",
+   "number": "40",
+   "name": "40 Help",
+   "section": "06 You and settings",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Settings",
+    "Help",
+    "Replay the tour",
+    "How the reef grows",
+    "90 seconds",
+    "Fish, coral, themes",
+    "Questions",
+    "How is my goal worked out?",
+    "Does coffee count?",
+    "Why did my streak reset?",
+    "Can I use Sip without Health?",
+    "Yes. Health is optional and you can turn it off in Privacy at any time.",
+    "Something feel off?",
+    "Shake your iPhone on any screen to send a note with a screenshot.",
+    "Send feedback",
+    "Rate Sip"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "02 Welcome",
+     "to_ids": [
+      "1:23"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:791",
+   "number": "41",
+   "name": "41 Smart bottle",
+   "section": "06 You and settings",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Cancel",
+    "Smart bottle",
+    "Looking for your bottle",
+    "Hold it near your iPhone and tap its cap twice.",
+    "380 ml",
+    "in the bottle",
+    "84%",
+    "battery",
+    "Glow",
+    "reminder",
+    "Pair bottle",
+    "Works with Bluetooth bottles that share water data"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "4:886",
+   "number": "43",
+   "name": "43 Notification",
+   "section": "07 Beyond the app",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Sunday 13 December",
+    "4:30",
+    "SIP",
+    "now",
+    "Top up before your run",
+    "Your 5 km run starts at 5 PM. 300 ml now helps.",
+    "Today 1,450 of 2,500 ml",
+    "+ 250 ml",
+    "+ 500 ml",
+    "Snooze",
+    "Long-press any Sip reminder to log without opening the app."
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "50 Run mode",
+     "to_ids": [
+      "14:58"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:927",
+   "number": "44",
+   "name": "44 Lock Screen",
+   "section": "07 Beyond the app",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Sunday 13 December",
+    "4:10",
+    "58%",
+    "Sip · 1,450 of 2,500 ml",
+    "Next sip 4:30 PM",
+    "Drink before your run",
+    "500 ml in the next 20 min",
+    "200 / 500 ml",
+    "+ 250",
+    "Live Activity"
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:960",
+   "number": "45",
+   "name": "45 Island and widgets",
+   "section": "07 Beyond the app",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Run in 20 min",
+    "Top up 300 ml",
+    "58%",
+    "+ 250 ml",
+    "Snooze 15 min",
+    "Home Screen Widgets",
+    "Sip",
+    "1.45 L",
+    "of 2.5 L",
+    "Tap to log",
+    "250",
+    "500",
+    "Tea",
+    "Undo",
+    "Thirst forecast",
+    "Peak at 3 PM, 31°",
+    "Reef",
+    "5 fish today",
+    "Tap the Island to expand it."
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "21 Thirst forecast",
+     "to_ids": [
+      "2:496"
+     ]
+    },
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    },
+    {
+     "to": "05 Log a drink",
+     "to_ids": [
+      "1:170"
+     ]
+    },
+    {
+     "to": "46 Controls and widgets",
+     "to_ids": [
+      "4:1017"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:1017",
+   "number": "46",
+   "name": "46 Controls and widgets",
+   "section": "07 Beyond the app",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Widgets",
+    "Sip everywhere",
+    "Log without opening the app",
+    "Control Center",
+    "Add a glass",
+    "Pause reminders",
+    "Pour",
+    "Scan",
+    "Add a glass, 250 ml. Long-press for 500.",
+    "Home Screen Widget",
+    "SIP",
+    "1.45 L",
+    "of 2.5 L · 58%",
+    "+250",
+    "+500",
+    "Show a missed day",
+    "Thirsty reef · One glass brings the colour back",
+    "i",
+    "Steps to add any widget: long-press the Home Screen, tap Edit, then Add Widget."
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "05 Log a drink",
+     "to_ids": [
+      "1:170"
+     ]
+    },
+    {
+     "to": "25 Tilt to pour",
+     "to_ids": [
+      "4:2"
+     ]
+    },
+    {
+     "to": "38 Shortcuts",
+     "to_ids": [
+      "4:641"
+     ]
+    },
+    {
+     "to": "49 Point at a drink",
+     "to_ids": [
+      "14:14"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:1073",
+   "number": "47",
+   "name": "47 StandBy",
+   "section": "07 Beyond the app",
+   "width": 844,
+   "height": 390,
+   "uses_tab_bar": false,
+   "copy": [
+    "StandBy, while charging on its side. Red at night.",
+    "1.45 L",
+    "of 2.5 L",
+    "Tap to add 250",
+    "4:10",
+    "Sunday 13",
+    "Next sip 4:30 PM",
+    "Before your 5 km run"
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4:1099",
+   "number": "48",
+   "name": "48 Apple Watch",
+   "section": "07 Beyond the app",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Sip",
+    "4:10",
+    "1.45 L",
+    "of 2.5 L",
+    "+ 250",
+    "+ 500",
+    "Turn the crown for any amount",
+    "Logs sync to your iPhone and reef right away.",
+    "On Your Watch Face",
+    "58%",
+    "Ring",
+    "4:30",
+    "Next sip",
+    "12",
+    "Streak"
+   ],
+   "navigates_to": []
+  },
+  {
+   "id": "14:58",
+   "number": "50",
+   "name": "50 Run mode",
+   "section": "07 Beyond the app",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "RUN MODE · LIVE",
+    "Evening run",
+    "Started 5:02 PM from your Watch",
+    "620",
+    "ml lost to sweat",
+    "estimate",
+    "4.2 km",
+    "distance",
+    "31°",
+    "humid",
+    "5:48",
+    "per km",
+    "Sip 150 ml at the 5 km mark",
+    "Your Watch taps your wrist. Raise it and press +150.",
+    "After the Run",
+    "Drink 700 ml in the next hour",
+    "Sip adds it to today and moves your nudges.",
+    "End run",
+    "Sweat loss is an estimate from pace, heart rate and weather. Not medical advice."
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "27:2",
+   "number": "57",
+   "name": "57 Today · Your mix",
+   "section": "08 Creative moments",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Sunday, 13 December",
+    "Today",
+    "12",
+    "Hydration",
+    "1,450",
+    "ml",
+    "of 2,500 ml · 1,050 ml left",
+    "58%",
+    "Ahead by 150 ml",
+    "+ 250",
+    "Glass",
+    "+ 500",
+    "Bottle",
+    "Other",
+    "Tea, coffee…",
+    "+250 ml · A Blue Tang joined your reef",
+    "Today's mix",
+    "Water",
+    "950 ml",
+    "Coconut",
+    "150 ml",
+    "Tea",
+    "200 ml",
+    "Coffee",
+    "150 ml",
+    "Counted by how much water each drink holds"
+   ],
+   "navigates_to": [
+    {
+     "to": "06 Insights",
+     "to_ids": [
+      "1:238"
+     ]
+    },
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    },
+    {
+     "to": "10 You",
+     "to_ids": [
+      "1:506"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    },
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "27:101",
+   "number": "58",
+   "name": "58 Today · ripple",
+   "section": "08 Creative moments",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Sunday, 13 December",
+    "Today",
+    "12",
+    "Hydration",
+    "1,450",
+    "ml",
+    "of 2,500 ml · 1,050 ml left",
+    "58%",
+    "Ahead by 150 ml",
+    "+ 250",
+    "Glass",
+    "+ 500",
+    "Bottle",
+    "Other",
+    "Tea, coffee…",
+    "Next sip at 4:30 PM",
+    "before your run",
+    "Undo",
+    "+250 ml · A Blue Tang joined your reef",
+    "+250 ml"
+   ],
+   "navigates_to": [
+    {
+     "to": "06 Insights",
+     "to_ids": [
+      "1:238"
+     ]
+    },
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    },
+    {
+     "to": "10 You",
+     "to_ids": [
+      "1:506"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "27:185",
+   "number": "59",
+   "name": "59 Today · heat day",
+   "section": "08 Creative moments",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Sunday, 13 December",
+    "Today",
+    "12",
+    "Hydration",
+    "1,450",
+    "ml",
+    "of 2,900 ml · 1,450 ml left",
+    "50%",
+    "Hot day: +400 ml",
+    "+ 250",
+    "Glass",
+    "+ 500",
+    "Bottle",
+    "Other",
+    "Tea, coffee…",
+    "Shade and a glass at 1 PM",
+    "It peaks at 34° in Colombo today",
+    "Why",
+    "+250 ml · A Blue Tang joined your reef"
+   ],
+   "navigates_to": [
+    {
+     "to": "06 Insights",
+     "to_ids": [
+      "1:238"
+     ]
+    },
+    {
+     "to": "08 Reef",
+     "to_ids": [
+      "1:350"
+     ]
+    },
+    {
+     "to": "10 You",
+     "to_ids": [
+      "1:506"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "28:2",
+   "number": "60",
+   "name": "60 Splash from Maya",
+   "section": "08 Creative moments",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "M",
+    "SPLASH",
+    "Maya splashed you",
+    "She is 650 ml ahead. One glass now keeps your shared streak going for day 10.",
+    "Log a glass back",
+    "Splash back"
+   ],
+   "navigates_to": [
+    {
+     "to": "58 Today · ripple",
+     "to_ids": [
+      "27:101"
+     ]
+    },
+    {
+     "to": "28 Duo",
+     "to_ids": [
+      "4:123"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "28:36",
+   "number": "61",
+   "name": "61 Pearls",
+   "section": "08 Creative moments",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "‹ Duo",
+    "Pearls",
+    "One for every day you and Maya both hit goal. 9 of 12 this season.",
+    "NEWEST",
+    "Pearl 9",
+    "Lagoon reef, 12 December. You 2.6 L, Maya 2.3 L.",
+    "Turn it in 3D",
+    "This Season",
+    "3 Dec",
+    "4 Dec",
+    "5 Dec",
+    "6 Dec",
+    "8 Dec",
+    "9 Dec",
+    "10 Dec",
+    "11 Dec",
+    "12 Dec",
+    "?",
+    "?",
+    "?",
+    "Three more this month unlocks a sea turtle for both reefs."
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "28:83",
+   "number": "62",
+   "name": "62 Your year in the reef",
+   "section": "08 Creative moments",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Done",
+    "YOUR YEAR IN THE REEF",
+    "From one shell to a lagoon",
+    "August",
+    "J",
+    "F",
+    "M",
+    "A",
+    "M",
+    "J",
+    "J",
+    "A",
+    "S",
+    "O",
+    "N",
+    "D",
+    "312",
+    "goal days",
+    "41",
+    "fish",
+    "9",
+    "pearls",
+    "Sample data"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "39:20",
+   "number": "63",
+   "name": "63 Log a drink, dark",
+   "section": "09 Dark mode",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Add a drink",
+    "Water",
+    "Sparkling",
+    "Coffee",
+    "Juice",
+    "Milk",
+    "Water",
+    "−",
+    "+",
+    "250 ml",
+    "Counts as 250 ml of water",
+    "150 ml",
+    "250 ml",
+    "330 ml",
+    "500 ml",
+    "Smart tip. It is 31° in Colombo today. Sip adds 300 ml to your goal.",
+    "See forecast",
+    "Add 250 ml of water"
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "21 Thirst forecast",
+     "to_ids": [
+      "2:496"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "39:90",
+   "number": "64",
+   "name": "64 Insights, dark",
+   "section": "09 Dark mode",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Insights",
+    "Your week",
+    "Week",
+    "Month",
+    "Year",
+    "Daily average",
+    "2.4 L",
+    "+0.2 L vs last week",
+    "S",
+    "M",
+    "T",
+    "W",
+    "T",
+    "F",
+    "S",
+    "Goal",
+    "5 of 7",
+    "goal days",
+    "12 days",
+    "streak",
+    "Afternoons are your dip.",
+    "You drink least between 2 and 5 PM. Sip will nudge you then.",
+    "Check your energy"
+   ],
+   "navigates_to": [
+    {
+     "to": "55 Today · Dark",
+     "to_ids": [
+      "19:20"
+     ]
+    },
+    {
+     "to": "65 Reef, dark",
+     "to_ids": [
+      "39:175"
+     ]
+    },
+    {
+     "to": "66 You, dark",
+     "to_ids": [
+      "39:259"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    },
+    {
+     "to": "07 Weekly recap",
+     "to_ids": [
+      "1:315"
+     ]
+    },
+    {
+     "to": "67 Day, dark",
+     "to_ids": [
+      "39:361"
+     ]
+    },
+    {
+     "to": "22 Energy check-in",
+     "to_ids": [
+      "2:542"
+     ]
+    },
+    {
+     "to": "21 Thirst forecast",
+     "to_ids": [
+      "2:496"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "39:175",
+   "number": "65",
+   "name": "65 Reef, dark",
+   "section": "09 Dark mode",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Level 4 · Lagoon",
+    "Your reef",
+    "Visit Maya’s",
+    "5 fish today · 3 corals",
+    "Each glass adds a fish. Each goal day grows coral.",
+    "2 more goal days unlock a sea turtle.",
+    "Reefdex"
+   ],
+   "navigates_to": [
+    {
+     "to": "55 Today · Dark",
+     "to_ids": [
+      "19:20"
+     ]
+    },
+    {
+     "to": "64 Insights, dark",
+     "to_ids": [
+      "39:90"
+     ]
+    },
+    {
+     "to": "66 You, dark",
+     "to_ids": [
+      "39:259"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    },
+    {
+     "to": "28 Duo",
+     "to_ids": [
+      "4:123"
+     ]
+    },
+    {
+     "to": "31 Reefdex",
+     "to_ids": [
+      "4:284"
+     ]
+    },
+    {
+     "to": "30 Challenges",
+     "to_ids": [
+      "4:223"
+     ]
+    },
+    {
+     "to": "32 Reef themes",
+     "to_ids": [
+      "4:356"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "39:259",
+   "number": "66",
+   "name": "66 You, dark",
+   "section": "09 Dark mode",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "S",
+    "Sendiw",
+    "Sipping since March · 812 L so far",
+    "Sip Plus",
+    "Forecast, Duo circles, every reef",
+    "Try free",
+    "Your Plan",
+    "Daily goal",
+    "2,500 ml",
+    "Reminders",
+    "Smart",
+    "Duo circle",
+    "Maya +2",
+    "All settings",
+    "Smart Sources",
+    "Apple Health",
+    "Weather boost",
+    "Quiet during sleep"
+   ],
+   "navigates_to": [
+    {
+     "to": "55 Today · Dark",
+     "to_ids": [
+      "19:20"
+     ]
+    },
+    {
+     "to": "64 Insights, dark",
+     "to_ids": [
+      "39:90"
+     ]
+    },
+    {
+     "to": "65 Reef, dark",
+     "to_ids": [
+      "39:175"
+     ]
+    },
+    {
+     "to": "35 Search",
+     "to_ids": [
+      "4:483"
+     ]
+    },
+    {
+     "to": "12 Sip Plus",
+     "to_ids": [
+      "1:680"
+     ]
+    },
+    {
+     "to": "03 Your goal",
+     "to_ids": [
+      "1:59"
+     ]
+    },
+    {
+     "to": "20 Rhythm",
+     "to_ids": [
+      "2:418"
+     ]
+    },
+    {
+     "to": "28 Duo",
+     "to_ids": [
+      "4:123"
+     ]
+    },
+    {
+     "to": "11 Settings",
+     "to_ids": [
+      "1:595"
+     ]
+    },
+    {
+     "to": "39 Privacy and data",
+     "to_ids": [
+      "4:691"
+     ]
+    },
+    {
+     "to": "21 Thirst forecast",
+     "to_ids": [
+      "2:496"
+     ]
+    },
+    {
+     "to": "17 Night",
+     "to_ids": [
+      "2:176"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "39:361",
+   "number": "67",
+   "name": "67 Day, dark",
+   "section": "09 Dark mode",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Today",
+    "Month",
+    "Sunday, 13 December",
+    "1,450 ml",
+    "of 2,500 ml",
+    "6 AM",
+    "12 PM",
+    "6 PM",
+    "11 PM",
+    "Timeline",
+    "7:05",
+    "Water",
+    "Glass, right after waking",
+    "250 ml",
+    "8:40",
+    "Coffee",
+    "Counts at 80%",
+    "180 ml",
+    "10:15",
+    "Water",
+    "Bottle scan",
+    "300 ml",
+    "1:00",
+    "Green tea",
+    "With lunch",
+    "250 ml",
+    "3:10",
+    "Water",
+    "Tilt to pour",
+    "200 ml",
+    "4:05",
+    "Sparkling",
+    "Can",
+    "270 ml",
+    "Add a drink"
+   ],
+   "navigates_to": [
+    {
+     "to": "63 Log a drink, dark",
+     "to_ids": [
+      "39:20"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "39:431",
+   "number": "68",
+   "name": "68 Help, dark",
+   "section": "09 Dark mode",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Settings",
+    "Help",
+    "Replay the tour",
+    "How the reef grows",
+    "90 seconds",
+    "Fish, coral, themes",
+    "Questions",
+    "How is my goal worked out?",
+    "Does coffee count?",
+    "Why did my streak reset?",
+    "Can I use Sip without Health?",
+    "Yes. Health is optional and you can turn it off in Privacy at any time.",
+    "Something feel off?",
+    "Shake your iPhone on any screen to send a note with a screenshot.",
+    "Send feedback",
+    "Rate Sip"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "02 Welcome",
+     "to_ids": [
+      "1:23"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "40:307",
+   "number": "69",
+   "name": "69 Too much water",
+   "section": "10 Trust and care",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Back label",
+    "That is a lot of water",
+    "You logged 4.2 L in the last 3 hours.",
+    "Drinking a lot very fast can lower the salt in your blood. Spreading it out through the day is safer.",
+    "What Sip does now",
+    "Nudges",
+    "Paused today",
+    "Goal ring",
+    "Shows full",
+    "Streak",
+    "Counted",
+    "If you feel sick, confused or get a bad headache after drinking a lot, get medical help.",
+    "Sample threshold. Final limits need review by a doctor or dietitian.",
+    "Got it",
+    "I logged it by mistake"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "18 Day",
+     "to_ids": [
+      "2:251"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "40:376",
+   "number": "70",
+   "name": "70 How your goal works",
+   "section": "10 Trust and care",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Back label",
+    "How your goal works",
+    "2,500",
+    "ml a day, rounded",
+    "Body, 63 kg × 35 ml",
+    "2,205 ml",
+    "Activity, Active",
+    "+ 300 ml",
+    "Warm place",
+    "Included",
+    "Hot day extra",
+    "Only on hot days",
+    "Hot days add up to 400 ml, from the weather where you are. You can turn this off.",
+    "My doctor set my limit",
+    "Turn this on if you were told to limit fluids, for example for kidney or heart care. Sip then uses only your number and never adds extra.",
+    "Set my own goal"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "40:448",
+   "number": "71",
+   "name": "71 How drinks count",
+   "section": "10 Trust and care",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Back label",
+    "How drinks count",
+    "Most drinks are mostly water. Sip counts them like this.",
+    "Water, sparkling",
+    "100%",
+    "Coconut water",
+    "100%",
+    "Tea, milk, juice",
+    "90%",
+    "Coffee",
+    "80%",
+    "Soft drinks",
+    "80%",
+    "Alcohol",
+    "Not counted",
+    "A simple rule of thumb, not a lab measurement. Tap a drink to change its number.",
+    "Example",
+    "A 250 ml coffee adds 200 ml to your day.",
+    "Done"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "40:523",
+   "number": "72",
+   "name": "72 Privacy at a glance",
+   "section": "10 Trust and care",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Back label",
+    "Your privacy",
+    "Reads from Apple Health",
+    "Water, caffeine and workouts",
+    "Writes to Apple Health",
+    "Water you log in Sip",
+    "Maya sees in Duo",
+    "Your ring and streak, never your drinks",
+    "Where it is kept",
+    "On your iPhone and in your iCloud",
+    "Ads and selling data",
+    "None",
+    "Sample policy. Wording needs a legal check before release.",
+    "See all my data",
+    "Done"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "39 Privacy and data",
+     "to_ids": [
+      "4:691"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "40:593",
+   "number": "73",
+   "name": "73 Connect Apple Health",
+   "section": "10 Trust and care",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Back label",
+    "♥",
+    "Sip works better with Apple Health",
+    "You choose each item on the next screen. You can change it later in the Health app.",
+    "Water",
+    "Read and write",
+    "Caffeine",
+    "Read",
+    "Workouts",
+    "Read",
+    "Body weight",
+    "Read",
+    "Sip never reads your heart rate, sleep or medical records.",
+    "Continue",
+    "Not now"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "41:307",
+   "number": "74",
+   "name": "74 Edit a drink",
+   "section": "11 Edge cases",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Today",
+    "Month",
+    "Sunday, 13 December",
+    "1,450 ml",
+    "of 2,500 ml",
+    "6 AM",
+    "12 PM",
+    "6 PM",
+    "11 PM",
+    "Timeline",
+    "7:05",
+    "Water",
+    "Glass, right after waking",
+    "250 ml",
+    "8:40",
+    "Coffee",
+    "Counts at 80%",
+    "180 ml",
+    "10:15",
+    "Water",
+    "Bottle scan",
+    "300 ml",
+    "1:00",
+    "Green tea",
+    "With lunch",
+    "250 ml",
+    "3:10",
+    "Water",
+    "Tilt to pour",
+    "200 ml",
+    "4:05",
+    "Sparkling",
+    "Can",
+    "270 ml",
+    "Add a drink",
+    "Edit drink",
+    "Cancel",
+    "Drink",
+    "Coffee",
+    "Amount",
+    "180 ml",
+    "8:40 AM",
+    "Counts as 144 ml of water at 80%.",
+    "Save changes",
+    "Delete drink"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "41:376",
+   "number": "75",
+   "name": "75 After a light day",
+   "section": "11 Edge cases",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Yesterday was a light day",
+    "You drank 1.1 L. That happens, and nothing is lost.",
+    "Streak",
+    "Kept with a freeze",
+    "Your reef",
+    "All fish stayed",
+    "Freezes left",
+    "1 this week",
+    "Sip does not take anything away for a missed day.",
+    "Start today with a glass",
+    "Not now"
+   ],
+   "navigates_to": [
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "41:445",
+   "number": "76",
+   "name": "76 Nudge limits",
+   "section": "11 Edge cases",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Back label",
+    "Nudge limits",
+    "Most nudges a day",
+    "−    6    +",
+    "Quiet from",
+    "10:00 PM",
+    "Until",
+    "7:00 AM",
+    "Gap between nudges",
+    "1 hour",
+    "Only when I am behind",
+    "Today: 2 of 6 nudges sent.",
+    "Busy day?",
+    "Stop all nudges until tomorrow morning.",
+    "Stop for today"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    }
+   ]
+  },
+  {
+   "id": "41:518",
+   "number": "77",
+   "name": "77 Watch and iPhone differ",
+   "section": "11 Edge cases",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Back label",
+    "Totals differ",
+    "iPhone",
+    "1,450 ml",
+    "6 drinks",
+    "Apple Watch",
+    "1,700 ml",
+    "7 drinks",
+    "One drink is only on your Watch",
+    "Water · 250 ml · 2:15 PM",
+    "This usually means your iPhone was offline. Sip keeps every drink from both and never counts one twice.",
+    "Add it to iPhone",
+    "Check each drink"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "18 Day",
+     "to_ids": [
+      "2:251"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "41:584",
+   "number": "78",
+   "name": "78 Duo offline",
+   "section": "11 Edge cases",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Back label",
+    "Duo",
+    "No connection",
+    "Your glasses are saved and will reach Maya later.",
+    "You 58%",
+    "Maya · last seen 2 h ago",
+    "Splashes wait until you are back online.",
+    "Try again"
+   ],
+   "navigates_to": [
+    {
+     "to": "Back",
+     "to_ids": []
+    },
+    {
+     "to": "28 Duo",
+     "to_ids": [
+      "4:123"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "41:647",
+   "number": "79",
+   "name": "79 Insights, first day",
+   "section": "11 Edge cases",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Insights",
+    "Your first week starts today",
+    "Log a few drinks and Sip will show your rhythm after day 3.",
+    "Log a glass",
+    "M",
+    "T",
+    "W",
+    "T",
+    "F",
+    "S",
+    "S"
+   ],
+   "navigates_to": [
+    {
+     "to": "05 Log a drink",
+     "to_ids": [
+      "1:170"
+     ]
+    },
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "80 Reef, first day",
+     "to_ids": [
+      "41:707"
+     ]
+    },
+    {
+     "to": "10 You",
+     "to_ids": [
+      "1:506"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "41:707",
+   "number": "80",
+   "name": "80 Reef, first day",
+   "section": "11 Edge cases",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": true,
+   "copy": [
+    "Your reef",
+    "An empty lagoon, for now",
+    "Every glass adds a fish. Your first one is a glass away.",
+    "Log my first glass"
+   ],
+   "navigates_to": [
+    {
+     "to": "05 Log a drink",
+     "to_ids": [
+      "1:170"
+     ]
+    },
+    {
+     "to": "04 Today",
+     "to_ids": [
+      "1:104"
+     ]
+    },
+    {
+     "to": "79 Insights, first day",
+     "to_ids": [
+      "41:647"
+     ]
+    },
+    {
+     "to": "10 You",
+     "to_ids": [
+      "1:506"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "41:767",
+   "number": "81",
+   "name": "81 Duo, no friend yet",
+   "section": "11 Edge cases",
+   "width": 390,
+   "height": 844,
+   "uses_tab_bar": false,
+   "copy": [
+    "Duo",
+    "Hydrate with someone",
+    "Invite one friend. They see your ring and streak, never your drinks.",
+    "Invite a friend",
+    "+"
+   ],
+   "navigates_to": [
+    {
+     "to": "29 Invite",
+     "to_ids": [
+      "4:171"
+     ]
+    }
+   ]
+  }
+ ],
+ "contract_frames": {
+  "00 Cover": {
+   "id": "20:139",
+   "copy": [
+    "CONCEPT · iOS 26",
+    "Sip",
+    "Water, made alive.",
+    "A water tracker where every glass feeds a living reef. Tilt to pour, point the camera at a drink, run with your Watch, and let the reef grow while you stay on top of your day.",
+    "86 screens",
+    "11 sections",
+    "Liquid Glass",
+    "Clickable prototype",
+    "Light and dark",
+    "Watch, widgets, StandBy",
+    "Sample data throughout. Sip Plus prices are samples. Concept, December 2026."
+   ]
+  },
+  "00 Flow map": {
+   "id": "21:2",
+   "copy": [
+    "Flow map",
+    "How people move through Sip. Solid arrows are the main path, branches hang below the screen that opens them. Numbers match the screen labels.",
+    "Onboarding",
+    "01a",
+    "Splash intro",
+    "01",
+    "Splash",
+    "02",
+    "Welcome",
+    "03",
+    "Your goal",
+    "13",
+    "Permissions",
+    "14",
+    "Sign in",
+    "15",
+    "Your plan",
+    "04",
+    "Today",
+    "Log a drink",
+    "04",
+    "Today",
+    "05",
+    "Log a drink",
+    "25",
+    "Tilt to pour",
+    "25b",
+    "Pouring",
+    "04b",
+    "Today, logged",
+    "23a",
+    "Goal burst",
+    "23",
+    "Goal reached",
+    "26",
+    "Scan bottle",
+    "27",
+    "Ask Sip",
+    "36",
+    "Edit drink",
+    "09",
+    "Drinks and cups",
+    "Your day",
+    "04",
+    "Today",
+    "56",
+    "Scrolled",
+    "18",
+    "Day",
+    "20",
+    "Rhythm",
+    "21",
+    "Thirst forecast",
+    "50",
+    "Run mode",
+    "16",
+    "Morning",
+    "17",
+    "Night",
+    "24",
+    "Streak at risk",
+    "42",
+    "Empty and error",
+    "Insights",
+    "06",
+    "Insights",
+    "19",
+    "Month",
+    "22",
+    "Energy",
+    "33",
+    "Year",
+    "07",
+    "Weekly recap",
+    "34",
+    "Share",
+    "35",
+    "Search",
+    "Reef and friends",
+    "08",
+    "Reef",
+    "08b",
+    "Reef swimming",
+    "31",
+    "Reefdex",
+    "32",
+    "Reef themes",
+    "28",
+    "Duo",
+    "29",
+    "Invite",
+    "30",
+    "Challenges",
+    "You and settings",
+    "10",
+    "You",
+    "11",
+    "Settings",
+    "12",
+    "Sip Plus",
+    "54",
+    "Welcome to Plus",
+    "04",
+    "Today",
+    "51",
+    "Reminders",
+    "52",
+    "Goal and body",
+    "37",
+    "Units",
+    "38",
+    "Shortcuts",
+    "39 → 53",
+    "Privacy, delete",
+    "40",
+    "Help",
+    "41",
+    "Smart bottle",
+    "55",
+    "Today, dark",
+    "Beyond the app",
+    "43",
+    "Notification",
+    "50",
+    "Run mode",
+    "44",
+    "Lock Screen",
+    "45",
+    "Island and widgets",
+    "46 → 49",
+    "Controls, camera",
+    "47",
+    "StandBy",
+    "48",
+    "Apple Watch",
+    "Creative moments",
+    "04",
+    "Tap a glass",
+    "58",
+    "Ripple",
+    "04b",
+    "Today, logged",
+    "60",
+    "Splash from Maya",
+    "28",
+    "Duo",
+    "61",
+    "Pearls",
+    "18",
+    "Day",
+    "57",
+    "Your mix",
+    "33",
+    "Year",
+    "62",
+    "Year in the reef",
+    "59",
+    "Heat day",
+    "59 Heat day opens on its own when the forecast is above 32°. 60 arrives from a notification.",
+    "More flows: Dark mode, Too much water, Light day, Out of sync, Duo offline, First day, No friend yet"
+   ]
+  },
+  "00 Component sheet": {
+   "id": "22:2",
+   "copy": [
+    "Component sheet",
+    "Colours, type, controls, glass and the app icon. Components are real Figma components, ready to reuse.",
+    "Colour",
+    "Ink",
+    "#0B1220",
+    "Secondary",
+    "#5B6472",
+    "Sip Blue",
+    "#0B57D0",
+    "Water",
+    "#3B9BFF",
+    "Card",
+    "#F4F8FD",
+    "Divider",
+    "#E6EDF6",
+    "Sun",
+    "#FFA940",
+    "Mint",
+    "#1AA873",
+    "Coral",
+    "#FF5A6E",
+    "Night",
+    "#050912",
+    "Night card",
+    "#171C29",
+    "Water gradient",
+    "Vessel fill, top to bottom",
+    "Type",
+    "Big number SF Pro Rounded Bold 72",
+    "1,450",
+    "Large Title SF Pro Rounded Bold 34",
+    "Good morning",
+    "Title SF Pro Rounded Bold 22",
+    "The night reef is open.",
+    "Headline SF Pro Semibold 17",
+    "Next sip at 4:30 PM",
+    "Body SF Pro Regular 17",
+    "Sip nudges you only when you are behind.",
+    "Row SF Pro Medium 16",
+    "Reminders",
+    "Section header SF Pro Semibold 15",
+    "Your Plan",
+    "Footnote SF Pro Regular 13",
+    "Counts as 297 ml",
+    "Caption SF Pro Medium 12",
+    "Tab label",
+    "Controls",
+    "Glass only on floating controls: tab bar, toolbar buttons, notification cards. Never glass on glass.",
+    "App icon",
+    "Layered for Icon Composer: background, water, fish. Four looks the system can show.",
+    "Default",
+    "Dark",
+    "Clear",
+    "Tinted",
+    "Motion",
+    "Tap and tab switch",
+    "Spring, stiffness 300, damping 30, Smart Animate",
+    "Sheets",
+    "Move in from bottom on the same spring",
+    "Scroll",
+    "Drag, spring 220/26: title goes inline, tab bar shrinks to a pill",
+    "Tilt to pour",
+    "1.8 s Smart Animate, water rises with the tilt",
+    "Goal burst",
+    "Bubbles scale out, fish swims in, light haptic",
+    "Reduce Motion",
+    "Cross-fade instead of movement, no looping fish"
+   ]
+  },
+  "00 SwiftUI notes": {
+   "id": "22:151",
+   "copy": [
+    "SwiftUI notes",
+    "How each part maps to iOS 26 SwiftUI. Targets iOS 26 and watchOS 26. These are notes for a developer, not tested code.",
+    "App shell",
+    "Four tabs plus a separate Search tab on the trailing side. The tab bar shrinks to a pill when the list scrolls (56).",
+    "TabView { Tab(\"Today\", systemImage: \"drop.fill\") { TodayView() } Tab(\"Insights\", systemImage: \"chart.bar.fill\") { InsightsView() } Tab(\"Reef\", systemImage: \"fish.fill\") { ReefView() } Tab(\"You\", systemImage: \"person.fill\") { YouView() } Tab(role: .search) { SearchView() } } .tabBarMinimizeBehavior(.onScrollDown)",
+    "Liquid Glass",
+    "Glass only on floating controls. Group nearby glass so shapes blend. Do not stack glass on glass.",
+    "GlassEffectContainer(spacing: 12) { HStack { quickAddButtons } } Button(\"Open Pour\") { } .buttonStyle(.glass) Button(\"Log a glass\") { } .buttonStyle(.glassProminent) NotificationCard() .glassEffect(.regular, in: .rect(cornerRadius: 26))",
+    "Sheets",
+    "Log a drink, Edit drink, Share, Sip Plus and Invite are sheets. Half sheets float inset; full sheets go opaque.",
+    ".sheet(isPresented: $logging) { LogDrinkView() .presentationDetents([.medium, .large]) .presentationDragIndicator(.visible) }",
+    "Water and reef motion",
+    "The vessel wave and fish loop with phaseAnimator. Tilt to pour reads device motion. The tab pill slides with matchedGeometryEffect.",
+    "Wave(phase: phase) .phaseAnimator([0, 1]) { $0.offset(x: $1 * 40) } animation: { _ in .linear(duration: 3).repeatForever() } FishView().keyframeAnimator(initialValue: Swim()) { ... } Capsule().matchedGeometryEffect(id: \"tab\", in: ns) .sensoryFeedback(.success, trigger: goalReached)",
+    "Data",
+    "Drinks are stored with SwiftData and written to Apple Health as dietary water. Caffeine drinks count at their hydration percent.",
+    "@Model final class Drink { var kind: String; var ml: Double var hydration: Double // 0.8 for coffee var date: Date } let water = HKQuantityType(.dietaryWater)",
+    "Outside the app",
+    "Widgets, Lock Screen, StandBy and Controls share one timeline. The run and the sip reminder use Live Activities and the Dynamic Island.",
+    "struct SipWidget: Widget { ... } // WidgetKit struct LogControl: ControlWidget { ... } // Control Center Activity<RunAttributes>.request(...) // Live Activity AppShortcutsProvider // Siri, Action Button",
+    "Point at a drink",
+    "Screen 49 uses the camera and Vision to suggest a drink and size. Always confirm before logging; never log silently.",
+    "VNClassifyImageRequest() // show suggestion, user taps Log",
+    "Accessibility",
+    "Dynamic Type on all text, VoiceOver labels on the vessel (\"1,450 of 2,500 millilitres, 58 percent\"), and Reduce Motion turns loops into cross-fades.",
+    "@Environment(\\.accessibilityReduceMotion) var reduce .accessibilityLabel(\"\\(ml) of \\(goal) millilitres\") .animation(reduce ? nil : .spring, value: ml)",
+    "Sample data throughout. Sip Plus prices are placeholders until you set them in App Store Connect. Health guidance in the app is general, not medical advice."
+   ]
+  },
+  "00 Accessibility and motion": {
+   "id": "42:344",
+   "copy": [
+    "Accessibility and motion",
+    "How Sip works with the largest text, VoiceOver and Reduce Motion. Spec targets for the build, not tested on a device yet.",
+    "9:41",
+    "Today",
+    "1,450 ml",
+    "of 2,500 ml. 1,050 ml left.",
+    "58%",
+    "Log 250 ml",
+    "Log 500 ml",
+    "Next sip at 4:30 PM, before your run.",
+    "Today Insights Reef You",
+    "At the largest sizes the vessel art hides, cards stack in one column, quick-add becomes full-width buttons and the tab bar drops icons for labels. Nothing truncates.",
+    "VoiceOver labels",
+    "Element",
+    "Spoken label",
+    "Hint",
+    "Water vessel",
+    "Hydration, 1,450 of 2,500 millilitres, 58 percent",
+    "Double tap to log 250 ml",
+    "Quick add + 250",
+    "Log 250 millilitres of water",
+    "Adds to today",
+    "Week chart bar",
+    "Thursday, 2.6 litres, above goal",
+    "Swipe up or down for other days",
+    "Day timeline row",
+    "Coffee, 180 millilitres, 8:40 AM, counts as 144",
+    "Double tap to edit",
+    "Reef",
+    "Your reef, 9 fish and 3 corals",
+    "Double tap to visit",
+    "Streak flame",
+    "12 day streak",
+    "Text",
+    "Duo rings",
+    "You 58 percent, Maya 71 percent",
+    "Double tap to send a splash",
+    "Tab bar",
+    "Today, tab, 1 of 4, selected",
+    "Text",
+    "Checks before release",
+    "Check",
+    "Target",
+    "Text contrast",
+    "4.5 to 1 for body, 3 to 1 for 24 pt and up",
+    "Tap targets",
+    "44 by 44 pt minimum",
+    "Dynamic Type",
+    "Every screen works up to AX5",
+    "Colour only",
+    "Never the only signal; rings also show numbers",
+    "Haptics",
+    "Soft tap on log, none when sound is off",
+    "Motion spec",
+    "Animation",
+    "Trigger",
+    "Timing",
+    "Reduce Motion",
+    "Tab selection slide",
+    "Tap a tab",
+    "Spring, stiffness 300, damping 30",
+    "Instant switch",
+    "Sheet slide up",
+    "Open log, recap, sheets",
+    "Spring, stiffness 300, damping 30",
+    "Fade in, 0.2 s",
+    "Tap ripple",
+    "Tap the vessel",
+    "0.25 s ease out, then 0.45 s",
+    "Number changes, no ripple",
+    "Water rise",
+    "After logging",
+    "0.6 s spring",
+    "Level jumps, 0.15 s fade",
+    "Today to scrolled",
+    "Drag up",
+    "Spring, stiffness 220, damping 26",
+    "Same, no tab bar shrink",
+    "Reef swim loop",
+    "Reef open",
+    "6 s loop, ease in out",
+    "Fish still",
+    "Goal burst",
+    "Goal reached",
+    "1.2 s, plays once",
+    "Ring fills, no particles",
+    "Splash intro",
+    "App opens first time",
+    "1.6 s",
+    "Logo fades in",
+    "Pour state",
+    "Tilt to pour",
+    "Follows the tilt",
+    "Shows amount only",
+    "Heat shimmer",
+    "Hot day",
+    "3 s loop",
+    "Hidden",
+    "Timings for screens built from the prototype match the Figma links. Loop and burst lengths are build targets."
+   ]
+  },
+  "00 Widgets and Siri": {
+   "id": "43:344",
+   "copy": [
+    "Widgets and Siri",
+    "Every widget size logs a drink without opening Sip, using App Intents. Sample numbers.",
+    "Today",
+    "1,450",
+    "of 2,500 ml",
+    "+ 250 ml",
+    "Small",
+    "58%",
+    "1,450 ml",
+    "Next sip 4:30 PM",
+    "+ 250",
+    "+ 500",
+    "Medium",
+    "Today",
+    "1,450 ml",
+    "7 AM Noon 5 PM Now",
+    "Coffee 8:40 · 180 ml",
+    "Water 10:15 · 300 ml",
+    "+ 250",
+    "+ 500",
+    "Other",
+    "Large",
+    "9:41",
+    "58",
+    "1,450 of 2,500 ml",
+    "Next sip 4:30 PM",
+    "+250",
+    "Sip · 58% · 1,050 ml left",
+    "Lock Screen: circular, rectangular, button, inline",
+    "+250",
+    "Control",
+    "58",
+    "Watch",
+    "Siri and Shortcuts phrases",
+    "\"Log a glass in Sip\"",
+    "Adds 250 ml, confirms with a snippet",
+    "\"Log a coffee in Sip\"",
+    "Adds 180 ml coffee at 80%",
+    "\"How much water have I had?\"",
+    "Reads today's total and what is left",
+    "\"Pause Sip nudges\"",
+    "Stops nudges until tomorrow",
+    "\"Start run mode in Sip\"",
+    "Starts run mode and the Watch nudge",
+    "Each phrase is an App Intent with an App Shortcut, so it works in Spotlight, the Action button and Shortcuts too."
+   ]
+  },
+  "00 App Store": {
+   "id": "43:423",
+   "copy": [
+    "App Store",
+    "Six screenshot frames (6.9 inch, shown at 30%) and the icon at real sizes. Headlines are drafts.",
+    "Drink water without thinking about it",
+    "Sunday, 13 December",
+    "Today",
+    "12",
+    "Hydration",
+    "1,450",
+    "ml",
+    "of 2,500 ml · 1,050 ml left",
+    "58%",
+    "Ahead by 150 ml",
+    "+ 250",
+    "Glass",
+    "+ 500",
+    "Bottle",
+    "Other",
+    "Tea, coffee…",
+    "Next sip at 4:30 PM",
+    "before your run",
+    "Undo",
+    "+250 ml · A Blue Tang joined your reef",
+    "Every glass grows your reef",
+    "Level 4 · Lagoon",
+    "Your reef",
+    "Visit Maya’s",
+    "5 fish today · 3 corals",
+    "Each glass adds a fish. Each goal day grows coral.",
+    "2 more goal days unlock a sea turtle.",
+    "Reefdex",
+    "Nudges that fit your day",
+    "Monday, 14 December · 6:40 AM",
+    "Good morning",
+    "FRESH DAY",
+    "0 ml",
+    "A Clown Fish joins if you log before 9 AM.",
+    "Slept",
+    "7 h 10 m",
+    "Today's goal",
+    "2,700 ml",
+    "Log my first glass, 300 ml",
+    "See your rhythm",
+    "Insights",
+    "Your week",
+    "Week",
+    "Month",
+    "Year",
+    "Daily average",
+    "2.4 L",
+    "+0.2 L vs last week",
+    "S",
+    "M",
+    "T",
+    "W",
+    "T",
+    "F",
+    "S",
+    "Goal",
+    "5 of 7",
+    "goal days",
+    "12 days",
+    "streak",
+    "Afternoons are your dip.",
+    "You drink least between 2 and 5 PM. Sip will nudge you then.",
+    "Check your energy",
+    "Hydrate with a friend",
+    "Reef",
+    "You and Maya",
+    "Shared streak · 9 days. Both hit goal and the reef gets a pearl.",
+    "S",
+    "You",
+    "1.45 L · 58%",
+    "M",
+    "Maya",
+    "2.1 L · 74%",
+    "Maya is ahead by 650 ml",
+    "Send a splash, a gentle tap to drink together",
+    "Splash",
+    "Your circle",
+    "D",
+    "Dev",
+    "81% · 4 days",
+    "A",
+    "Amaya",
+    "40% · 2 days",
+    "+ Invite",
+    "Log from your wrist",
+    "Sip",
+    "4:10",
+    "1.45 L",
+    "of 2.5 L",
+    "+ 250",
+    "+ 500",
+    "Turn the crown for any amount",
+    "Logs sync to your iPhone and reef right away.",
+    "On Your Watch Face",
+    "58%",
+    "Ring",
+    "4:30",
+    "Next sip",
+    "12",
+    "Streak",
+    "Icon test",
+    "180 px",
+    "120 px",
+    "87 px",
+    "60 px",
+    "40 px",
+    "Check these sizes on a device: the thin water line may need a thicker wave below 60 px."
+   ]
+  },
+  "00 Handoff and testing": {
+   "id": "44:431",
+   "copy": [
+    "Handoff and testing",
+    "Words, spacing and the first user test. Spacing notes also sit on 10 main screens in Dev Mode.",
+    "Voice and words",
+    "Friendly and plain",
+    "Say what happens: \"Next sip at 4:30 PM\", not \"Hydration reminder scheduled\".",
+    "Never guilt",
+    "\"Yesterday was a light day\", never \"You missed your goal\".",
+    "Numbers first",
+    "Lead with ml and time, then the reason.",
+    "No medical claims",
+    "\"General guidance, not medical advice\" wherever a goal is set.",
+    "Units",
+    "Today in ml, like \"1,450 ml\". Weekly figures in litres, like \"2.4 L\".",
+    "Changed this round",
+    "13 title, 13 privacy line, 57 legend",
+    "Spacing and tokens",
+    "Variables",
+    "Sip colour (Light, Dark) and Sip spacing collections",
+    "Screen margin",
+    "20",
+    "Steps",
+    "4, 8, 12, 16, 20, 24, 32",
+    "Radius",
+    "Cards 20, big cards 28 to 32, buttons 26",
+    "Rows",
+    "52 high, divider inset 36",
+    "Tab bar",
+    "Component set, one variant per tab",
+    "First user test",
+    "5 people who want to drink more water. 20 minutes each, on a phone with the Figma prototype.",
+    "Task 1",
+    "Log a 500 ml bottle. Target under 10 s.",
+    "Task 2",
+    "Find how much you drank yesterday at noon.",
+    "Task 3",
+    "Change your daily goal and say why it is 2,500.",
+    "Task 4",
+    "Invite a friend to Duo.",
+    "Task 5",
+    "Stop nudges for today.",
+    "Ask after",
+    "What would make you open Sip tomorrow?",
+    "Pass mark",
+    "4 of 5 finish each task without help",
+    "Results go in a new row under this card. Nothing has been tested yet."
+   ]
+  }
+ }
+}

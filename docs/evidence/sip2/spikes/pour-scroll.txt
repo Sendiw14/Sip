@@ -1,0 +1,4 @@
+** TEST SUCCEEDED **
+Test Case '-[SipUITests.PourScrollSpikeTests testDragAfterArmingKeepsPouring]' passed (16.238 seconds).
+Test Case '-[SipUITests.PourScrollSpikeTests testDragScrolls]' passed (14.592 seconds).
+Test Case '-[SipUITests.PourScrollSpikeTests testHoldPours]' passed (12.420 seconds).

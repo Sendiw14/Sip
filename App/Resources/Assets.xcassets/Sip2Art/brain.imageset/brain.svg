@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="96" viewBox="0 0 150 96" fill="none"><defs><radialGradient id="brain-br" cx="0.4" cy="0.25" r="0.9"><stop offset="0" stop-color="#FFB37A" /><stop offset="0.6" stop-color="#F2703A" /><stop offset="1" stop-color="#C74A1E" /></radialGradient>
+<clipPath id="brain-bc"><path d="M6 92C4 44 34 8 76 8C118 8 146 44 144 92Z" /></clipPath></defs>
+<path d="M6 92C4 44 34 8 76 8C118 8 146 44 144 92Z" fill="url(#brain-br)" />
+<g clip-path="url(#brain-bc)" fill="none" stroke="#FFD9B8" stroke-width="3.2" stroke-linecap="round" opacity="0.75">
+<path d="M22 86C20 70 30 62 38 70C46 78 40 88 50 90" /><path d="M30 50C38 40 50 44 48 56C46 66 58 70 62 60C66 48 58 40 64 30" />
+<path d="M70 92C66 80 78 74 84 82C90 90 100 88 100 78C100 66 86 64 86 52C86 42 98 40 104 48" />
+<path d="M44 26C52 16 66 16 74 22C84 30 96 22 102 26" /><path d="M112 88C108 76 120 70 126 78C130 84 136 82 138 76" /><path d="M114 62C110 50 120 42 128 50" /><path d="M14 64C16 56 22 52 26 54" />
+</g>
+<path d="M20 56C28 30 50 16 76 16C92 16 106 22 116 32C102 24 88 22 72 24C48 28 30 40 20 56Z" fill="#FFFFFF" opacity="0.28" /></svg>

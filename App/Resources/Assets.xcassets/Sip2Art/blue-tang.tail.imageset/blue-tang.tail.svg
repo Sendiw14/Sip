@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="130" viewBox="0 0 220 130" fill="none"><defs>
+<linearGradient id="blue-tang-tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D8BFF" /><stop offset="0.55" stop-color="#1F5FE8" /><stop offset="1" stop-color="#1746B8" /></linearGradient>
+<linearGradient id="blue-tang-ty" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FFC533" /><stop offset="1" stop-color="#FFE27A" /></linearGradient>
+<linearGradient id="blue-tang-tf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B3FA6" /><stop offset="1" stop-color="#0F2A78" /></linearGradient>
+</defs>
+<g id="tail"><path d="M40 56L6 34C15 54 15 76 6 98L40 74Z" fill="#0E1E4A" />
+<path d="M38 60L13 45C19 59 19 73 13 87L38 70Z" fill="url(#blue-tang-ty)" />
+</g></svg>

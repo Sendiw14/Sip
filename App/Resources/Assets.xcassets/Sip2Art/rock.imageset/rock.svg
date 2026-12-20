@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="120" viewBox="0 0 220 120" fill="none"><defs><linearGradient id="rock-rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E7FD8" /><stop offset="1" stop-color="#2A3F96" /></linearGradient></defs>
+<path d="M4 120C6 86 26 60 56 54C66 30 100 14 134 26C160 20 186 40 192 66C208 76 218 96 216 120Z" fill="url(#rock-rk)" />
+<path d="M56 54C66 30 100 14 134 26C112 26 90 34 78 50C70 50 62 51 56 54Z" fill="#FFFFFF" opacity="0.25" />
+<path d="M134 26C160 20 186 40 192 66C180 52 164 42 146 40Z" fill="#FFFFFF" opacity="0.14" />
+<path d="M92 120C96 98 110 84 128 82C120 94 118 108 120 120Z" fill="#1F2F7A" opacity="0.5" /></svg>

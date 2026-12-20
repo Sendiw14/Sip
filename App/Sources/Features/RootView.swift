@@ -1,0 +1,128 @@
+import SipCore
+import SwiftUI
+
+struct RootView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var shakeShot: ShakeShot?
+
+    var body: some View {
+        Group {
+            if model.profile.onboardingDone {
+                MainTabs()
+                    .transition(.opacity)
+            } else {
+                OnboardingFlow()
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.35), value: model.profile.onboardingDone)
+        .modifier(MomentRouter())
+        .onReceive(NotificationCenter.default.publisher(for: .sipDidShake)) { note in
+            // Only one sheet at a time: a shake during another sheet is ignored.
+            guard model.moment == nil else { return }
+            shakeShot = ShakeShot(image: note.object as? UIImage)
+        }
+        .sheet(item: $shakeShot) { FeedbackComposer(image: $0.image) }
+        .tint(SipColor.link)
+        .preferredColorScheme(model.profile.appearance == .light ? .light : model.profile.appearance == .dark ? .dark : nil)
+        .task {
+            model.replanNudges()
+            await model.refreshServices()
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(30))
+                model.tick()
+            }
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active {
+                model.tick()
+                model.reloadFromStore()
+                model.replanNudges()
+                Task { await model.refreshServices() }
+            }
+        }
+    }
+}
+
+/// 40: shake anywhere to send feedback with a screenshot. Nothing leaves the phone unless the person shares it.
+struct ShakeShot: Identifiable {
+    let id = UUID()
+    let image: UIImage?
+}
+
+extension Notification.Name {
+    static let sipDidShake = Notification.Name("sipDidShake")
+}
+
+extension UIWindow {
+    open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        guard motion == .motionShake else { return super.motionEnded(motion, with: event) }
+        let image = UIGraphicsImageRenderer(bounds: bounds).image { _ in drawHierarchy(in: bounds, afterScreenUpdates: false) }
+        NotificationCenter.default.post(name: .sipDidShake, object: image)
+    }
+}
+
+struct MainTabs: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        TabView(selection: $model.selectedTab) {
+            Tab("Today", systemImage: "drop.fill", value: AppTab.today) { TodayView() }
+            Tab("Insights", systemImage: "chart.bar.fill", value: AppTab.insights) { InsightsView() }
+            Tab("Reef", systemImage: "fish.fill", value: AppTab.reef) { ReefView() }
+            Tab("You", systemImage: "person.fill", value: AppTab.you) { YouView() }
+            Tab(value: AppTab.search, role: .search) { SearchView() }
+        }
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .sensoryFeedback(.impact(weight: .light), trigger: model.logCount)
+        .fullScreenCover(item: $model.celebration) { GoalReachedView(celebration: $0) }
+        .overlay(alignment: .bottom) { ToastHost() }
+        .overlay(alignment: .top) {
+            if model.storageIsTemporary {
+                Text("Storage did not open. Drinks you log now are not kept after Sip closes.")
+                    .font(SipFont.footnote).foregroundStyle(SipColor.textPrimary)
+                    .padding(SipSpace.m)
+                    .background(SipColor.surfaceRaised, in: .rect(cornerRadius: 14))
+                    .padding(.horizontal, SipSpace.margin)
+            }
+        }
+    }
+}
+
+/// Post-log toast with Undo for 10 seconds (04b).
+struct ToastHost: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            if let toast = model.toast {
+                HStack(spacing: SipSpace.m) {
+                    Image(systemName: "fish.fill").foregroundStyle(SipColor.accentWater).accessibilityHidden(true)
+                    Text(toast.message).font(.subheadline.weight(.semibold)).foregroundStyle(SipColor.textPrimary)
+                        .lineLimit(2)
+                    Spacer(minLength: 0)
+                    if let id = toast.entryID {
+                        Button("Undo") { withAnimation(SipMotion.tap) { model.undo(id) } }
+                            .font(.subheadline.weight(.bold))
+                            .frame(minWidth: 44, minHeight: 44)
+                            .accessibilityIdentifier("04b.undo")
+                    }
+                }
+                .padding(.leading, SipSpace.l).padding(.trailing, SipSpace.s)
+                .glassEffect(.regular, in: .rect(cornerRadius: 22))
+                .padding(.horizontal, SipSpace.margin)
+                .padding(.bottom, 70)
+                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                .task(id: toast.id) {
+                    try? await Task.sleep(for: .seconds(10))
+                    withAnimation(SipMotion.tap) { if model.toast?.id == toast.id { model.toast = nil } }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .animation(SipMotion.tap, value: model.toast)
+    }
+}

@@ -1,0 +1,41 @@
+# Layer tree read from Figma on 2026-12-21. box = [x, y, width, height] in points from the screen origin.
+# t: FRAM frame, INST component instance (comp = component name), TEXT, VECT vector, RECT, ELLI, LINE, GROU group.
+# f fill, st stroke, op opacity, r corner radius, e effects, al auto layout. LIN and RAD are gradients with stops.
+
+FRAM 'Duo · you and Maya' box=[0, 0, 402, 874] f=LIN[0.00 #CFE9FF, 0.55 #FFFFFF, 1.00 #FFFFFF] r=44
+  FRAM 'Back' box=[16, 58, 44, 44] f=#FFFFFF@0.75 r=22
+  TEXT 'You and Maya' box=[20, 112, 190, 36] f=#0B1220 txt=You and Maya font=SFP Rounded Bold 30
+  FRAM 'Shared streak' box=[20, 153, 164, 18] al=H gap6 pad0/0/0/0
+    TEXT 'Shared streak · 5 days' box=[41, 153, 143, 18] f=#0B1220@0.68 txt=Shared streak · 5 days font=SFP Rounded Medium 15
+  FRAM 'Water · You' box=[20, 192, 174, 384] f=LIN[0.00 #DDEEFF, 1.00 #F6FBFF] e=DROP_S r28 r=40 st=#FFFFFF w2
+    FRAM 'Water' box=[20, 341, 174, 235]
+    INST 'Flora/Kelp' box=[12, 426, 45, 150] op=0.8 comp=Flora/Kelp
+    INST 'Coral/Staghorn pink' box=[124, 484, 66, 86] op=0.95 comp=Coral/Staghorn pink
+    INST 'Species/Blue Tang' box=[62, 431, 75, 44] comp=Species/Blue Tang
+    INST 'Species/Clown Fish' box=[40, 503, 40, 26] comp=Species/Clown Fish
+    ELLI 'Ellipse' box=[34, 206, 30, 30] f=#FFFFFF st=#0B57D0@0.25 w1
+    TEXT 'S' box=[34, 212, 30, 17] f=#0B57D0 txt=S font=SFP Rounded Bold 14
+    TEXT 'You' box=[72, 212, 25, 18] f=#0B1220 txt=You font=SFP Rounded Semibold 15
+    TEXT '58%' box=[34, 303, 91, 40] f=#0B1220 txt=58% font=SFP Rounded Heavy 40
+    TEXT '1.4 L today' box=[36, 369, 62, 16] f=#FFFFFF@0.92 txt=1.4 L today font=SFP Rounded Medium 13
+  FRAM 'Water · Maya' box=[208, 192, 174, 384] f=LIN[0.00 #DDEEFF, 1.00 #F6FBFF] e=DROP_S r28 r=40 st=#FFFFFF w2
+    FRAM 'Water' box=[208, 280, 174, 296]
+    INST 'Flora/Kelp' box=[336, 426, 45, 150] op=0.8 comp=Flora/Kelp
+    INST 'Coral/Staghorn gold' box=[218, 484, 66, 86] op=0.95 comp=Coral/Staghorn gold
+    INST 'Species/Golden Koi' box=[238, 384, 83, 38] comp=Species/Golden Koi
+    INST 'Species/Moon Jelly' box=[320, 332, 30, 38] op=0.92 comp=Species/Moon Jelly
+    INST 'Species/Clown Fish' box=[294, 468, 40, 26] comp=Species/Clown Fish
+    ELLI 'Ellipse' box=[222, 206, 30, 30] f=#FFFFFF st=#0B57D0@0.25 w1
+    TEXT 'M' box=[222, 212, 30, 17] f=#0B57D0 txt=M font=SFP Rounded Bold 14
+    TEXT 'Maya' box=[260, 212, 37, 18] f=#0B1220 txt=Maya font=SFP Rounded Semibold 15
+    TEXT '74%' box=[222, 242, 86, 40] f=#0B1220 txt=74% font=SFP Rounded Heavy 40
+    TEXT '1.8 L today' box=[224, 308, 62, 16] f=#FFFFFF@0.92 txt=1.8 L today font=SFP Rounded Medium 13
+  ELLI 'Shared pearl' box=[178, 554, 46, 46] f=RAD[0.00 #FFFFFF, 1.00 #B9A8FF] e=DROP_S r14 st=#FFFFFF w3
+  TEXT '12 pearls together' box=[0, 608, 402, 16] f=#0B1220@0.60 txt=12 pearls together font=SFP Rounded Medium 13
+  TEXT 'Maya is ahead by about 400 ml' box=[0, 632, 402, 21] f=#0B1220 txt=Maya is ahead by about 400 ml font=SFP Rounded Semibold 18
+  FRAM 'Send a splash' box=[20, 672, 362, 56] f=#0B57D0 e=DROP_S r20 r=28 al=H gap8 pad0/0/0/0
+    TEXT 'Send a splash' box=[160, 690, 108, 20] f=#FFFFFF txt=Send a splash font=SFP Rounded Bold 17
+  FRAM 'Challenge' box=[20, 744, 362, 60] f=#F1F6FC r=22 al=H gap12 pad10/14/10/14
+    FRAM 'Frame' box=[34, 756, 36, 36] f=#DDE7F8 r=12
+    FRAM 'Copy' box=[82, 757, 264, 35] al=V gap1 pad0/0/0/0
+  TEXT 'Maya sees your percent and streak, never your drinks.' box=[0, 820, 402, 14] f=#0B1220@0.55 txt=Maya sees your percent and streak, never your drinks. font=SFP Rounded Medium 12

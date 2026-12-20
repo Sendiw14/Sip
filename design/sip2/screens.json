@@ -1,0 +1,1035 @@
+{
+ "figmaFileKey": "wqOppa7WLt2o0VVqxAjP35",
+ "figmaFile": "Sip 2.0 - Art direction",
+ "referenceFramePt": [
+  402,
+  874
+ ],
+ "exported": "2026-12-21",
+ "tiers": {
+  "scene": "The living water or reef fills the screen behind the content.",
+  "hybrid": "A page with a small scene element: a still water fill, one cached still of the reef, or a small live scene where noted.",
+  "sheet": "A sheet over the Today scene.",
+  "plain": "Plain page: gradient background, white cards, no scene.",
+  "camera": "Dark camera screen with a result sheet."
+ },
+ "screens": [
+  {
+   "id": "S0101",
+   "figmaNode": "23:2798",
+   "name": "Splash",
+   "section": "01 Onboarding",
+   "tier": "scene",
+   "replaces": [
+    "01a",
+    "01"
+   ],
+   "image": "screens/S0101-splash.png",
+   "behaviour": "Splash, about 1.6 seconds. A drop falls, hits the surface with one soft haptic, the rings spread and the wordmark settles. The water then rises into the Welcome screen with no cut. Tap to skip."
+  },
+  {
+   "id": "S0102",
+   "figmaNode": "20:1943",
+   "name": "Welcome",
+   "section": "01 Onboarding",
+   "tier": "scene",
+   "replaces": [
+    "02"
+   ],
+   "image": "screens/S0102-welcome.png",
+   "behaviour": "Welcome. The first screen is already the product: the water is live, a fish swims in while you read. One button, no account wall."
+  },
+  {
+   "id": "S0103",
+   "figmaNode": "23:3124",
+   "name": "Onboarding 1 · Daily goal",
+   "section": "01 Onboarding",
+   "tier": "scene",
+   "replaces": [
+    "03"
+   ],
+   "image": "screens/S0103-onboarding-1-daily-goal.png",
+   "behaviour": "Daily goal. The number sits on the water exactly like Today. Change weight, activity or climate and the number rolls while the goal line slides, with a selection tick per step."
+  },
+  {
+   "id": "S0104",
+   "figmaNode": "23:3484",
+   "name": "Onboarding 2 · Permissions",
+   "section": "01 Onboarding",
+   "tier": "scene",
+   "replaces": [
+    "13"
+   ],
+   "image": "screens/S0104-onboarding-2-permissions.png",
+   "behaviour": "Permissions. Three plain cards, each saying what Sip does with it. Allowing one makes a fish swim in from the edge with a light tap, so saying yes has a visible reward."
+  },
+  {
+   "id": "S0105",
+   "figmaNode": "28:5742",
+   "name": "Sheet · connect Apple Health",
+   "section": "01 Onboarding",
+   "tier": "sheet",
+   "replaces": [
+    "73"
+   ],
+   "image": "screens/S0105-sheet-connect-apple-health.png",
+   "behaviour": "Connect Apple Health. Lists exactly what Sip reads and writes before the system sheet appears. Not now is a real option."
+  },
+  {
+   "id": "S0106",
+   "figmaNode": "23:3839",
+   "name": "Onboarding 3 · iCloud sync",
+   "section": "01 Onboarding",
+   "tier": "scene",
+   "replaces": [
+    "14"
+   ],
+   "image": "screens/S0106-onboarding-3-icloud-sync.png",
+   "behaviour": "iCloud sync. One clear choice, and Not now is a real option. If the phone is not signed in to iCloud the button explains that instead of failing."
+  },
+  {
+   "id": "S0107",
+   "figmaNode": "23:4175",
+   "name": "Onboarding 4 · Plan ready",
+   "section": "01 Onboarding",
+   "tier": "scene",
+   "replaces": [
+    "15"
+   ],
+   "image": "screens/S0107-onboarding-4-plan-ready.png",
+   "behaviour": "Plan ready. The three checks tick in one after another with light taps. An egg waits in the water and hatches at 25 percent, so the first session has a goal you can see."
+  },
+  {
+   "id": "S0201",
+   "figmaNode": "24:3570",
+   "name": "Today · morning, 0 percent",
+   "section": "02 Today",
+   "tier": "scene",
+   "replaces": [
+    "16"
+   ],
+   "image": "screens/S0201-today-morning-0-percent.png",
+   "behaviour": "Today at 0 percent. A new day starts as a shallow tide pool with the seabed showing. Everything above it is sky waiting to fill, which makes the goal feel like distance you can see."
+  },
+  {
+   "id": "S0202",
+   "figmaNode": "8:316",
+   "name": "Today · 58 percent, late morning",
+   "section": "02 Today",
+   "tier": "scene",
+   "replaces": [
+    "04"
+   ],
+   "image": "screens/S0202-today-58-percent-late-morning.png",
+   "behaviour": "Today. The whole screen is the glass: water level is progress, the number floats on the surface, the goal line waits near the top. Buttons are shortcuts; the main gesture is hold to pour."
+  },
+  {
+   "id": "S0203",
+   "figmaNode": "17:556",
+   "name": "Today · pouring (hold)",
+   "section": "02 Today",
+   "tier": "scene",
+   "replaces": [
+    "58"
+   ],
+   "image": "screens/S0203-today-pouring-hold.png",
+   "behaviour": "Hold to pour. Press anywhere on the water: a stream falls in, the level and the number climb while you hold, a haptic tick lands every 50 ml and the pour sound rises in pitch. Release to log, slide off to cancel."
+  },
+  {
+   "id": "S0204",
+   "figmaNode": "28:3864",
+   "name": "Today · just logged",
+   "section": "02 Today",
+   "tier": "scene",
+   "replaces": [
+    "04b"
+   ],
+   "image": "screens/S0204-today-just-logged.png",
+   "behaviour": "Just logged. The level has risen, the number has rolled, a fish swam in. Undo stays for 10 seconds and reverses the drink, the Health sample and the fish together."
+  },
+  {
+   "id": "S0205",
+   "figmaNode": "19:1520",
+   "name": "Goal reached · flood",
+   "section": "02 Today",
+   "tier": "scene",
+   "replaces": [
+    "23",
+    "23a"
+   ],
+   "image": "screens/S0205-goal-reached-flood.png",
+   "behaviour": "Goal reached. The water has risen to the top of Today, so the screen is fully under. Bubbles burst upward, the new coral grows in over about a second, fish gather round it. Haptic: rising three-beat pattern. Plays once per day."
+  },
+  {
+   "id": "S0206",
+   "figmaNode": "28:4770",
+   "name": "Today · scrolled (dive)",
+   "section": "02 Today",
+   "tier": "scene",
+   "replaces": [
+    "56",
+    "57"
+   ],
+   "image": "screens/S0206-today-scrolled-dive.png",
+   "behaviour": "Scroll to dive. Scrolling Today pulls the view under the surface. The header collapses into one glass bar and today's drinks rest above the seabed."
+  },
+  {
+   "id": "S0207",
+   "figmaNode": "18:769",
+   "name": "Today · night",
+   "section": "02 Today",
+   "tier": "scene",
+   "replaces": [
+    "17",
+    "55"
+   ],
+   "image": "screens/S0207-today-night.png",
+   "behaviour": "Today at night. The sky, water and light follow local time. Fish slow down, the jelly and plankton glow, reminders go quiet. Same layout, no separate dark theme to maintain for this screen."
+  },
+  {
+   "id": "S0208",
+   "figmaNode": "28:4183",
+   "name": "Today · hot day",
+   "section": "02 Today",
+   "tier": "scene",
+   "replaces": [
+    "59"
+   ],
+   "image": "screens/S0208-today-hot-day.png",
+   "behaviour": "Hot day. The sky warms, a heat shimmer runs over the surface, and the goal line moves up with the reason stated. Apple Weather attribution is always shown."
+  },
+  {
+   "id": "S0209",
+   "figmaNode": "28:4583",
+   "name": "Today · after a light day",
+   "section": "02 Today",
+   "tier": "scene",
+   "replaces": [
+    "75"
+   ],
+   "image": "screens/S0209-today-after-a-light-day.png",
+   "behaviour": "After a light day. No guilt and no red. It says what was kept and offers a fresh start."
+  },
+  {
+   "id": "S0210",
+   "figmaNode": "28:4496",
+   "name": "Today · offline",
+   "section": "02 Today",
+   "tier": "scene",
+   "replaces": [
+    "42"
+   ],
+   "image": "screens/S0210-today-offline.png",
+   "behaviour": "Offline. Nothing is blocked: logging, the reef and reminders all work. One quiet line says sync will catch up."
+  },
+  {
+   "id": "S0301",
+   "figmaNode": "19:1332",
+   "name": "Log a drink · sheet",
+   "section": "03 Logging",
+   "tier": "sheet",
+   "replaces": [
+    "05"
+   ],
+   "image": "screens/S0301-log-a-drink-sheet.png",
+   "behaviour": "Log a drink. The dial has a haptic detent every 10 ml and the glass fills live as you drag. Presets and other ways stay one tap away. The sheet uses the medium detent so the water stays visible behind it."
+  },
+  {
+   "id": "S0302",
+   "figmaNode": "28:5939",
+   "name": "Sheet · edit a drink",
+   "section": "03 Logging",
+   "tier": "sheet",
+   "replaces": [
+    "74"
+   ],
+   "image": "screens/S0302-sheet-edit-a-drink.png",
+   "behaviour": "Edit a drink. Opens from a drink in Today's sips. The water level and the total adjust as the amount changes."
+  },
+  {
+   "id": "S0303",
+   "figmaNode": "29:6822",
+   "name": "Tilt to pour",
+   "section": "03 Logging",
+   "tier": "scene",
+   "replaces": [
+    "25",
+    "25b"
+   ],
+   "image": "screens/S0303-tilt-to-pour.png",
+   "behaviour": "Tilt to pour. The stream and the level follow the phone's angle with a continuous rumble that thickens as you tip further. Without motion data it becomes a slider."
+  },
+  {
+   "id": "S0304",
+   "figmaNode": "29:7153",
+   "name": "Scan bottle",
+   "section": "03 Logging",
+   "tier": "camera",
+   "replaces": [
+    "26"
+   ],
+   "image": "screens/S0304-scan-bottle.png",
+   "behaviour": "Scan bottle. The outline snaps onto the bottle with a tick; drag the line to the water level and it ripples. Measured on the phone, and no photo is kept."
+  },
+  {
+   "id": "S0305",
+   "figmaNode": "29:7190",
+   "name": "Point at a drink",
+   "section": "03 Logging",
+   "tier": "camera",
+   "replaces": [
+    "49"
+   ],
+   "image": "screens/S0305-point-at-a-drink.png",
+   "behaviour": "Point at a drink. Brackets close on the glass with one tick and a best guess appears. It is always a guess you confirm, never logged on its own."
+  },
+  {
+   "id": "S0306",
+   "figmaNode": "28:6043",
+   "name": "Sheet · Ask Sip",
+   "section": "03 Logging",
+   "tier": "sheet",
+   "replaces": [
+    "27"
+   ],
+   "image": "screens/S0306-sheet-ask-sip.png",
+   "behaviour": "Ask Sip. Type or say what you drank. Each parsed item settles into the receipt one by one with a light tick, so you can check it before logging."
+  },
+  {
+   "id": "S0307",
+   "figmaNode": "29:7228",
+   "name": "Run mode",
+   "section": "03 Logging",
+   "tier": "hybrid",
+   "replaces": [
+    "50"
+   ],
+   "image": "screens/S0307-run-mode.png",
+   "behaviour": "Run mode. Big numbers you can read at a glance while moving. Each interval mark is a firm tap on the Watch; nothing here needs two hands."
+  },
+  {
+   "id": "S0401",
+   "figmaNode": "20:2270",
+   "name": "Insights · week",
+   "section": "04 Insights",
+   "tier": "plain",
+   "replaces": [
+    "06"
+   ],
+   "image": "screens/S0401-insights-week.png",
+   "behaviour": "Insights. Bars become water columns that fill with a wave; goal days grow a coral dot. Numbers stay plain and readable. Scrub a column for a haptic tick and that day's total."
+  },
+  {
+   "id": "S0402",
+   "figmaNode": "30:7477",
+   "name": "Insights · first day",
+   "section": "04 Insights",
+   "tier": "plain",
+   "replaces": [
+    "79"
+   ],
+   "image": "screens/S0402-insights-first-day.png",
+   "behaviour": "Insights on day one. No empty charts: it says what will appear and when, and shows today so far."
+  },
+  {
+   "id": "S0403",
+   "figmaNode": "30:7234",
+   "name": "Day",
+   "section": "04 Insights",
+   "tier": "plain",
+   "replaces": [
+    "18"
+   ],
+   "image": "screens/S0403-day.png",
+   "behaviour": "Day. The chart is the water level through the day, so it matches what Today showed. Scrub along it for a tick at each drink."
+  },
+  {
+   "id": "S0404",
+   "figmaNode": "30:7302",
+   "name": "Month",
+   "section": "04 Insights",
+   "tier": "plain",
+   "replaces": [
+    "19"
+   ],
+   "image": "screens/S0404-month.png",
+   "behaviour": "Month. Each day is a small glass filled to its percent; goal days are solid. Tapping a day zooms into that Day screen."
+  },
+  {
+   "id": "S0405",
+   "figmaNode": "29:7261",
+   "name": "Weekly recap",
+   "section": "04 Insights",
+   "tier": "scene",
+   "replaces": [
+    "07"
+   ],
+   "image": "screens/S0405-weekly-recap.png",
+   "behaviour": "Weekly recap. Opens once a week as a short story: the number counts up, the columns rise one by one, goal days turn solid. Swipe or tap Next."
+  },
+  {
+   "id": "S0406",
+   "figmaNode": "29:7381",
+   "name": "Your year",
+   "section": "04 Insights",
+   "tier": "scene",
+   "replaces": [
+    "33"
+   ],
+   "image": "screens/S0406-your-year.png",
+   "behaviour": "Your year. One number, one comparison you can picture, two facts. The 69 counts up from zero while the water rises behind it."
+  },
+  {
+   "id": "S0407",
+   "figmaNode": "29:7451",
+   "name": "Year in the reef",
+   "section": "04 Insights",
+   "tier": "scene",
+   "replaces": [
+    "62"
+   ],
+   "image": "screens/S0407-year-in-the-reef.png",
+   "behaviour": "Year in the reef. Drag the month and the reef regrows from one shell: corals rise, fish arrive in the order you earned them. A soft tick marks each month."
+  },
+  {
+   "id": "S0408",
+   "figmaNode": "30:7426",
+   "name": "Thirst forecast",
+   "section": "04 Insights",
+   "tier": "plain",
+   "replaces": [
+    "21"
+   ],
+   "image": "screens/S0408-thirst-forecast.png",
+   "behaviour": "Thirst forecast. The curve draws left to right and the warm band shows where heat adds to your need. Each factor says exactly what it changed."
+  },
+  {
+   "id": "S0409",
+   "figmaNode": "28:5541",
+   "name": "Sheet · energy check-in",
+   "section": "04 Insights",
+   "tier": "sheet",
+   "replaces": [
+    "22"
+   ],
+   "image": "screens/S0409-sheet-energy-check-in.png",
+   "behaviour": "Energy check-in. One tap, optional. Each chip gives a selection tick."
+  },
+  {
+   "id": "S0410",
+   "figmaNode": "27:4617",
+   "name": "Search",
+   "section": "04 Insights",
+   "tier": "plain",
+   "replaces": [
+    "35"
+   ],
+   "image": "screens/S0410-search.png",
+   "behaviour": "Search. Reached by pulling down in Insights, not from the tab bar. Finds drinks, days and settings."
+  },
+  {
+   "id": "S0501",
+   "figmaNode": "6:34",
+   "name": "Reef · Lagoon, level 4",
+   "section": "05 Reef",
+   "tier": "scene",
+   "replaces": [
+    "08"
+   ],
+   "image": "screens/S0501-reef-lagoon-level-4.png",
+   "behaviour": "Reef. The scene comes first: one chip, two tool buttons, tags only where something is happening. Tap a fish for its tag; the ghost turtle sharpens with each goal day."
+  },
+  {
+   "id": "S0502",
+   "figmaNode": "18:1171",
+   "name": "Reef · night",
+   "section": "05 Reef",
+   "tier": "scene",
+   "replaces": [
+    "65"
+   ],
+   "image": "screens/S0502-reef-night.png",
+   "behaviour": "Reef at night. Moonbeams replace sun shafts, colours drop, bioluminescence carries the light. This is also the base for the Night reef theme in Plus."
+  },
+  {
+   "id": "S0503",
+   "figmaNode": "30:7520",
+   "name": "Reef · swim (no chrome)",
+   "section": "05 Reef",
+   "tier": "scene",
+   "replaces": [
+    "08b"
+   ],
+   "image": "screens/S0503-reef-swim-no-chrome.png",
+   "behaviour": "Reef swim. Everything fades out after a few seconds of stillness and it is just the reef. Fish follow a finger, scatter from a tap and drift back."
+  },
+  {
+   "id": "S0504",
+   "figmaNode": "30:8085",
+   "name": "Reef · first day",
+   "section": "05 Reef",
+   "tier": "scene",
+   "replaces": [
+    "80"
+   ],
+   "image": "screens/S0504-reef-first-day.png",
+   "behaviour": "Reef on day one. Not a blank screen: one coral, an egg, and one clear action. The egg wobbles when you tap it."
+  },
+  {
+   "id": "S0505",
+   "figmaNode": "21:2309",
+   "name": "Reefdex",
+   "section": "05 Reef",
+   "tier": "scene",
+   "replaces": [
+    "31"
+   ],
+   "image": "screens/S0505-reefdex.png",
+   "behaviour": "Reefdex. Stays underwater instead of switching to a white grid. Found species swim in their tile; locked ones are silhouettes. Tap a tile and it zooms into the species screen."
+  },
+  {
+   "id": "S0506",
+   "figmaNode": "21:2455",
+   "name": "Species · Blue Tang",
+   "section": "05 Reef",
+   "tier": "scene",
+   "replaces": [
+    "G-05"
+   ],
+   "image": "screens/S0506-species-blue-tang.png",
+   "behaviour": "Species. The tile zooms into a full-screen portrait. The fish swims in place and follows your finger; drag it and it resists a little with a soft haptic. Facts come from your own history."
+  },
+  {
+   "id": "S0507",
+   "figmaNode": "30:7937",
+   "name": "Reef themes",
+   "section": "05 Reef",
+   "tier": "hybrid",
+   "replaces": [
+    "32"
+   ],
+   "image": "screens/S0507-reef-themes.png",
+   "behaviour": "Reef themes. The preview is the live reef, so tapping a theme cross-fades the water, plants and light while your own fish keep swimming."
+  },
+  {
+   "id": "S0601",
+   "figmaNode": "24:3883",
+   "name": "Duo · you and Maya",
+   "section": "06 Duo",
+   "tier": "hybrid",
+   "replaces": [
+    "28"
+   ],
+   "image": "screens/S0601-duo-you-and-maya.png",
+   "behaviour": "Duo. Two waters side by side, each at its own level with its own fish. A splash sends a ripple across the gap into the other glass and a tap to their wrist. When both reach goal a pearl forms between them."
+  },
+  {
+   "id": "S0602",
+   "figmaNode": "31:8337",
+   "name": "Duo · empty",
+   "section": "06 Duo",
+   "tier": "hybrid",
+   "replaces": [
+    "81"
+   ],
+   "image": "screens/S0602-duo-empty.png",
+   "behaviour": "Duo before pairing. Explains what a partner sees, then offers one invite button."
+  },
+  {
+   "id": "S0603",
+   "figmaNode": "31:8011",
+   "name": "Duo · invite",
+   "section": "06 Duo",
+   "tier": "plain",
+   "replaces": [
+    "29"
+   ],
+   "image": "screens/S0603-duo-invite.png",
+   "behaviour": "Invite. A link or code sent through the system share sheet. Nothing is shared until the other person accepts."
+  },
+  {
+   "id": "S0604",
+   "figmaNode": "31:8032",
+   "name": "Duo · challenges",
+   "section": "06 Duo",
+   "tier": "plain",
+   "replaces": [
+    "30"
+   ],
+   "image": "screens/S0604-duo-challenges.png",
+   "behaviour": "Challenges. Small shared goals for the pair, with pearls as the reward."
+  },
+  {
+   "id": "S0605",
+   "figmaNode": "31:8111",
+   "name": "Duo · offline",
+   "section": "06 Duo",
+   "tier": "hybrid",
+   "replaces": [
+    "78"
+   ],
+   "image": "screens/S0605-duo-offline.png",
+   "behaviour": "Duo offline. Your own logging still works; partner data shows when it was last updated."
+  },
+  {
+   "id": "S0606",
+   "figmaNode": "28:5646",
+   "name": "Sheet · Maya splashed you",
+   "section": "06 Duo",
+   "tier": "sheet",
+   "replaces": [
+    "60"
+   ],
+   "image": "screens/S0606-sheet-maya-splashed-you.png",
+   "behaviour": "Splash received. A ripple crosses your water from the edge before the sheet rises, with a double tap on the wrist."
+  },
+  {
+   "id": "S0607",
+   "figmaNode": "30:8507",
+   "name": "Pearls",
+   "section": "06 Duo",
+   "tier": "scene",
+   "replaces": [
+    "61"
+   ],
+   "image": "screens/S0607-pearls.png",
+   "behaviour": "Pearls. The newest pearl turns under your finger with a moving highlight and keeps a little momentum when you let go."
+  },
+  {
+   "id": "S0701",
+   "figmaNode": "20:2406",
+   "name": "You",
+   "section": "07 You and settings",
+   "tier": "hybrid",
+   "replaces": [
+    "10"
+   ],
+   "image": "screens/S0701-you.png",
+   "behaviour": "You. A slice of your own reef as the header, three numbers, then plain lists. Settings-type screens stay this calm on purpose."
+  },
+  {
+   "id": "S0702",
+   "figmaNode": "27:3864",
+   "name": "Settings",
+   "section": "07 You and settings",
+   "tier": "plain",
+   "replaces": [
+    "11"
+   ],
+   "image": "screens/S0702-settings.png",
+   "behaviour": "Settings. Plain grouped lists on purpose: no reef art, standard controls, fast to scan."
+  },
+  {
+   "id": "S0703",
+   "figmaNode": "27:4378",
+   "name": "Goal and body",
+   "section": "07 You and settings",
+   "tier": "plain",
+   "replaces": [
+    "52"
+   ],
+   "image": "screens/S0703-goal-and-body.png",
+   "behaviour": "Goal and body. The goal number leads; the inputs sit below and the number updates as they change."
+  },
+  {
+   "id": "S0704",
+   "figmaNode": "27:4425",
+   "name": "How your goal works",
+   "section": "07 You and settings",
+   "tier": "plain",
+   "replaces": [
+    "70"
+   ],
+   "image": "screens/S0704-how-your-goal-works.png",
+   "behaviour": "How your goal works. The arithmetic, line by line. Values are samples that need a dietitian's review."
+  },
+  {
+   "id": "S0705",
+   "figmaNode": "27:4477",
+   "name": "How drinks count",
+   "section": "07 You and settings",
+   "tier": "plain",
+   "replaces": [
+    "71"
+   ],
+   "image": "screens/S0705-how-drinks-count.png",
+   "behaviour": "How drinks count. Sample factors per drink; final values need a dietitian's review before release."
+  },
+  {
+   "id": "S0706",
+   "figmaNode": "27:4267",
+   "name": "Reminders",
+   "section": "07 You and settings",
+   "tier": "plain",
+   "replaces": [
+    "51"
+   ],
+   "image": "screens/S0706-reminders.png",
+   "behaviour": "Reminders. One switch, three styles, wake and bedtime, then limits. A preview line shows what a nudge says."
+  },
+  {
+   "id": "S0707",
+   "figmaNode": "27:4327",
+   "name": "Nudge limits",
+   "section": "07 You and settings",
+   "tier": "plain",
+   "replaces": [
+    "76"
+   ],
+   "image": "screens/S0707-nudge-limits.png",
+   "behaviour": "Nudge limits. A cap per day, a minimum gap, and a one-tap stop for today."
+  },
+  {
+   "id": "S0708",
+   "figmaNode": "27:4548",
+   "name": "Rhythm",
+   "section": "07 You and settings",
+   "tier": "plain",
+   "replaces": [
+    "20"
+   ],
+   "image": "screens/S0708-rhythm.png",
+   "behaviour": "Rhythm. Today's planned nudges in order, each tied to something in your day."
+  },
+  {
+   "id": "S0709",
+   "figmaNode": "27:3951",
+   "name": "Drinks and cups",
+   "section": "07 You and settings",
+   "tier": "plain",
+   "replaces": [
+    "09"
+   ],
+   "image": "screens/S0709-drinks-and-cups.png",
+   "behaviour": "Drinks and cups. Starred drinks show first when logging; each remembers its own size."
+  },
+  {
+   "id": "S0710",
+   "figmaNode": "27:4674",
+   "name": "Edit drink",
+   "section": "07 You and settings",
+   "tier": "plain",
+   "replaces": [
+    "36"
+   ],
+   "image": "screens/S0710-edit-drink.png",
+   "behaviour": "Edit drink. Name, kind, colour, cup size and how much of it counts toward the goal."
+  },
+  {
+   "id": "S0711",
+   "figmaNode": "27:4016",
+   "name": "Units",
+   "section": "07 You and settings",
+   "tier": "plain",
+   "replaces": [
+    "37"
+   ],
+   "image": "screens/S0711-units.png",
+   "behaviour": "Units. Volume unit, how progress is shown, and when the day starts."
+  },
+  {
+   "id": "S0712",
+   "figmaNode": "27:4056",
+   "name": "Shortcuts and Siri",
+   "section": "07 You and settings",
+   "tier": "plain",
+   "replaces": [
+    "38"
+   ],
+   "image": "screens/S0712-shortcuts-and-siri.png",
+   "behaviour": "Shortcuts and Siri. Phrases that work without setup, plus Action button options."
+  },
+  {
+   "id": "S0713",
+   "figmaNode": "27:4112",
+   "name": "Privacy and data",
+   "section": "07 You and settings",
+   "tier": "plain",
+   "replaces": [
+    "39"
+   ],
+   "image": "screens/S0713-privacy-and-data.png",
+   "behaviour": "Privacy and data. Sharing switches first, then counts, export and delete."
+  },
+  {
+   "id": "S0714",
+   "figmaNode": "27:4170",
+   "name": "Privacy at a glance",
+   "section": "07 You and settings",
+   "tier": "plain",
+   "replaces": [
+    "72"
+   ],
+   "image": "screens/S0714-privacy-at-a-glance.png",
+   "behaviour": "Privacy at a glance. One line per data type saying what Sip does with it."
+  },
+  {
+   "id": "S0715",
+   "figmaNode": "27:4219",
+   "name": "Help and feedback",
+   "section": "07 You and settings",
+   "tier": "plain",
+   "replaces": [
+    "40"
+   ],
+   "image": "screens/S0715-help-and-feedback.png",
+   "behaviour": "Help and feedback. Replay the tour, common questions, and feedback by shaking the phone."
+  },
+  {
+   "id": "S0801",
+   "figmaNode": "21:2516",
+   "name": "Sip Plus · paywall",
+   "section": "08 Plus and sharing",
+   "tier": "scene",
+   "replaces": [
+    "12"
+   ],
+   "image": "screens/S0801-sip-plus-paywall.png",
+   "behaviour": "Sip Plus. The night reef is the pitch: it is alive behind the offer, and what stays free is said up front. Prices shown are the current build's; the app reads them from StoreKit."
+  },
+  {
+   "id": "S0802",
+   "figmaNode": "30:8557",
+   "name": "Plus · welcome",
+   "section": "08 Plus and sharing",
+   "tier": "scene",
+   "replaces": [
+    "54"
+   ],
+   "image": "screens/S0802-plus-welcome.png",
+   "behaviour": "Plus welcome. The lights drop from day to night while the Moon Jelly drifts in and starts to glow. One success haptic."
+  },
+  {
+   "id": "S0803",
+   "figmaNode": "21:3035",
+   "name": "Share · streak card",
+   "section": "08 Plus and sharing",
+   "tier": "hybrid",
+   "replaces": [
+    "34"
+   ],
+   "image": "screens/S0803-share-streak-card.png",
+   "behaviour": "Share card. A still from your own reef, rendered at 1080 by 1440. It tilts with the phone in the preview so the layers show depth. Only the streak number leaves the device."
+  },
+  {
+   "id": "S0901",
+   "figmaNode": "28:5262",
+   "name": "Sheet · streak at risk",
+   "section": "09 Care and safety",
+   "tier": "sheet",
+   "replaces": [
+    "24"
+   ],
+   "image": "screens/S0901-sheet-streak-at-risk.png",
+   "behaviour": "Streak at risk. One calm notification a day at most. It gives the exact amount and a way out, never a threat."
+  },
+  {
+   "id": "S0902",
+   "figmaNode": "28:5437",
+   "name": "Sheet · too much water",
+   "section": "09 Care and safety",
+   "tier": "sheet",
+   "replaces": [
+    "69"
+   ],
+   "image": "screens/S0902-sheet-too-much-water.png",
+   "behaviour": "Too much water. A safety screen, so it is plain and still: no animation, no celebration. The threshold is a sample value that needs a doctor's review."
+  },
+  {
+   "id": "S0903",
+   "figmaNode": "28:5846",
+   "name": "Sheet · delete everything",
+   "section": "09 Care and safety",
+   "tier": "sheet",
+   "replaces": [
+    "53"
+   ],
+   "image": "screens/S0903-sheet-delete-everything.png",
+   "behaviour": "Delete everything. Says what is removed and that it cannot be undone. Export is offered first."
+  }
+ ],
+ "surfaces": [
+  {
+   "name": "Widget small · water",
+   "image": "surfaces/widget-small-water.png",
+   "sizePt": [
+    170,
+    170
+   ],
+   "replaces": [
+    "45",
+    "46"
+   ]
+  },
+  {
+   "name": "Widget small · reef",
+   "image": "surfaces/widget-small-reef.png",
+   "sizePt": [
+    170,
+    170
+   ],
+   "replaces": [
+    "46"
+   ]
+  },
+  {
+   "name": "Widget medium",
+   "image": "surfaces/widget-medium.png",
+   "sizePt": [
+    364,
+    170
+   ],
+   "replaces": [
+    "46"
+   ]
+  },
+  {
+   "name": "Lock Screen",
+   "image": "surfaces/lock-screen.png",
+   "sizePt": [
+    364,
+    170
+   ],
+   "replaces": [
+    "44"
+   ]
+  },
+  {
+   "name": "Live Activity",
+   "image": "surfaces/live-activity.png",
+   "sizePt": [
+    364,
+    124
+   ],
+   "replaces": [
+    "44",
+    "45"
+   ]
+  },
+  {
+   "name": "Notification",
+   "image": "surfaces/notification.png",
+   "sizePt": [
+    364,
+    150
+   ],
+   "replaces": [
+    "43"
+   ]
+  },
+  {
+   "name": "Control · add a glass",
+   "image": "surfaces/control-add-a-glass.png",
+   "sizePt": [
+    76,
+    76
+   ],
+   "replaces": [
+    "46"
+   ]
+  },
+  {
+   "name": "Control · pour",
+   "image": "surfaces/control-pour.png",
+   "sizePt": [
+    164,
+    76
+   ],
+   "replaces": [
+    "46"
+   ]
+  },
+  {
+   "name": "Island compact",
+   "image": "surfaces/island-compact.png",
+   "sizePt": [
+    230,
+    38
+   ],
+   "replaces": [
+    "45"
+   ]
+  },
+  {
+   "name": "Island expanded",
+   "image": "surfaces/island-expanded.png",
+   "sizePt": [
+    364,
+    160
+   ],
+   "replaces": [
+    "45"
+   ]
+  },
+  {
+   "name": "Watch app",
+   "image": "surfaces/watch-app.png",
+   "sizePt": [
+    198,
+    242
+   ],
+   "replaces": [
+    "48"
+   ]
+  },
+  {
+   "name": "Watch complication",
+   "image": "surfaces/watch-complication.png",
+   "sizePt": [
+    90,
+    90
+   ],
+   "replaces": [
+    "48"
+   ]
+  },
+  {
+   "name": "StandBy",
+   "image": "surfaces/standby.png",
+   "sizePt": [
+    844,
+    390
+   ],
+   "replaces": [
+    "47"
+   ]
+  }
+ ],
+ "notRedesigned": [
+  {
+   "old": "41",
+   "name": "Smart bottle",
+   "rule": "Debug only (D-08). No design. Apply plain-tier tokens."
+  },
+  {
+   "old": "77",
+   "name": "Watch and iPhone differ",
+   "rule": "No design. Apply plain-tier tokens and components; layout unchanged."
+  },
+  {
+   "old": "63",
+   "name": "Log a drink, dark",
+   "rule": "No dark design. Dark variant of S0301 from the dark token rules."
+  },
+  {
+   "old": "64",
+   "name": "Insights, dark",
+   "rule": "No dark design. Dark variant of S0401 from the dark token rules."
+  },
+  {
+   "old": "66",
+   "name": "You, dark",
+   "rule": "No dark design. Dark variant of S0701 from the dark token rules."
+  },
+  {
+   "old": "67",
+   "name": "Day, dark",
+   "rule": "No dark design. Dark variant of S0403 from the dark token rules."
+  },
+  {
+   "old": "68",
+   "name": "Help, dark",
+   "rule": "No dark design. Dark variant of S0715 from the dark token rules."
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="110" viewBox="0 0 170 110" fill="none"><defs><linearGradient id="table-tc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FE3D2" /><stop offset="1" stop-color="#17A596" /></linearGradient></defs>
+<path d="M78 108C80 86 82 70 86 56L100 56C102 72 104 88 106 108Z" fill="#0E7F74" />
+<path d="M30 62C50 48 90 44 130 52C120 60 100 64 78 64C58 64 42 64 30 62Z" fill="#0E7F74" />
+<path d="M8 44C8 30 44 20 88 20C130 20 162 30 162 44C162 54 130 60 86 60C42 60 8 54 8 44Z" fill="url(#table-tc)" />
+<path d="M20 40C30 30 56 25 88 25C116 25 140 29 152 37C134 32 112 30 86 31C58 32 36 34 20 40Z" fill="#FFFFFF" opacity="0.4" />
+<g fill="#0E7F74" opacity="0.5"><circle cx="50" cy="46" r="2.2" /><circle cx="74" cy="50" r="2.2" /><circle cx="100" cy="48" r="2.2" /><circle cx="126" cy="46" r="2.2" /><circle cx="62" cy="40" r="1.8" /><circle cx="112" cy="40" r="1.8" /><circle cx="88" cy="42" r="1.8" /></g></svg>

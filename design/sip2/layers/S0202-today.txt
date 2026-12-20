@@ -1,0 +1,100 @@
+# Layer tree read from Figma on 2026-12-21. box = [x, y, width, height] in points from the screen origin.
+# t: FRAM frame, INST component instance (comp = component name), TEXT, VECT vector, RECT, ELLI, LINE, GROU group.
+# f fill, st stroke, op opacity, r corner radius, e effects, al auto layout. LIN and RAD are gradients with stops.
+
+FRAM 'Today · 58 percent, late morning' box=[0, 0, 402, 874] f=[{"g": "LINEAR", "o": 1, "stops": "0.00 #BDE3FF, 0.45 #FFF3E2, 1.00 #FFF3E2", "tr": [[0, 1, 0], [-1, 0, 1]]}] r=44
+  ELLI 'Sun glow' box=[170, -70, 380, 380] f=[{"g": "RADIAL", "o": 1, "stops": "0.00 #FFD99A@0.95, 1.00 #FFD99A@0.00", "tr": [[1, 0, 0], [0, 1, 0]]}]
+  FRAM 'Cloud' box=[232, 204, 150, 50] op=0.75
+    VECT 'Vector' box=[235, 215, 138, 33] f=["#FFFFFF"]
+  LINE 'Goal line 2,500 ml' box=[20, 170, 262, 0] st=#0B1220@0.28 w1.5 dash2/6
+  TEXT 'Goal · 2,500 ml' box=[301, 162, 81, 14] f=["#0B1220@0.60"] txt=Goal · 2,500 ml font=SFP Rounded Semibold 12/auto
+  RECT 'Tick' box=[393, 594, 9, 2] f=["#FFFFFF@0.60"]
+  RECT 'Tick' box=[393, 488, 9, 2] f=["#FFFFFF@0.60"]
+  TEXT '1 L' box=[374, 481, 14, 13] f=["#FFFFFF@0.75"] txt=1 L font=SFP Rounded Semibold 11/auto
+  RECT 'Tick' box=[393, 276, 9, 2] f=["#0B1220@0.30"]
+  FRAM 'Water' box=[0, 379, 402, 495]
+    VECT 'Vector' box=[0, 381, 402, 38] f=["#9FE2FF"] op=0.7
+    VECT 'Vector' box=[0, 393, 402, 481] f=[{"g": "LINEAR", "o": 1, "stops": "0.00 #58CBF8, 0.30 #2496F0, 0.68 #1259C3, 1.00 #0A2F7A", "tr": [[0, 1, 0], [-1, 0, 0.5]]}]
+    VECT 'Vector' box=[0, 393, 402, 16] f=["#FFFFFF"] op=0.7
+    VECT 'Vector' box=[0, 401, 402, 68] f=[{"g": "LINEAR", "o": 1, "stops": "0.00 #FFFFFF@0.45, 1.00 #FFFFFF@0.00", "tr": [[0, 1, 0], [-1, 0, 0.5]]}]
+  FRAM 'Light shafts' box=[0, 403, 402, 400] e=["LAYER_ r8"]
+    VECT 'Vector' box=[30, 403, 145, 400] f=[{"g": "LINEAR", "o": 1, "stops": "0.00 #FFFFFF@0.26, 1.00 #FFFFFF@0.00", "tr": [[0, 1, 0], [-1, 0, 0.5]]}]
+    VECT 'Vector' box=[110, 403, 128, 400] f=[{"g": "LINEAR", "o": 1, "stops": "0.00 #FFFFFF@0.26, 1.00 #FFFFFF@0.00", "tr": [[0, 1, 0], [-1, 0, 0.5]]}]
+    VECT 'Vector' box=[200, 403, 73, 400] f=[{"g": "LINEAR", "o": 1, "stops": "0.00 #FFFFFF@0.26, 1.00 #FFFFFF@0.00", "tr": [[0, 1, 0], [-1, 0, 0.5]]}]
+    VECT 'Vector' box=[250, 403, 114, 400] f=[{"g": "LINEAR", "o": 1, "stops": "0.00 #FFFFFF@0.26, 1.00 #FFFFFF@0.00", "tr": [[0, 1, 0], [-1, 0, 0.5]]}]
+    VECT 'Vector' box=[-40, 403, 124, 400] f=[{"g": "LINEAR", "o": 1, "stops": "0.00 #FFFFFF@0.26, 1.00 #FFFFFF@0.00", "tr": [[0, 1, 0], [-1, 0, 0.5]]}]
+  FRAM 'Far reef' box=[0, 0, 402, 874] e=["LAYER_ r2"]
+    VECT 'Vector' box=[0, 706, 402, 168] f=["#164DB0"] op=0.7
+  INST 'Scenery/Rock' box=[-90, 760, 220, 120] op=0.6 comp=Scenery/Rock
+  INST 'Scenery/Rock' box=[260, 770, 198, 108] op=0.6 comp=Scenery/Rock
+  INST 'Flora/Kelp' box=[-18, 600, 81, 270] op=0.7 comp=Flora/Kelp
+  INST 'Flora/Kelp' box=[340, 590, 86, 285] op=0.7 comp=Flora/Kelp
+  INST 'Coral/Staghorn pink' box=[20, 742, 96, 125] op=0.85 comp=Coral/Staghorn pink
+  INST 'Coral/Sea fan' box=[300, 730, 120, 136] op=0.8 comp=Coral/Sea fan
+  INST 'Coral/Brain' box=[110, 820, 105, 67] op=0.85 comp=Coral/Brain
+  INST 'Coral/Staghorn gold' box=[236, 770, 84, 109] op=0.85 comp=Coral/Staghorn gold
+  INST 'Species/Clown Fish' box=[296, 548, 40, 26] comp=Species/Clown Fish
+  INST 'Species/Blue Tang' box=[222, 474, 110, 65] comp=Species/Blue Tang
+  INST 'Species/Clown Fish' box=[50, 524, 60, 39] comp=Species/Clown Fish
+  INST 'Species/Golden Koi' box=[100, 470, 94, 43] comp=Species/Golden Koi
+  INST 'Species/Moon Jelly' box=[334, 446, 39, 49] op=0.9 comp=Species/Moon Jelly
+  INST 'Scenery/Bubble' box=[210, 452, 10, 10] op=0.8 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[40, 484, 12, 12] op=0.7 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[300, 562, 8, 8] op=0.7 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[204, 432, 6, 6] op=0.7 comp=Scenery/Bubble
+  RECT 'Depth shade' box=[0, 654, 402, 220] f=[{"g": "LINEAR", "o": 1, "stops": "0.00 #082668@0.00, 1.00 #082668@0.60", "tr": [[0, 1, 0], [-1, 0, 1]]}]
+  FRAM 'Hero label' box=[24, 264, 138, 20] al=H gap8 pad0/0/0/0
+    TEXT '58%' box=[24, 264, 37, 20] f=["#0B57D0"] txt=58% font=SFP Rounded Bold 17/auto
+    TEXT '1,050 ml to go' box=[69, 265, 93, 18] f=["#0B1220@0.66"] txt=1,050 ml to go font=SFP Rounded Medium 15/auto
+  FRAM 'Pace chip' box=[248, 259, 128, 30] f=["#FFFFFF@0.85"] r=15 st=#FFFFFF w1 al=H gap6 pad6/12/6/10
+    ELLI 'Ellipse' box=[259, 270, 8, 8] f=["#1AA873"]
+    TEXT 'Ahead by 20 ml' box=[273, 266, 90, 16] f=["#0B1220"] txt=Ahead by 20 ml font=SFP Rounded Semibold 13/auto
+  ELLI 'Hero contact shadow' box=[26, 395, 270, 12] f=["#082666@0.28"] e=["LAYER_ r7"]
+  TEXT 'Hero number' box=[20, 291, 283, 104] f=["#0B1220"] txt=1,450 font=SFP Rounded Heavy 104/104 ls-2.0%
+  TEXT 'ml' box=[309, 346, 31, 33] f=["#0B1220@0.80"] txt=ml font=SFP Rounded Bold 28/auto
+  RECT 'Dynamic Island' box=[139, 12, 124, 36] f=["#000000"] r=18
+  TEXT '9:41' box=[50, 19, 37, 20] f=["#0B1220"] txt=9:41 font=SFP Semibold 17/auto
+  TEXT '\U00100b67' box=[290, 21, 25, 18] f=["#0B1220"] txt=􀭧 font=SFP Semibold 15/auto
+  TEXT '\U00100647' box=[316, 21, 20, 18] f=["#0B1220"] txt=􀙇 font=SFP Semibold 15/auto
+  TEXT '\U001006e8' box=[340, 20, 30, 20] f=["#0B1220"] txt=􀛨 font=SFP Semibold 17/auto
+  TEXT 'Today' box=[20, 62, 94, 41] f=["#0B1220"] txt=Today font=SFP Rounded Bold 34/auto
+  TEXT 'Sunday, December 13' box=[20, 106, 142, 18] f=["#0B1220@0.62"] txt=Sunday, December 13 font=SFP Rounded Medium 15/auto
+  FRAM 'Ask Sip and streak' box=[263, 62, 123, 40] f=["#FFFFFF@0.74"] e=["BACKGR r18", "DROP_S r24 #061A45@0.22 y8"] r=22 st=#FFFFFF@0.90 w1 al=H gap12 pad9/14/9/14
+    TEXT '\U001001bf' box=[278, 72, 20, 20] f=["#0B57D0"] txt=􀆿 font=SFP Semibold 17/auto
+    RECT 'Rectangle' box=[310, 73, 1, 18] f=["#0B1220@0.14"]
+    TEXT '\U0010066d' box=[323, 73, 17, 19] f=["#FFB22E"] txt=􀙭 font=SFP Semibold 16/auto
+    TEXT '12' box=[352, 72, 19, 20] f=["#0B1220"] txt=12 font=SFP Rounded Bold 17/auto
+  FRAM 'Next sip' box=[16, 596, 370, 62] f=["#FFFFFF@0.74"] e=["BACKGR r18", "DROP_S r24 #061A45@0.22 y8"] r=24 st=#FFFFFF@0.90 w1 al=H gap12 pad10/16/10/12
+    FRAM 'Icon' box=[29, 607, 40, 40] f=["#0B57D0@0.12"] r=20
+      TEXT '\U0010042c' box=[38, 617, 22, 21] f=["#0B57D0"] txt=􀐬 font=SFP Semibold 18/auto
+    FRAM 'Copy' box=[81, 609, 265, 36] al=V gap1 pad0/0/0/0
+      TEXT 'Next sip at 6:10 PM' box=[81, 609, 137, 19] f=["#0B1220"] txt=Next sip at 6:10 PM font=SFP Rounded Semibold 16/auto
+      TEXT 'About 500 ml keeps you on pace' box=[81, 629, 184, 16] f=["#0B1220@0.66"] txt=About 500 ml keeps you on pace font=SFP Rounded Medium 13/auto
+    TEXT '\U0010018a' box=[358, 619, 11, 17] f=["#0B1220@0.40"] txt=􀆊 font=SFP Semibold 14/auto
+  FRAM 'Quick add · +250' box=[16, 670, 118, 58] f=["#FFFFFF@0.96"] e=["BACKGR r18", "DROP_S r24 #061A45@0.22 y8"] r=29 st=#FFFFFF@0.90 w1 al=V gap0 pad0/0/0/0
+    TEXT '+250' box=[51, 681, 49, 23] f=["#0B57D0"] txt=+250 font=SFP Rounded Bold 19/auto
+    TEXT 'Glass' box=[60, 704, 30, 14] f=["#0B1220@0.62"] txt=Glass font=SFP Rounded Medium 12/auto
+  FRAM 'Quick add · +500' box=[142, 670, 118, 58] f=["#FFFFFF@0.96"] e=["BACKGR r18", "DROP_S r24 #061A45@0.22 y8"] r=29 st=#FFFFFF@0.90 w1 al=V gap0 pad0/0/0/0
+    TEXT '+500' box=[176, 681, 50, 23] f=["#0B57D0"] txt=+500 font=SFP Rounded Bold 19/auto
+    TEXT 'Bottle' box=[186, 704, 31, 14] f=["#0B1220@0.62"] txt=Bottle font=SFP Rounded Medium 12/auto
+  FRAM 'Quick add · Other' box=[268, 670, 118, 58] f=["#0A2F7A@0.42"] e=["BACKGR r18", "DROP_S r24 #061A45@0.22 y8"] r=29 st=#FFFFFF@0.28 w1 al=V gap0 pad0/0/0/0
+    TEXT 'Other' box=[302, 681, 50, 23] f=["#FFFFFF"] txt=Other font=SFP Rounded Bold 19/auto
+    TEXT 'Tea, coffee…' box=[294, 704, 66, 14] f=["#FFFFFF@0.85"] txt=Tea, coffee… font=SFP Rounded Medium 12/auto
+  INST 'Chrome/Tab bar · Today' box=[16, 790, 370, 62] comp=Chrome/Tab bar · Today
+    FRAM 'Bar' box=[16, 790, 370, 62] f=["#FFFFFF"] e=["BACKGR r18", "DROP_S r24 #061A45@0.22 y8"] r=31 st=#FFFFFF w1
+      FRAM 'Tab · Today' box=[22, 796, 90, 50] f=["#DDE7F8"] r=25
+        TEXT '\U00100812' box=[22, 801, 90, 23] f=["#0B57D0"] txt=􀠒 font=SFP Semibold 19/auto
+        TEXT 'Today' box=[22, 828, 90, 12] f=["#0B57D0"] txt=Today font=SFP Semibold 10/auto
+      FRAM 'Tab · Insights' box=[112, 796, 90, 50] r=25
+        TEXT '\U0010043f' box=[112, 801, 90, 23] f=["#0B1220"] txt=􀐿 font=SFP Semibold 19/auto
+        TEXT 'Insights' box=[112, 828, 90, 12] f=["#0B1220"] txt=Insights font=SFP Semibold 10/auto
+      FRAM 'Tab · Reef' box=[201, 796, 90, 50] r=25
+        TEXT '\U00101591' box=[201, 801, 90, 23] f=["#0B1220"] txt=􁖑 font=SFP Semibold 19/auto
+        TEXT 'Reef' box=[201, 828, 90, 12] f=["#0B1220"] txt=Reef font=SFP Semibold 10/auto
+      FRAM 'Tab · You' box=[291, 796, 90, 50] r=25
+        TEXT '\U0010026a' box=[291, 801, 90, 23] f=["#0B1220"] txt=􀉪 font=SFP Semibold 19/auto
+        TEXT 'You' box=[291, 828, 90, 12] f=["#0B1220"] txt=You font=SFP Semibold 10/auto
+  RECT 'Home indicator' box=[132, 861, 138, 5] f=["#FFFFFF@0.90"] r=3
+  FRAM 'Pour hint' box=[129, 568, 145, 16] al=H gap6 pad0/0/0/0
+    TEXT '\U00100b02' box=[129, 569, 15, 14] f=["#FFFFFF@0.92"] txt=􀬂 font=SFP Semibold 12/auto
+    TEXT 'Hold the water to pour' box=[150, 568, 124, 16] f=["#FFFFFF@0.92"] txt=Hold the water to pour font=SFP Rounded Medium 13/auto

@@ -1,0 +1,48 @@
+# Layer tree read from Figma on 2026-12-21. box = [x, y, width, height] in points from the screen origin.
+# t: FRAM frame, INST component instance (comp = component name), TEXT, VECT vector, RECT, ELLI, LINE, GROU group.
+# f fill, st stroke, op opacity, r corner radius, e effects, al auto layout. LIN and RAD are gradients with stops.
+
+FRAM 'Today · hot day' box=[0, 0, 402, 874] f=LIN[0.00 #FFDDB0, 0.50 #FFF0DA, 1.00 #FFF0DA] r=44
+  ELLI 'Sun glow' box=[110, -140, 480, 480] f=RAD[0.00 #FFA64D@0.95, 1.00 #FFA64D@0.00]
+  FRAM 'Cloud' box=[232, 204, 150, 50] op=0.75
+  LINE 'Goal line 2,500 ml' box=[20, 170, 262, 0] st=#0B1220@0.28 w1.5
+  TEXT 'Goal · 2,900 ml' box=[301, 162, 82, 14] f=#0B1220@0.60 txt=Goal · 2,900 ml font=SFP Rounded Semibold 12
+  RECT 'Tick' box=[393, 594, 9, 2] f=#FFFFFF@0.60
+  RECT 'Tick' box=[393, 488, 9, 2] f=#FFFFFF@0.60
+  TEXT '1 L' box=[374, 481, 14, 13] f=#FFFFFF@0.75 txt=1 L font=SFP Rounded Semibold 11
+  RECT 'Tick' box=[393, 276, 9, 2] f=#0B1220@0.30
+  FRAM 'Water' box=[0, 421, 402, 495]
+  FRAM 'Light shafts' box=[0, 445, 402, 400] e=LAYER_ r8
+  FRAM 'Far reef' box=[0, 0, 402, 874] e=LAYER_ r2
+  INST 'Scenery/Rock' box=[-90, 760, 220, 120] op=0.6 comp=Scenery/Rock
+  INST 'Scenery/Rock' box=[260, 770, 198, 108] op=0.6 comp=Scenery/Rock
+  INST 'Flora/Kelp' box=[-18, 600, 81, 270] op=0.7 comp=Flora/Kelp
+  INST 'Flora/Kelp' box=[340, 590, 86, 285] op=0.7 comp=Flora/Kelp
+  INST 'Coral/Staghorn pink' box=[20, 742, 96, 125] op=0.85 comp=Coral/Staghorn pink
+  INST 'Coral/Sea fan' box=[300, 730, 120, 136] op=0.8 comp=Coral/Sea fan
+  INST 'Coral/Brain' box=[110, 820, 105, 67] op=0.85 comp=Coral/Brain
+  INST 'Coral/Staghorn gold' box=[236, 770, 84, 109] op=0.85 comp=Coral/Staghorn gold
+  INST 'Species/Clown Fish' box=[296, 548, 40, 26] comp=Species/Clown Fish
+  INST 'Species/Blue Tang' box=[222, 474, 110, 65] comp=Species/Blue Tang
+  INST 'Species/Clown Fish' box=[50, 524, 60, 39] comp=Species/Clown Fish
+  INST 'Species/Golden Koi' box=[100, 470, 94, 43] comp=Species/Golden Koi
+  INST 'Species/Moon Jelly' box=[334, 446, 39, 49] op=0.9 comp=Species/Moon Jelly
+  INST 'Scenery/Bubble' box=[210, 452, 10, 10] op=0.8 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[40, 484, 12, 12] op=0.7 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[300, 562, 8, 8] op=0.7 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[204, 432, 6, 6] op=0.7 comp=Scenery/Bubble
+  RECT 'Depth shade' box=[0, 654, 402, 220] f=LIN[0.00 #082668@0.00, 1.00 #082668@0.60]
+  FRAM 'Hero label' box=[24, 306, 138, 20]
+  FRAM 'Pace chip' box=[241, 301, 135, 30] f=#FFFFFF@0.85 r=15 st=#FFFFFF w1
+  ELLI 'Hero contact shadow' box=[26, 437, 270, 12] f=#082666@0.28 e=LAYER_ r7
+  TEXT 'Hero number' box=[20, 333, 283, 104] f=#0B1220 txt=1,450 font=SFP Rounded Heavy 104
+  TEXT 'ml' box=[309, 388, 31, 33] f=#0B1220@0.80 txt=ml font=SFP Rounded Bold 28
+  TEXT 'Today' box=[20, 62, 94, 41] f=#0B1220 txt=Today font=SFP Rounded Bold 34
+  TEXT 'Sunday, December 13' box=[20, 106, 142, 18] f=#0B1220@0.62 txt=Sunday, December 13 font=SFP Rounded Medium 15
+  FRAM 'Ask Sip and streak' box=[263, 62, 123, 40] f=#FFFFFF@0.74 e=BACKGR r18,DROP_S r24 r=22 st=#FFFFFF@0.90 w1
+  FRAM 'Next sip' box=[16, 596, 370, 62] f=#FFFFFF@0.74 e=BACKGR r18,DROP_S r24 r=24 st=#FFFFFF@0.90 w1
+  FRAM 'Quick add · +250' box=[16, 670, 118, 58] f=#FFFFFF@0.96 e=BACKGR r18,DROP_S r24 r=29 st=#FFFFFF@0.90 w1
+  FRAM 'Quick add · +500' box=[142, 670, 118, 58] f=#FFFFFF@0.96 e=BACKGR r18,DROP_S r24 r=29 st=#FFFFFF@0.90 w1
+  FRAM 'Quick add · Other' box=[268, 670, 118, 58] f=#0A2F7A@0.42 e=BACKGR r18,DROP_S r24 r=29 st=#FFFFFF@0.28 w1
+  INST 'Chrome/Tab bar · Today' box=[16, 790, 370, 62] comp=Chrome/Tab bar · Today
+  TEXT 'Weather · Data sources' box=[24, 574, 127, 13] f=#FFFFFF@0.85 txt= Weather · Data sources font=SFP Medium 11

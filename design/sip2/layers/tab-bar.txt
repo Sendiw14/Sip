@@ -1,0 +1,18 @@
+# Layer tree read from Figma on 2026-12-21. box = [x, y, width, height] in points from the screen origin.
+# t: FRAM frame, INST component instance (comp = component name), TEXT, VECT vector, RECT, ELLI, LINE, GROU group.
+# f fill, st stroke, op opacity, r corner radius, e effects, al auto layout. LIN and RAD are gradients with stops.
+
+COMP 'Chrome/Tab bar · Today' box=[0, 0, 370, 62]
+  FRAM 'Bar' box=[0, 0, 370, 62] f=["#FFFFFF@0.80"] e=["BACKGR r18", "DROP_S r24 #061A45@0.22 y8"] r=31 st=#FFFFFF@0.90 w1
+    FRAM 'Tab · Today' box=[6, 6, 90, 50] f=["#DDE7F8"] r=25
+      TEXT '\U00100812' box=[6, 11, 90, 23] f=["#0B57D0"] txt=􀠒 font=SFP Semibold 19/auto
+      TEXT 'Today' box=[6, 38, 90, 12] f=["#0B57D0"] txt=Today font=SFP Semibold 10/auto
+    FRAM 'Tab · Insights' box=[96, 6, 90, 50] r=25
+      TEXT '\U0010043f' box=[96, 11, 90, 23] f=["#0B1220"] txt=􀐿 font=SFP Semibold 19/auto
+      TEXT 'Insights' box=[96, 38, 90, 12] f=["#0B1220"] txt=Insights font=SFP Semibold 10/auto
+    FRAM 'Tab · Reef' box=[185, 6, 90, 50] r=25
+      TEXT '\U00101591' box=[185, 11, 90, 23] f=["#0B1220"] txt=􁖑 font=SFP Semibold 19/auto
+      TEXT 'Reef' box=[185, 38, 90, 12] f=["#0B1220"] txt=Reef font=SFP Semibold 10/auto
+    FRAM 'Tab · You' box=[275, 6, 90, 50] r=25
+      TEXT '\U0010026a' box=[275, 11, 90, 23] f=["#0B1220"] txt=􀉪 font=SFP Semibold 19/auto
+      TEXT 'You' box=[275, 38, 90, 12] f=["#0B1220"] txt=You font=SFP Semibold 10/auto

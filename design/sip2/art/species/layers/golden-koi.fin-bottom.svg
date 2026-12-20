@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="120" viewBox="0 0 260 120" fill="none"><defs>
+<linearGradient id="golden-koi-kb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD35A" /><stop offset="0.6" stop-color="#FFB22E" /><stop offset="1" stop-color="#F08A12" /></linearGradient>
+<linearGradient id="golden-koi-kf" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FFC24A" stop-opacity="0.95" /><stop offset="1" stop-color="#FFE9B0" stop-opacity="0.55" /></linearGradient>
+<clipPath id="golden-koi-kc"><path d="M240 60C226 40 190 30 150 32C114 34 88 44 70 54L70 68C90 80 116 90 152 90C192 90 228 80 240 60Z" /></clipPath>
+</defs>
+<g id="fin-bottom"><path d="M150 88C140 106 122 110 108 100C122 98 136 94 150 88Z" fill="url(#golden-koi-kf)" />
+</g></svg>

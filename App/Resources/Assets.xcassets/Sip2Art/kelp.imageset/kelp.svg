@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="300" viewBox="0 0 90 300" fill="none"><defs><linearGradient id="kelp-kp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FE0A0" /><stop offset="1" stop-color="#0F8F6A" /></linearGradient></defs>
+<path d="M44 300C40 250 56 220 46 180C38 148 56 120 48 84C44 62 50 36 44 6C62 40 62 66 60 88C58 122 72 146 62 182C54 214 60 250 56 300Z" fill="url(#kelp-kp)" />
+<path d="M22 300C14 262 28 236 20 206C14 182 26 160 22 134C36 160 36 184 34 206C32 238 40 262 34 300Z" fill="#0F8F6A" />
+<path d="M70 300C76 270 66 250 72 226C76 208 70 192 74 172C84 194 84 210 82 228C80 252 86 272 82 300Z" fill="#2BB888" />
+<path d="M48 290C46 250 58 222 50 182C44 150 58 122 52 86C50 68 52 44 48 20" stroke="#D6FFE9" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.5" /></svg>

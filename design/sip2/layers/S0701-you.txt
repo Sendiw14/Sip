@@ -1,0 +1,34 @@
+# Layer tree read from Figma on 2026-12-21. box = [x, y, width, height] in points from the screen origin.
+# t: FRAM frame, INST component instance (comp = component name), TEXT, VECT vector, RECT, ELLI, LINE, GROU group.
+# f fill, st stroke, op opacity, r corner radius, e effects, al auto layout. LIN and RAD are gradients with stops.
+
+FRAM 'You' box=[0, 0, 402, 874] f=#FFFFFF r=44
+  FRAM 'Reef banner' box=[0, 0, 402, 250] f=LIN[0.00 #3FB4F3, 0.50 #1669D2, 1.00 #0A2F7A]
+    FRAM 'Light shafts' box=[0, 0, 402, 250] e=LAYER_ r8
+    INST 'Flora/Kelp' box=[340, 60, 72, 240] op=0.8 comp=Flora/Kelp
+    INST 'Coral/Staghorn pink' box=[300, 150, 84, 109] op=0.9 comp=Coral/Staghorn pink
+    INST 'Species/Golden Koi' box=[236, 70, 94, 43] comp=Species/Golden Koi
+    INST 'Species/Moon Jelly' box=[346, 50, 33, 42] op=0.9 comp=Species/Moon Jelly
+  ELLI 'Avatar' box=[20, 148, 68, 68] f=#FFFFFF st=#FFFFFF@0.60 w4
+  TEXT 'S' box=[20, 164, 68, 36] f=#0B57D0 txt=S font=SFP Rounded Bold 30
+  TEXT 'Sam' box=[104, 152, 58, 33] f=#FFFFFF txt=Sam font=SFP Rounded Bold 28
+  TEXT 'Sipping since November · 69.2 L' box=[104, 190, 196, 17] f=#FFFFFF@0.92 txt=Sipping since November · 69.2 L font=SFP Rounded Medium 14
+  FRAM 'Stat · day streak' box=[20, 268, 114, 74] f=#F1F6FC r=22
+    TEXT '12' box=[56, 278, 21, 23] f=#0B1220 txt=12 font=SFP Rounded Bold 19
+    TEXT 'day streak' box=[34, 312, 54, 14] f=#0B1220@0.60 txt=day streak font=SFP Rounded Medium 12
+  FRAM 'Stat · species' box=[144, 268, 114, 74] f=#F1F6FC r=22
+    TEXT '4 of 15' box=[186, 278, 59, 23] f=#0B1220 txt=4 of 15 font=SFP Rounded Bold 19
+    TEXT 'species' box=[158, 312, 40, 14] f=#0B1220@0.60 txt=species font=SFP Rounded Medium 12
+  FRAM 'Stat · pearls' box=[268, 268, 114, 74] f=#F1F6FC r=22
+    TEXT '12' box=[304, 278, 21, 23] f=#0B1220 txt=12 font=SFP Rounded Bold 19
+    TEXT 'pearls' box=[282, 312, 32, 14] f=#0B1220@0.60 txt=pearls font=SFP Rounded Medium 12
+  FRAM 'List' box=[20, 360, 362, 270] f=#F1F6FC r=24 al=V gap0 pad0/0/0/0
+    FRAM 'Row · Daily goal' box=[20, 360, 362, 54] al=H gap12 pad10/14/10/14
+    FRAM 'Row · Reminders' box=[20, 414, 362, 54] al=H gap12 pad10/14/10/14
+    FRAM 'Row · Duo' box=[20, 468, 362, 54] al=H gap12 pad10/14/10/14
+    FRAM 'Row · Your rhythm' box=[20, 522, 362, 54] al=H gap12 pad10/14/10/14
+    FRAM 'Row · Thirst forecast' box=[20, 576, 362, 54] al=H gap12 pad10/14/10/14
+  FRAM 'List' box=[20, 646, 362, 108] f=#F1F6FC r=24 al=V gap0 pad0/0/0/0
+    FRAM 'Row · Settings' box=[20, 646, 362, 54] al=H gap12 pad10/14/10/14
+    FRAM 'Row · Help and feedback' box=[20, 700, 362, 54] al=H gap12 pad10/14/10/14
+  INST 'Chrome/Tab bar · Today' box=[16, 790, 370, 62] comp=Chrome/Tab bar · Today

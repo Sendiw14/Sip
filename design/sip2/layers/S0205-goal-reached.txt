@@ -1,0 +1,84 @@
+# Layer tree read from Figma on 2026-12-21. box = [x, y, width, height] in points from the screen origin.
+# t: FRAM frame, INST component instance (comp = component name), TEXT, VECT vector, RECT, ELLI, LINE, GROU group.
+# f fill, st stroke, op opacity, r corner radius, e effects, al auto layout. LIN and RAD are gradients with stops.
+
+FRAM 'Goal reached · flood' box=[0, 0, 402, 874] f=LIN[0.00 #1F8FE8, 0.35 #1669D2, 0.70 #0E47AC, 1.00 #082668] r=44
+  ELLI 'Surface light' box=[-180, -230, 520, 420] f=RAD[0.00 #FFFFFF@0.55, 1.00 #FFFFFF@0.00]
+  FRAM 'Light shafts' box=[0, 0, 402, 700] e=LAYER_ r9
+    VECT 'Vector' box=[30, 0, 220, 700] f=LIN[0.00 #FFFFFF@0.30, 1.00 #FFFFFF@0.00]
+    VECT 'Vector' box=[110, 0, 230, 700] f=LIN[0.00 #FFFFFF@0.30, 1.00 #FFFFFF@0.00]
+    VECT 'Vector' box=[200, 0, 190, 700] f=LIN[0.00 #FFFFFF@0.30, 1.00 #FFFFFF@0.00]
+    VECT 'Vector' box=[250, 0, 270, 700] f=LIN[0.00 #FFFFFF@0.30, 1.00 #FFFFFF@0.00]
+    VECT 'Vector' box=[-40, 0, 160, 700] f=LIN[0.00 #FFFFFF@0.30, 1.00 #FFFFFF@0.00]
+  FRAM 'Far reef' box=[0, 0, 402, 874] e=LAYER_ r2
+    VECT 'Vector' box=[0, 459, 402, 415] f=#2B7DE0 op=0.45
+    VECT 'Vector' box=[0, 556, 402, 318] f=#164DB0 op=0.8
+  FRAM 'Plankton particles' box=[0, 0, 402, 874] op=0.45 kids=13 shapes sample=#FFFFFF 4x4
+  INST 'Sea Turtle · on the way (ghost)' box=[18, 296, 96, 60] op=0.26 e=LAYER_ r1.5 comp=Species/Sea Turtle silhouette
+  INST 'Blue Tang · far' box=[300, 520, 48, 29] op=0.45 comp=Species/Blue Tang
+  FRAM 'Silver school · far' box=[250, 420, 120, 60] op=0.55 kids=9 shapes sample=#CFEBFF 19x8
+  INST 'Scenery/Rock' box=[-70, 590, 253, 138] op=0.95 comp=Scenery/Rock
+  INST 'Scenery/Rock' box=[250, 600, 220, 120] op=0.95 comp=Scenery/Rock
+  FRAM 'Sand' box=[0, 0, 402, 874]
+    VECT 'Vector' box=[0, 663, 402, 211] f=#6F93D6
+    VECT 'Vector' box=[0, 685, 402, 189] f=LIN[0.00 #F6E7C3, 1.00 #C6AE84]
+    GROU 'Group' box=[30, 714, 336, 88] op=0.4
+    GROU 'Group' box=[35, 739, 251, 41] op=0.6
+  FRAM 'Sand caustics' box=[0, 704, 402, 170] op=0.28 e=LAYER_ r1.5
+    GROU 'Group' box=[-10, 718, 422, 122]
+  INST 'Flora/Kelp' box=[-14, 420, 94, 315] comp=Flora/Kelp
+  INST 'Flora/Kelp' box=[330, 400, 104, 345] comp=Flora/Kelp
+  INST 'Coral/Sea fan' box=[262, 560, 143, 162] comp=Coral/Sea fan
+  INST 'Coral/Staghorn pink' box=[24, 566, 120, 156] comp=Coral/Staghorn pink
+  INST 'Coral/Staghorn gold' box=[318, 610, 96, 125] comp=Coral/Staghorn gold
+  INST 'Coral/Table' box=[190, 650, 122, 79] comp=Coral/Table
+  INST 'Coral/Tube sponge' box=[322, 660, 79, 94] comp=Coral/Tube sponge
+  INST 'Coral/Brain' box=[78, 664, 117, 75] comp=Coral/Brain
+  INST 'Coral/Anemone' box=[0, 676, 101, 72] comp=Coral/Anemone
+  INST 'Scenery/Starfish' box=[168, 742, 31, 31] comp=Scenery/Starfish
+  INST 'Species/Golden Koi' box=[146, 322, 130, 60] comp=Species/Golden Koi
+  INST 'Species/Moon Jelly' box=[322, 300, 60, 76] op=0.92 comp=Species/Moon Jelly
+  INST 'Species/Blue Tang' box=[34, 404, 136, 81] comp=Species/Blue Tang
+  INST 'Species/Clown Fish' box=[30, 610, 68, 44] comp=Species/Clown Fish
+  INST 'Species/Clown Fish' box=[96, 636, 52, 34] comp=Species/Clown Fish
+  INST 'Scenery/Bubble' box=[118, 404, 12, 12] op=0.9 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[126, 380, 8, 8] op=0.8 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[286, 490, 14, 14] op=0.8 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[60, 372, 10, 10] op=0.7 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[350, 560, 11, 11] op=0.7 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[300, 286, 7, 7] op=0.7 comp=Scenery/Bubble
+  ELLI 'Bloom light' box=[-79, 250, 560, 560] f=RAD[0.00 #FFE3EC@0.55, 1.00 #FFE3EC@0.00]
+  INST 'New coral · blooming' box=[96, 427, 210, 273] comp=Coral/Staghorn pink
+  INST 'Scenery/Bubble' box=[104, 655, 16, 16] op=0.69 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[116, 666, 23, 23] op=0.72 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[194, 661, 17, 17] op=0.86 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[246, 566, 16, 16] op=0.51 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[279, 628, 28, 28] op=0.58 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[139, 619, 13, 13] op=0.81 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[148, 420, 26, 26] op=0.86 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[278, 492, 11, 11] op=0.76 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[222, 309, 14, 14] op=0.69 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[38, 472, 15, 15] op=0.59 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[340, 511, 29, 29] op=0.59 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[330, 366, 12, 12] op=0.83 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[142, 594, 21, 21] op=0.51 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[352, 558, 10, 10] op=0.9 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[350, 662, 21, 21] op=0.56 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[347, 660, 13, 13] op=0.98 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[200, 507, 12, 12] op=0.53 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[169, 310, 12, 12] op=0.71 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[199, 543, 29, 29] op=0.81 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[111, 610, 27, 27] op=0.8 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[352, 324, 22, 22] op=0.63 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[265, 496, 18, 18] op=0.85 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[311, 362, 28, 28] op=0.55 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[108, 578, 22, 22] op=0.64 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[92, 393, 15, 15] op=0.93 comp=Scenery/Bubble
+  INST 'Scenery/Bubble' box=[348, 395, 27, 27] op=0.62 comp=Scenery/Bubble
+  TEXT 'GOAL REACHED · 4:10 PM' box=[0, 100, 402, 16] f=#FFFFFF@0.90 txt=GOAL REACHED · 4:10 PM font=SFP Rounded Semibold 13
+  TEXT '2,500' box=[0, 122, 402, 92] f=#FFFFFF e=DROP_S r16 txt=2,500 font=SFP Rounded Heavy 92
+  TEXT 'millilitres today' box=[0, 214, 402, 23] f=#FFFFFF txt=millilitres today font=SFP Rounded Semibold 19
+  TEXT '13-day streak. A new coral just bloomed in your reef.' box=[51, 248, 300, 44] f=#FFFFFF@0.95 txt=13-day streak. A new coral just bloomed in your reef. font=SFP Rounded Medium 16
+  FRAM 'See your reef' box=[20, 744, 362, 56] f=#0B57D0 e=DROP_S r20 r=28
+    TEXT 'See your reef' box=[150, 762, 102, 20] f=#FFFFFF txt=See your reef font=SFP Rounded Bold 17
+  TEXT 'Done' box=[0, 814, 402, 19] f=#0B1220@0.75 txt=Done font=SFP Rounded Semibold 16

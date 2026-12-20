@@ -1,0 +1,14 @@
+** TEST SUCCEEDED **
+2026-12-21 03:43:03.023470+0530 Sip[46831:4533157] [Metadata] Failed to refresh AppShortcut parameters with error: Error Domain=LinkDaemon.ApplicationServiceInstance.Errors Code=5 "(null)"
+Test Case '-[SipTests.ArtRouteTests testEveryAssetMatchesItsReference]' passed (3.106 seconds).
+Test Case '-[SipTests.HealthTests testSaveReplaceAndDeleteWater]' passed (0.269 seconds).
+Test Case '-[SipTests.LiveActivityTests testQuickAddUpdatesTheActivity]' passed (0.873 seconds).
+Test Case '-[SipTests.SharedStoreIDTests testBaseIDFromEachTarget]' passed (0.001 seconds).
+Test Case '-[SipTests.StoreTests testAskToBuyStaysPendingAndLocked]' passed (0.251 seconds).
+Test Case '-[SipTests.StoreTests testFailedPurchaseShowsErrorAndStaysLocked]' passed (0.182 seconds).
+Test Case '-[SipTests.StoreTests testMonthlyPurchaseUnlocksPlus]' passed (0.395 seconds).
+Test Case '-[SipTests.StoreTests testProductsLoadAndNothingIsOwned]' passed (0.050 seconds).
+Test Case '-[SipTests.StoreTests testRefundLocksPlus]' passed (0.339 seconds).
+Test Case '-[SipTests.StoreTests testYearlyPurchaseUnlocksPlusAndExpiryLocksIt]' passed (0.416 seconds).
+Test Case '-[SipTests.WatchLinkTests testSameDrinkMergesOnce]' passed (0.063 seconds).
+Test Case '-[SipTests.WatchLinkTests testTransferRejectsBadPayloads]' passed (0.011 seconds).

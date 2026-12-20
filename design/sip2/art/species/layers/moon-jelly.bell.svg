@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="190" viewBox="0 0 150 190" fill="none"><defs>
+<radialGradient id="moon-jelly-jb" cx="0.5" cy="0.35" r="0.75"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95" /><stop offset="0.6" stop-color="#D9D2FF" stop-opacity="0.7" /><stop offset="1" stop-color="#A99BFF" stop-opacity="0.5" /></radialGradient>
+<linearGradient id="moon-jelly-jt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9E4FF" stop-opacity="0.85" /><stop offset="1" stop-color="#C9BEFF" stop-opacity="0" /></linearGradient>
+</defs>
+<g id="bell"><path d="M12 74C12 34 40 10 75 10C110 10 138 34 138 74C128 84 116 82 106 78C96 86 84 86 75 80C66 86 54 86 44 78C34 82 22 84 12 74Z" fill="url(#moon-jelly-jb)" />
+<path d="M26 60C30 36 50 22 75 22C88 22 100 26 108 34C96 28 84 27 72 29C50 33 34 44 26 60Z" fill="#FFFFFF" opacity="0.55" />
+<g fill="none" stroke="#B9A8FF" stroke-width="3.2" opacity="0.85"><circle cx="62" cy="44" r="9" /><circle cx="88" cy="44" r="9" /><circle cx="62" cy="62" r="9" /><circle cx="88" cy="62" r="9" /></g></g></svg>

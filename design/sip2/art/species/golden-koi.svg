@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="120" viewBox="0 0 260 120" fill="none"><defs>
+<linearGradient id="golden-koi-kb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD35A" /><stop offset="0.6" stop-color="#FFB22E" /><stop offset="1" stop-color="#F08A12" /></linearGradient>
+<linearGradient id="golden-koi-kf" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FFC24A" stop-opacity="0.95" /><stop offset="1" stop-color="#FFE9B0" stop-opacity="0.55" /></linearGradient>
+<clipPath id="golden-koi-kc"><path d="M240 60C226 40 190 30 150 32C114 34 88 44 70 54L70 68C90 80 116 90 152 90C192 90 228 80 240 60Z" /></clipPath>
+</defs>
+<g id="tail"><path d="M74 60C52 40 30 22 6 20C22 34 30 46 32 60C30 74 22 88 4 104C30 100 54 82 74 64Z" fill="url(#golden-koi-kf)" />
+<path d="M70 61C50 50 34 38 20 30M70 62C52 62 40 62 34 60M70 63C50 74 34 84 18 96" stroke="#F08A12" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.6" />
+</g><g id="fin-top"><path d="M190 34C170 10 134 12 112 40C138 32 166 30 190 34Z" fill="url(#golden-koi-kf)" />
+</g><g id="fin-bottom"><path d="M150 88C140 106 122 110 108 100C122 98 136 94 150 88Z" fill="url(#golden-koi-kf)" />
+</g><g id="body"><path d="M240 60C226 40 190 30 150 32C114 34 88 44 70 54L70 68C90 80 116 90 152 90C192 90 228 80 240 60Z" fill="url(#golden-koi-kb)" />
+<g clip-path="url(#golden-koi-kc)">
+<path d="M222 30C204 34 194 46 198 60C202 70 216 70 226 62C236 54 246 44 240 34Z" fill="#FFF8EA" />
+<path d="M170 26C150 30 138 44 146 58C154 70 176 66 182 52C186 42 182 30 170 26Z" fill="#F0531C" />
+<path d="M120 60C104 60 92 70 98 82C104 92 126 92 134 82C140 72 134 60 120 60Z" fill="#FFF8EA" />
+<path d="M96 36C84 40 78 50 84 58C92 64 106 58 108 48C110 40 104 34 96 36Z" fill="#F0531C" />
+<path d="M232 52C210 40 180 36 150 37C124 38 100 44 84 52C104 44 132 41 160 42C190 43 216 46 232 52Z" fill="#FFFFFF" opacity="0.35" />
+</g>
+</g><g id="fin-side"><path d="M196 72C184 76 174 88 174 102C188 98 200 88 204 76Z" fill="url(#golden-koi-kf)" />
+</g><g id="eye"><circle cx="224" cy="54" r="5.5" fill="#FFFFFF" /><circle cx="224.5" cy="54" r="3.7" fill="#0B1220" /><circle cx="225.8" cy="52.7" r="1.2" fill="#FFFFFF" />
+</g><g id="mouth"><path d="M238 64C242 68 244 73 243 78M234 67C236 72 236 76 234 80" stroke="#F08A12" stroke-width="1.8" stroke-linecap="round" fill="none" /></g></svg>
