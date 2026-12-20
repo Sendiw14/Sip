@@ -2,7 +2,8 @@
 
 D-01 to D-15 are in `docs/MASTER_PROMPT.md` (section 3 table). This file holds the decisions added by
 `docs/SIP_UPGRADE_PROMPT_02.md` (Upgrade 02). Every row below is proposed; the owner confirms or changes
-each one at Gate A. Status: **awaiting owner**.
+each one at Gate A. Status: **all approved by the owner at Gate A, 2026-12-21** ("approve all").
+F-04 to F-06 of the fix prompt are treated as closed: the owner did not supply `docs/SIP_FIX_PROMPT_01.md`.
 
 | Id | Decision | Default taken | Source | Evidence or note |
 |---|---|---|---|---|

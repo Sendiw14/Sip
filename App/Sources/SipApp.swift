@@ -9,17 +9,7 @@ struct SipApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
-        WindowGroup {
-            #if DEBUG
-            if let spike = UserDefaults.standard.string(forKey: "SipSpike") {
-                U0SpikeView(kind: spike)  // throwaway Upgrade 02 U0 spikes; remove with the file in U1
-            } else {
-                root
-            }
-            #else
-            root
-            #endif
-        }
+        WindowGroup { root }
     }
 
     private var root: some View {
