@@ -15,6 +15,8 @@ struct GalleryEntry {
         case celebration
         /// Today's Day detail.
         case today
+        /// Insights with search active.
+        case search
     }
 
     var fixture = "figmaDay"
@@ -65,7 +67,7 @@ enum Gallery {
         "S0407": .init(show: .route(.yearReef)),
         "S0408": .init(show: .moment(.forecast)),
         "S0409": .init(show: .moment(.energy)),
-        "S0410": .init(show: .tab(.search)),
+        "S0410": .init(show: .search),
         "S0501": .init(show: .tab(.reef)),
         "S0502": .init(clock: night, show: .tab(.reef)),
         "S0503": .init(show: .tab(.reef), pending: "reef swim (U3)"),
@@ -120,6 +122,7 @@ enum Gallery {
         case .onboarding(let step): model.updateProfile { $0.onboardingStep = step }
         case .toast: model.toast = Toast(message: "250 ml water logged", entryID: model.todayEntries.last?.id)
         case .celebration: model.celebration = Celebration(reachedAt: model.now, countedML: model.goalML, streak: 12)
+        case .search: model.selectedTab = .insights; model.searchActive = true
         case .route, .today: break
         }
     }

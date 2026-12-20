@@ -2,16 +2,17 @@ import SipCore
 import SwiftUI
 
 /// 35 Search: drink names and notes, scoped to Today, Week or All, with a summary card.
-struct SearchView: View {
+/// Shown in place of the Insights content while its search is active (D-16 changed).
+struct SearchResults: View {
     @Environment(AppModel.self) private var model
-    @State private var query = ""
-    @State private var scope: Scope = .week
+    let query: String
+    let scope: Scope
     @State private var editing: DrinkEntry?
 
     enum Scope: String, CaseIterable { case today = "Today", week = "Week", all = "All" }
 
     var body: some View {
-        NavigationStack {
+        Group {
             let results = filtered
             List {
                 if !query.isEmpty, !results.isEmpty {
@@ -34,11 +35,7 @@ struct SearchView: View {
                     }
                 }
             }
-            .navigationTitle("Search")
-            .searchable(text: $query, prompt: "Drinks and notes")
-            .searchScopes($scope) {
-                ForEach(Scope.allCases, id: \.self) { Text($0.rawValue) }
-            }
+            .scrollEdgeEffectStyle(.soft, for: .bottom)
             .sheet(item: $editing) { EditEntrySheet(entry: $0) }
         }
         .accessibilityIdentifier("screen.35")

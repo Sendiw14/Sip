@@ -21,7 +21,8 @@ enum ShareContent: String, Hashable, CaseIterable, Identifiable {
 extension View {
     func sipRoutes() -> some View {
         navigationDestination(for: Route.self) { route in
-            RouteView(route: route)
+            // Every pushed screen hides the tab bar (D-20).
+            RouteView(route: route).toolbar(.hidden, for: .tabBar)
         }
     }
 }

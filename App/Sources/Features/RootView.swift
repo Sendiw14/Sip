@@ -83,7 +83,6 @@ struct MainTabs: View {
             Tab("Insights", systemImage: "chart.bar.fill", value: AppTab.insights) { InsightsView() }
             Tab("Reef", systemImage: "fish.fill", value: AppTab.reef) { ReefView() }
             Tab("You", systemImage: "person.fill", value: AppTab.you) { YouView() }
-            Tab(value: AppTab.search, role: .search) { SearchView() }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .sensoryFeedback(.impact(weight: .light), trigger: model.logCount)
