@@ -100,19 +100,20 @@ struct ToastHost: View {
         ZStack {
             if let toast = model.toast {
                 HStack(spacing: SipSpace.m) {
-                    Image(systemName: "fish.fill").foregroundStyle(SipColor.accentWater).accessibilityHidden(true)
-                    Text(toast.message).font(.subheadline.weight(.semibold)).foregroundStyle(SipColor.textPrimary)
+                    IconTile(symbol: "drop.fill", accent: SipColor.action, size: SipSize.iconTileSmall)
+                    Text(toast.message).sipText(.rowTitleSmall).foregroundStyle(SipColor.ink)
                         .lineLimit(2)
                     Spacer(minLength: 0)
                     if let id = toast.entryID {
                         Button("Undo") { withAnimation(SipMotion.tap) { model.undo(id) } }
-                            .font(.subheadline.weight(.bold))
+                            .sipText(.button).foregroundStyle(SipColor.action)
                             .frame(minWidth: 44, minHeight: 44)
                             .accessibilityIdentifier("04b.undo")
                     }
                 }
-                .padding(.leading, SipSpace.l).padding(.trailing, SipSpace.s)
-                .glassEffect(.regular, in: .rect(cornerRadius: 22))
+                .padding(.leading, SipSpace.s).padding(.trailing, SipSpace.s).padding(.vertical, SipSpace.s)
+                // glass.lightSolid: ink text passes 4.5:1 over anything behind it (F-03).
+                .sipGlass(.lightSolid, in: .capsule)
                 .padding(.horizontal, SipSpace.margin)
                 .padding(.bottom, 70)
                 .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))

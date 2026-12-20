@@ -1,18 +1,19 @@
 import SwiftUI
 
-/// Button/Primary: Sip Blue with white text. Button/Accent: Water with Ink text.
+/// Sip 2.0 buttons (5.5): primary Sip Blue with white Bold 17, height 56, radius 28; secondary soft card with
+/// Sip Blue text; on scene white with Sip Blue text; destructive danger. Accent (water with ink) is kept.
 struct SipButtonStyle: ButtonStyle {
-    enum Kind { case primary, accent, secondary, destructive }
+    enum Kind { case primary, accent, secondary, destructive, onScene }
     var kind: Kind = .primary
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline)
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .sipText(.button)
+            .frame(maxWidth: .infinity, minHeight: SipSize.primaryButtonHeight)
             .padding(.horizontal, SipSpace.l)
             .foregroundStyle(foreground)
-            .background(background, in: .rect(cornerRadius: SipRadius.button))
+            .background(background, in: .rect(cornerRadius: SipRadius.primaryButton))
             .opacity(isEnabled ? 1 : 0.45)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(SipMotion.tap, value: configuration.isPressed)
@@ -25,6 +26,7 @@ struct SipButtonStyle: ButtonStyle {
         case .accent: SipColor.ink
         case .secondary: SipColor.link
         case .destructive: .white
+        case .onScene: SipColor.action
         }
     }
 
@@ -32,8 +34,9 @@ struct SipButtonStyle: ButtonStyle {
         switch kind {
         case .primary: SipColor.action
         case .accent: SipColor.accentWater
-        case .secondary: SipColor.surfaceRaised
+        case .secondary: SipColor.cardSoft
         case .destructive: SipColor.danger
+        case .onScene: .white
         }
     }
 }
@@ -42,9 +45,12 @@ extension ButtonStyle where Self == SipButtonStyle {
     static var sipPrimary: SipButtonStyle { SipButtonStyle(kind: .primary) }
     static var sipAccent: SipButtonStyle { SipButtonStyle(kind: .accent) }
     static var sipSecondary: SipButtonStyle { SipButtonStyle(kind: .secondary) }
+    static var sipDestructive: SipButtonStyle { SipButtonStyle(kind: .destructive) }
+    static var sipOnScene: SipButtonStyle { SipButtonStyle(kind: .onScene) }
 }
 
-/// Chip/Selected and Chip/Default.
+/// Chip/Selected (Sip Blue, white text) and Chip/Default (ink at 6 percent). Semibold 14, 36 pt visual height,
+/// 44 pt tap target.
 struct SipChip: View {
     let title: String
     var subtitle: String?
@@ -60,7 +66,7 @@ struct SipChip: View {
             HStack(spacing: SipSpace.s) {
                 if let symbol { Image(systemName: symbol) }
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(title).font(.subheadline.weight(.semibold))
+                    Text(title).sipText(.chip)
                         .lineLimit(fill ? 1 : nil).minimumScaleFactor(fill ? 0.7 : 1)
                     if let subtitle { Text(subtitle).font(.caption).opacity(0.8) }
                 }
@@ -68,14 +74,14 @@ struct SipChip: View {
             .padding(.horizontal, typeSize.isAccessibilitySize ? SipSpace.s : SipSpace.l)
             .frame(maxWidth: fill ? .infinity : nil, minHeight: 44)
             .foregroundStyle(selected ? Color.white : SipColor.textPrimary)
-            .background(selected ? SipColor.action : SipColor.surfaceRaised, in: .capsule)
+            .background(selected ? SipColor.action : SipColor.textPrimary.opacity(0.06), in: .capsule)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
-/// Flat card surface (Stat card).
+/// Stat card: soft card, radius 22.
 struct SipCard<Content: View>: View {
     var padding: CGFloat = SipSpace.l
     @ViewBuilder let content: Content
@@ -84,11 +90,11 @@ struct SipCard<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(SipColor.surfaceRaised, in: .rect(cornerRadius: SipRadius.card))
+            .background(SipColor.cardSoft, in: .rect(cornerRadius: SipRadius.listCard))
     }
 }
 
-/// A 52 pt list row with a tinted leading icon.
+/// A 54 pt list row (Sip 2.0 ListRow): icon tile, title, subtitle, trailing value or control.
 struct SipRow<Trailing: View>: View {
     let symbol: String
     var tint: Color = SipColor.accentWater
@@ -101,15 +107,10 @@ struct SipRow<Trailing: View>: View {
         HStack(spacing: SipSpace.m) {
             // The decorative icon gives its width to the text at accessibility sizes.
             if !typeSize.isAccessibilitySize {
-                Image(systemName: symbol)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(tint)
-                    .frame(width: 36, height: 36)
-                    .background(tint.opacity(0.15), in: .rect(cornerRadius: 10))
-                    .accessibilityHidden(true)
+                IconTile(symbol: symbol, accent: tint)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(SipFont.row).foregroundStyle(SipColor.textPrimary)
+                Text(title).sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
                 if let subtitle {
                     Text(subtitle).font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
                 }
@@ -117,7 +118,7 @@ struct SipRow<Trailing: View>: View {
             Spacer(minLength: SipSpace.s)
             trailing
         }
-        .frame(minHeight: 52)
+        .frame(minHeight: SipSize.listRowHeight)
         .contentShape(.rect)
     }
 }
