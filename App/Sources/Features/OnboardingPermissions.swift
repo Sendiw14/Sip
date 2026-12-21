@@ -20,9 +20,9 @@ struct PermissionsPrimerView: View {
                 OnboardingHeading(title: "Make your goal\nsmarter.",
                                   detail: "Turn on what helps. You can change these any time in You.")
                     .padding(.horizontal, SipSpace.margin)
-                    .padding(.top, SipSpace.xs)
+                    .padding(.top, SipSpace.l)
                 Spacer(minLength: SipSpace.xxl)
-                VStack(spacing: 10) {
+                VStack(spacing: SipSpace.m) {
                     permissionRow(symbol: "bell.fill", tint: SipColor.link, title: "Smart reminders",
                                   detail: "A nudge only when it helps, never in quiet hours") {
                         notificationControl
@@ -49,7 +49,7 @@ struct PermissionsPrimerView: View {
                     }
                 }
                 .environment(\.colorScheme, .light)
-                .padding(.bottom, SipSpace.l)
+                .padding(.bottom, 26)
                 .padding(.horizontal, SipSpace.floatingMargin)
             }
             OnboardingFooter(title: "Continue", id: "13.continue",
@@ -108,15 +108,15 @@ struct PermissionsPrimerView: View {
                     IconTile(symbol: symbol, accent: tint)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
-                    Text(detail).sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                    Text(title).sipText(.rowTitleSmall).foregroundStyle(SipColor.textPrimary)
+                    Text(detail).sipText(.caption).foregroundStyle(SipColor.textSecondary)
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: SipSpace.s)
             control().frame(minHeight: 44)
         }
-        .padding(.horizontal, 14).padding(.vertical, 10)
+        .padding(.horizontal, 14).padding(.vertical, 13)
         .sipGlass(.light, in: .rect(cornerRadius: SipRadius.glassCard))
     }
 }
@@ -143,7 +143,7 @@ struct PlanSummaryView: View {
             // S0107: the plan on the sky, the egg waiting in the water just above the button.
             OnboardingBottomScroll {
                 VStack(alignment: .leading, spacing: SipSpace.l) {
-                    Text("Your plan is ready").sipText(.sectionTitle).foregroundStyle(SipColor.ink)
+                    Text("Your plan is ready").sipText(.pageTitle).foregroundStyle(SipColor.ink)
                         .accessibilityAddTraits(.isHeader)
                         .padding(.horizontal, SipSpace.xs)
                     VStack(spacing: SipSpace.s) {
@@ -160,7 +160,7 @@ struct PlanSummaryView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                                 Spacer(minLength: 0)
                             }
-                            .padding(.horizontal, 14).padding(.vertical, 14)
+                            .padding(.horizontal, 14).padding(.vertical, 13.5)
                             .sipGlass(.light, in: .rect(cornerRadius: SipRadius.glassCard))
                             .accessibilityElement(children: .combine)
                             .opacity(shown >= i ? 1 : 0)
@@ -170,7 +170,7 @@ struct PlanSummaryView: View {
                     .environment(\.colorScheme, .light)
                 }
                 .padding(.horizontal, SipSpace.floatingMargin)
-                .padding(.top, SipSpace.xs)
+                .padding(.top, 10)
                 Spacer(minLength: SipSpace.xxl)
                 VStack(spacing: 40) {
                     Egg(width: 44)

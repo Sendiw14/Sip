@@ -87,7 +87,8 @@ struct OnboardingTopBar: View {
         }
         .frame(minHeight: 44)
         .padding(.horizontal, SipSpace.floatingMargin)
-        .padding(.top, 4)
+        // S0103 to S0107 draw the back button at y 58, 4 pt into the top safe area.
+        .padding(.top, -4)
     }
 }
 
@@ -99,7 +100,8 @@ struct OnboardingHeading: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SipSpace.s) {
-            Text(title).sipText(.sectionTitle).foregroundStyle(SipColor.ink)
+            // 30 pt as S0103 to S0107 draw it (5.2 lists 28; D-74).
+            Text(title).sipText(.pageTitle).foregroundStyle(SipColor.ink)
                 .accessibilityAddTraits(.isHeader)
             Text(detail).sipText(.body).foregroundStyle(SipColor.textSecondary)
         }
@@ -294,7 +296,7 @@ struct WelcomeView: View {
             Spacer(minLength: 0).frame(maxHeight: 120)
         }
         .padding(.horizontal, 28)
-        .padding(.top, SipSpace.l)
+        .padding(.top, SipSpace.m)
         .safeAreaInset(edge: .bottom) {
             OnboardingFooter(title: "Get started", id: "02.getStarted",
                              note: "No account needed. Your data stays on your iPhone.", action: onStart)
@@ -335,7 +337,8 @@ struct GoalSetupView: View {
                         .foregroundStyle(SipColor.ink)
                         .animation(SipMotion.tap, value: goal)
                     }
-                    .padding(.top, 60)
+                    .padding(.top, 48)
+                    .padding(.bottom, 6)
                     .accessibilityElement(children: .combine)
                     GoalInputsForm(onScene: true)
                         .padding(SipSpace.l)
@@ -343,7 +346,7 @@ struct GoalSetupView: View {
                         .environment(\.colorScheme, .light)
                 }
                 .padding(.horizontal, SipSpace.floatingMargin)
-                .padding(.top, SipSpace.xs)
+                .padding(.top, SipSpace.l)
                 .padding(.bottom, SipSpace.xl)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -367,7 +370,7 @@ struct GoalInputsForm: View {
                     label("Weight")
                     Spacer(minLength: SipSpace.s)
                     stepButton("minus", label: "Less weight") { $0.weightKg = max(30, $0.weightKg - 1) }
-                    weight(profile, font: SipFont.title)
+                    weight(profile)
                     stepButton("plus", label: "More weight") { $0.weightKg = min(200, $0.weightKg + 1) }
                 }
                 .accessibilityElement(children: .contain)
@@ -377,7 +380,7 @@ struct GoalInputsForm: View {
                 HStack {
                     stepButton("minus", label: "Less weight") { $0.weightKg = max(30, $0.weightKg - 1) }
                     Spacer()
-                    weight(profile, font: SipFont.title)
+                    weight(profile)
                     Spacer()
                     stepButton("plus", label: "More weight") { $0.weightKg = min(200, $0.weightKg + 1) }
                 }
@@ -418,10 +421,13 @@ struct GoalInputsForm: View {
         }
     }
 
-    private func weight(_ profile: Profile, font: Font) -> some View {
-        Text("\(Int(profile.weightKg)) kg").font(font).monospacedDigit()
-            .foregroundStyle(SipColor.textPrimary)
-            .contentTransition(.numericText(value: profile.weightKg))
+    @ViewBuilder private func weight(_ profile: Profile) -> some View {
+        let text = Text("\(Int(profile.weightKg)) kg").monospacedDigit()
+        Group {
+            if onScene { text.sipText(.quickAdd) } else { text.font(SipFont.title) }
+        }
+        .foregroundStyle(SipColor.textPrimary)
+        .contentTransition(.numericText(value: profile.weightKg))
     }
 
     private func adjustWeight(_ direction: AccessibilityAdjustmentDirection) {

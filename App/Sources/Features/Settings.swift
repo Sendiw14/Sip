@@ -788,7 +788,7 @@ struct SyncChoiceView: View {
                         .sipGlass(.light, in: .capsule)
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, SipSpace.margin)
-                        .padding(.bottom, 44)
+                        .padding(.bottom, SipSpace.xl)
                 }
             }
             // When iCloud cannot be used, the capsule says why and "Not now" is the only way on,
@@ -810,7 +810,7 @@ struct SyncChoiceView: View {
                 Text("No account needed. Sip works fully on your phone.").sipText(.caption).foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, SipSpace.l)
+                    .padding(.top, 20)
             }
             .padding(.horizontal, SipSpace.margin)
             .padding(.bottom, SipSpace.m)
