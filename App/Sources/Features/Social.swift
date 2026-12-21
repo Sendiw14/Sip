@@ -281,7 +281,9 @@ private struct DuoGlass: View {
     var lastSeen: String?
 
     var body: some View {
+        // Offline dims the water only; the text keeps its contrast (U-08).
         MiniWater(level: 0.1 + 0.45 * min(1, Double(percent) / 100), fish: fish, corner: 26)
+            .opacity(dimmed ? 0.65 : 1)
             .background(.white.opacity(0.6), in: .rect(cornerRadius: 26))
             .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(.white, lineWidth: 2))
             .overlay(alignment: .topLeading) {
@@ -306,7 +308,6 @@ private struct DuoGlass: View {
                         .padding(.top, 60)
                 }
             }
-            .opacity(dimmed ? 0.65 : 1)
             .frame(maxWidth: .infinity).frame(height: 250)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([name, "\(percent) percent", detail, lastSeen].compactMap { $0 }.joined(separator: ", "))

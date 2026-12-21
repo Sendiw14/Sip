@@ -186,6 +186,8 @@ struct SplashIntroView: View {
             } else {
                 try? await Task.sleep(for: .seconds(Self.length))
             }
+            // A tap may have skipped the splash already; a late finish would send the flow back to Welcome.
+            guard !Task.isCancelled else { return }
             onFinish()
         }
     }

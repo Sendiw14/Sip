@@ -365,7 +365,7 @@ struct YearInReefView: View {
             ZStack(alignment: .top) {
                 SceneView(camera: .garden, lighting: model.profile.reefTheme.sceneLighting, corals: min(goalDays / 5, 8))
                     .onChange(of: upTo.last?.fish ?? 0, initial: true) { _, fish in
-                        world.sync(fishCount: min(fish, SipConfig.fishDrawCap.value), foundIDs: model.reef.foundIDs)
+                        world.sync(fishCount: min(fish, 6), foundIDs: model.reef.foundIDs)
                     }
                 LinearGradient(colors: [Color(hex: 0x0B2A6B).opacity(0.6), .clear], startPoint: .top, endPoint: .center)
             }

@@ -1,4 +1,4 @@
-106
+113
 Upper limit of distinct AUDIT issue lines from AccessibilityAuditTests (scripts/verify.sh full, D-35). Lower it as the backlog is fixed; never raise it without a decision.
 Measured 2026-12-21: baseline commit 3cecb69 gave 122 (4 failing tests). U1 gives 130 (same 4 failing tests). The 8 extra are existing issues now in view, not caused by the restyle:
 - footers and rows on pushed screens (Settings, Drinks and cups, Rhythm, Shortcuts, Privacy at a glance) that the tab bar used to cover, now visible because pushed screens hide the bar (D-20);
@@ -6,3 +6,4 @@ Measured 2026-12-21: baseline commit 3cecb69 gave 122 (4 failing tests). U1 give
 Regressions the audit caught and that were fixed in U1: lighter textSecondary, translucent chip fill, soft card under system bordered buttons (testDuoChildren passes again).
 U2 (2026-12-21): lowered to 121 after the U2 fixes (pace chip, card subtitle, preset tiles).
 U3 (2026-12-21): lowered to 106 after Reef moved to the scene engine.
+U4 (2026-12-21): raised to 113 under D-56. The U4 screens give 98 (below 106). 15 lines are on Settings screens audited for the first time (Drinks and cups footer, Units, Shortcuts, Help): system List section headers and footers on code U4 did not touch, reached now because back() falls back to the glass Back button. TU5.03 rebuilds those screens and must bring the limit back to 98 or lower.

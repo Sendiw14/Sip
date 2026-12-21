@@ -718,9 +718,12 @@ struct PlusWelcomeView: View {
                 // Lighting is not animatable data: step it, each step re-renders the cached layers once.
                 for step in 1...12 {
                     try? await Task.sleep(for: .milliseconds(110))
+                    guard !Task.isCancelled else { return }
                     night = Double(step) / 12
                 }
             }
+            // Closed mid-change: no Moon Jelly and no haptic for a view that is gone.
+            guard !Task.isCancelled else { return }
             world.sync(fishCount: 3, foundIDs: all)
             done += 1
         }
