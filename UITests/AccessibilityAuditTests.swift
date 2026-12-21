@@ -25,7 +25,7 @@ final class AccessibilityAuditTests: XCTestCase {
         sleep(3)
     }
 
-    private func audit(_ screen: String) {
+    private func audit(_ screen: String, sheet: Bool = false) {
         do {
             let tabBar = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame : .null
             let navButtons = Set(app.navigationBars.buttons.allElementsBoundByIndex.map(\.frame.debugDescription))
@@ -33,6 +33,8 @@ final class AccessibilityAuditTests: XCTestCase {
             // other checks, so they run last in a second pass.
             let sizeChecks: XCUIAccessibilityAuditType = [.dynamicType, .textClipped]
             for types in [XCUIAccessibilityAuditType.all.subtracting(sizeChecks), sizeChecks] {
+            // Contrast, labels and hit regions are checked at the height the sheet opens at.
+            if sheet, types == sizeChecks { expandSheet() }
             try app.performAccessibilityAudit(for: types) { issue in
                 let frame = issue.element?.frame ?? .null
                 // The contrast audit cannot read text through system Liquid Glass (the floating tab bar
@@ -67,7 +69,7 @@ final class AccessibilityAuditTests: XCTestCase {
     /// changes the text size without waiting for the sheet to grow with it.
     private func expandSheet() {
         let grabber = app.buttons["Sheet Grabber"].firstMatch
-        guard grabber.waitForExistence(timeout: 2) else { return }
+        guard grabber.waitForExistence(timeout: 5) else { return XCTFail("the sheet has no grabber to pull it up by") }
         let start = grabber.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         start.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)))
         sleep(2)
@@ -170,16 +172,14 @@ final class AccessibilityAuditTests: XCTestCase {
         for moment in ["log", "askSip", "forecast", "paywall", "splash", "streak", "recap", "energy", "connectHealth",
                        "pour", "scan", "camera", "run", "plusWelcome"] {
             launch(open: moment)
-            expandSheet()
-            audit("moment \(moment)")
+            audit("moment \(moment)", sheet: ["log", "streak"].contains(moment))
             app.terminate()
         }
         launch(plus: false, open: "paywall")
         audit("12 Paywall no Plus")
         app.terminate()
         launch("safety")
-        expandSheet()
-        audit("69 Too much water")
+        audit("69 Too much water", sheet: true)
     }
 
     func testStates() {

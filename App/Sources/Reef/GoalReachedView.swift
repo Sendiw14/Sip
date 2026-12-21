@@ -12,6 +12,9 @@ struct GoalReachedView: View {
     @Environment(ReefWorld.self) private var world
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var flood = 0.0
+    /// Low Power Mode only: the still garden fading in over the risen water.
+    @State private var garden = 0.0
+    @State private var risen = false
     @State private var textShown = false
     @State private var coral = 0.0
     @State private var burstStart: Date?
@@ -25,8 +28,15 @@ struct GoalReachedView: View {
             ZStack {
                 // The camera dives with the rise and rests in the garden, so the flood ends on the sand and reef S0205
                 // draws. The newest colony is left to the bloom below, which grows it in place of its garden slot. In Low Power the
-                // camera holds at the garden: a moving one redraws the still layers on every frame.
-                SceneView(camera: .dive(lowPower ? 1 : flood), progress: 1, flood: flood, lighting: lighting, corals: max(model.reef.corals - 1, 0))
+                // water rises on a still camera and the garden fades in over it: a moving camera redraws the still layers
+                // on every frame.
+                let corals = max(model.reef.corals - 1, 0)
+                if lowPower {
+                    if !risen { SceneView(camera: .surface, progress: 1, flood: flood, lighting: lighting, corals: corals) }
+                    SceneView(camera: .garden, lighting: lighting, corals: corals).opacity(garden)
+                } else {
+                    SceneView(camera: .dive(flood), progress: 1, flood: flood, lighting: lighting, corals: corals)
+                }
                 // The flooded top is the brightest water; a deep veil under the text keeps it at 4.5:1 (U-08).
                 LinearGradient(stops: [.init(color: SipColor.deep.opacity(0.9), location: 0), .init(color: SipColor.deep.opacity(0.75), location: 0.42),
                                        .init(color: .clear, location: 0.7)],
@@ -112,6 +122,8 @@ struct GoalReachedView: View {
     private func play() async {
         if reduceMotion {
             flood = 1
+            garden = 1
+            risen = true
             coral = 1
             withAnimation(.easeInOut(duration: 0.4)) { shown = true; textShown = true }
             haptics.play()
@@ -120,6 +132,7 @@ struct GoalReachedView: View {
         shown = true
         haptics.play()
         withAnimation(.easeIn(duration: 0.6)) { flood = 1 }
+        withAnimation(.easeInOut(duration: 0.4).delay(0.5)) { garden = 1 }
         try? await Task.sleep(for: .seconds(0.4))
         burstStart = .now
         withAnimation(.easeOut(duration: 0.8)) { textShown = true }
@@ -128,6 +141,7 @@ struct GoalReachedView: View {
         // The burst is over by 1.4 s; removing it stops its timeline, so the resting flood draws nothing (section 10).
         try? await Task.sleep(for: .seconds(1.1))
         burstStart = nil
+        risen = true
     }
 
     private func close() {

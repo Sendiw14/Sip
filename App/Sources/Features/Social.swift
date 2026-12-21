@@ -723,7 +723,7 @@ struct PearlsView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, SipSpace.margin).padding(.top, SipSpace.s).padding(.bottom, 18)
                     // The page's own foot colour, so dates scrolling under the line never mix with it.
-                    .background(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: Color(hex: 0x050B30), location: 0.35)],
+                    .background(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: Color(hex: 0x050B30), location: 0.12)],
                                                startPoint: .top, endPoint: .bottom))
             }
         }

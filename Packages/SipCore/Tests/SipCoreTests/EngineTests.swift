@@ -28,6 +28,18 @@ import Testing
         #expect(GoalEngine.goal(GoalInput(weightKg: 90, activity: .athlete, climate: .hot, doctorLimitML: 2_000)).goalML == 2_000)
     }
 
+    /// The app prints this as "Hot day +400 ml", so it must be what the heat added, not what the forecast asked for.
+    @Test func hotDayExtraIsWhatTheGoalReallyGained() {
+        let hot = GoalEngine.goal(GoalInput(weightKg: 63, activity: .active, climate: .warm, forecastMaxC: 33))
+        #expect(hot.hotDayML == hot.goalML - 2_500)
+        let body = SipConfig.bodyMLPerKg.value
+        let kg = Double(SipConfig.goalCeilingML.value - 100 - Activity.light.adderML - Climate.mild.adderML) / Double(body)
+        let capped = GoalEngine.goal(GoalInput(weightKg: kg, activity: .light, climate: .mild, forecastMaxC: 40))
+        #expect(capped.goalML == SipConfig.goalCeilingML.value)
+        #expect(capped.hotDayML == 100)
+        #expect(GoalEngine.goal(GoalInput(weightKg: 200, activity: .athlete, climate: .hot, forecastMaxC: 40)).hotDayML == 0)
+    }
+
     @Test func breakdownStartsWithBody() {
         let lines = GoalEngine.goal(base).lines
         #expect(lines.first?.hasPrefix("Body, 63 kg x 35 ml") == true)

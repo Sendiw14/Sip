@@ -31,7 +31,7 @@ struct TodayView: View {
                     ScrollViewReader { reader in
                     ScrollView {
                         VStack(spacing: 0) {
-                            TodayScenePage(size: size, lighting: lighting, diving: dive > 0.05, submerged: dive > 0.5, previewML: $previewML)
+                            TodayScenePage(size: size, lighting: lighting, diving: dive > 0.05, submerged: dive > 0.5 || !path.isEmpty, previewML: $previewML)
                             TodayDive(editing: $editing)
                                 .id("dive")
                                 .padding(.horizontal, SipSpace.floatingMargin)
@@ -105,6 +105,7 @@ private struct TodayScenePage: View {
     let size: CGSize
     let lighting: SceneLighting
     let diving: Bool
+    /// Under the surface or under a pushed page: the toast is then shown over the stack, not here.
     let submerged: Bool
     @Binding var previewML: Int
     @Environment(AppModel.self) private var model
@@ -151,7 +152,11 @@ private struct TodayScenePage: View {
                         wakeMinutes: model.profile.reminders.wakeMinutes, bedtimeMinutes: model.profile.reminders.bedtimeMinutes)
     }
     /// Hidden after three pours (7.2); a Gallery entry may pin it to the state its screen draws.
-    private var showsHint: Bool { !canPour || (Gallery.launch?.pourHint ?? (pourCount < PourSession.hintPours)) }
+    /// It makes way for the undo toast, which may need its place.
+    private var showsHint: Bool { (model.toast == nil || submerged) && (!canPour || (Gallery.launch?.pourHint ?? (pourCount < PourSession.hintPours))) }
+    /// The "Hot day" chip shows weather data, so it needs the attribution beside it (G-08). By day the hot-day card carries
+    /// that; in the morning and after the goal it is one more row, which a 667 pt screen has no room for (D-106).
+    private var showsHeat: Bool { model.isHotDay && model.goal.hotDayML > 0 && (model.phase == .day || size.height >= 700) }
 
     var body: some View {
         Group {
@@ -159,10 +164,12 @@ private struct TodayScenePage: View {
                 // Grows past one screen and scrolls, so nothing truncates or hides under the tab bar.
                 VStack(alignment: .leading, spacing: SipSpace.l) {
                     header
-                    goalLink
-                    // Stacked, the hero no longer rides the waterline, so any part of it can be over the water: it gets
-                    // a solid ground.
-                    heroBlock
+                    // Stacked, the goal line and the hero no longer ride the scene, so any part of them can be over the
+                    // water: they get a solid ground.
+                    VStack(alignment: .leading, spacing: SipSpace.s) {
+                        goalLink
+                        heroBlock
+                    }
                         .padding(.vertical, SipSpace.m)
                         .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
                         .environment(\.colorScheme, .light)
@@ -211,11 +218,13 @@ private struct TodayScenePage: View {
     /// The goal label is the way to "Why this goal" (it was a link under the morning greeting; D-75).
     private var goalLink: some View {
         GoalLine(label: "Goal · \(model.fmt(model.goalML))", opensExplainer: true,
-                 color: lighting.prefersWhiteText(atFraction: Double(layout.goalLineY / max(size.height, 1))) ? .white.opacity(0.9) : SipColor.ink.opacity(0.75))
+                 color: !typeSize.isAccessibilitySize && lighting.prefersWhiteText(atFraction: Double(layout.goalLineY / max(size.height, 1)))
+                     ? .white.opacity(0.9) : SipColor.ink.opacity(0.75))
         .padding(.horizontal, 20)
     }
 
-    /// M-02: the undo toast rests above the next-sip card (S0204). It has its own place, so it never moves the cards.
+    /// M-02: the undo toast rests above the next-sip card (S0204), or under quick add when there is no room. It has its own
+    /// place, so it never moves the cards; only the stacked layout for accessibility sizes makes room for it.
     @ViewBuilder private var undoToast: some View {
         if let toast = model.toast, !submerged {
             UndoToast(toast: toast)
@@ -269,17 +278,16 @@ private struct TodayScenePage: View {
                 HeroLabel(percent: goal > 0 ? min(999, counted * 100 / goal) : 0, remaining: model.fmt(max(0, goal - counted)),
                           onWater: white && !heroNeedsGround)
                     .padding(.horizontal, heroNeedsGround ? 10 : 0).padding(.vertical, heroNeedsGround ? 3 : 0)
-                    .background { if heroNeedsGround { Capsule().fill(.white.opacity(0.85)) } }
+                    // 0.95: over the night sky the label's grey computes to 4.35:1 on 0.85.
+                    .background { if heroNeedsGround { Capsule().fill(.white.opacity(0.95)) } }
                 if !typeSize.isAccessibilitySize { Spacer(minLength: SipSpace.s) }
                 if model.phase == .night {
                     PaceChip(text: "Quiet until \(clock(model.profile.reminders.quietUntilMinutes))", tone: .warm)
-                } else if model.isHotDay, model.goal.hotDayML > 0 {
+                } else if showsHeat {
                     // S0208: on a hot day the chip states the reason for the raised goal.
                     PaceChip(text: "Hot day +\(model.fmt(model.goal.hotDayML))", tone: .warm)
                 } else if let label = pace.label(in: model.unit) {
                     PaceChip(text: label).accessibilityIdentifier("04.pace")
-                } else if model.goal.hotDayML > 0 {
-                    PaceChip(text: "Hot day +\(model.fmt(model.goal.hotDayML))", tone: .warm)
                 }
             }
             .frame(minHeight: SipSize.paceChipHeight)
@@ -335,7 +343,7 @@ private struct TodayScenePage: View {
             case .day:
                 // S0208 draws the hot-day card where the next-sip card goes; on a hot day the next sip moves to the
                 // top of the dive, one scroll down (D-77).
-                if model.isHotDay, model.goal.hotDayML > 0 { HotDayNote() } else if let next = model.nextNudge { NextSipCard(nudge: next) }
+                if showsHeat { HotDayNote() } else if let next = model.nextNudge { NextSipCard(nudge: next) }
             case .night:
                 GlassCard(symbol: "moon.fill", title: "Your reef is asleep", subtitle: "A small glass by the bed is fine",
                           showsChevron: false)
@@ -346,7 +354,7 @@ private struct TodayScenePage: View {
                 EmptyView()
             }
             // The "Hot day" chip shows weather data in these phases too, so the attribution goes with it (G-08).
-            if model.isHotDay, model.goal.hotDayML > 0, model.phase == .morning || model.phase == .goalDone { WeatherNote() }
+            if showsHeat, model.phase == .morning || model.phase == .goalDone { WeatherNote() }
         }
         .padding(.horizontal, SipSpace.floatingMargin)
         // Inactive while the finger pours: dimmed, and out of the accessibility tree like disabled chrome.
@@ -566,7 +574,7 @@ private struct ScenePageLayout: Layout {
         let middleBelow = belowBottom - belowTop >= middleHeight
         let bottomHeight = subviews.first { $0[Slot.self] == .bottom }.map(height) ?? 0
         let toastHeight = subviews.first { $0[Slot.self] == .toast }.map(height) ?? 0
-        // The top of what stands under the hero: the cards, then the toast on them, then the hint.
+        // The top of what stands under the hero: the cards, then the toast or the hint on them.
         let cardsTop = middleBelow && middleHeight > 0 ? belowBottom - middleHeight - 12 : belowBottom
         let toastBelow = cardsTop - toastHeight >= belowTop
         for v in subviews {
@@ -586,12 +594,12 @@ private struct ScenePageLayout: Layout {
                     put(v, max(headerBottom + 16, min(headerBottom + 72 * k, heroTop - 12 - h)))
                 }
             case .toast:
-                // No room between the hero and the cards when the water is low; there is above the hero.
-                put(v, toastBelow ? cardsTop - toastHeight : heroTop - 12 - toastHeight)
+                // No room between the hero and the cards at some water levels: then under quick add, where the hint stood.
+                put(v, toastBelow ? cardsTop - toastHeight : bottomTop + bottomHeight + 4)
             case .hint:
                 // S0202 draws it just above the cards; S0201, with the cards up top, under quick add.
                 let h = height(v)
-                let aboveCards = cardsTop - (toastHeight > 0 && toastBelow ? toastHeight + 12 : 0) - h
+                let aboveCards = cardsTop - h
                 put(v, middleBelow && aboveCards >= belowTop ? aboveCards : bottomTop + bottomHeight + 16)
             }
         }
