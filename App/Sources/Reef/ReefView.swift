@@ -3,10 +3,34 @@ import SwiftUI
 
 /// 08, 08b and 80 (S0501, S0502, S0504): the reef on the shared scene engine, in the garden camera.
 /// The world (flock, generation) is the one Today shows; RootView keeps it in step with the model (TU3.01).
+/// Motion (TU3.02): M-08 dive in, M-09 scatter, M-10 tap a fish, M-14 swim with the chrome away.
+/// M-13 (look around) is cut, as the cut order allows (D-42).
 struct ReefView: View {
     @Environment(AppModel.self) private var model
     @Environment(ReefWorld.self) private var world
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @State private var depth = 0.0
+    @State private var shown = false
+    @State private var arrivals = 0
+    @State private var scatters = 0
+    @State private var tag: FishTag?
+    @State private var lastTouch = Date.now
+    @State private var chromeHidden = false
+    @State private var pressStart: Date?
+    @State private var following = false
+    @AppStorage("SipReefSwimHints") private var swimHints = 0
+
+    struct FishTag: Equatable {
+        let id: Int
+        let speciesID: String
+        let text: String
+        let point: CGPoint
+    }
+
+    /// Idle time before the chrome fades `[sample]` (M-14).
+    static let idleSeconds = 4.0
 
     var body: some View {
         let reef = model.reef
@@ -15,7 +39,10 @@ struct ReefView: View {
                 let size = proxy.size
                 let k = size.height / 874
                 ZStack(alignment: .topLeading) {
-                    SceneView(camera: .garden, lighting: lighting, corals: reef.corals)
+                    SceneView(camera: .dive(depth), lighting: lighting, corals: reef.corals)
+                        .opacity(shown ? 1 : 0)
+                        .contentShape(.rect)
+                        .gesture(touch(size))
                         .accessibilityElement()
                         .accessibilityLabel("Reef with \(model.fishToday) fish and \(reef.corals) coral colonies")
                         .accessibilityValue("\(world.flock.creatures.count) creatures")
@@ -25,18 +52,176 @@ struct ReefView: View {
                         ZStack {
                             ForEach(ArtStore.shared.layers(of: ghost, width: 96 * k, scale: displayScale), id: \.0) { $0.1 }
                         }
-                        .opacity(0.26)
+                        .opacity(0.26 * (shown ? 1 : 0))
                         .offset(x: 18 * size.width / 402, y: 296 * k)
+                        .allowsHitTesting(false)
                         .accessibilityHidden(true)
                     }
+                    if let tag { tagView(tag, size: size) }
                     chrome(reef, size: size, k: k)
+                        .opacity(chromeHidden ? 0 : 1)
+                        .allowsHitTesting(!chromeHidden)
+                        .accessibilityHidden(chromeHidden)
+                    if chromeHidden, swimHints < 3 {
+                        GlassChip(text: "Tap anywhere to bring controls back", symbol: "hand.tap.fill", recipe: .dark)
+                            .frame(maxWidth: .infinity)
+                            .offset(y: size.height - 120 * k)
+                            .allowsHitTesting(false)
+                            .transition(.opacity)
+                    }
                 }
+                .task(id: size.height) { await startStill(size) }
             }
             .ignoresSafeArea()
             .toolbar(.hidden, for: .navigationBar)
+            .toolbarVisibility(chromeHidden ? .hidden : .visible, for: .tabBar)
             .sipRoutes()
         }
+        .onAppear { diveIn() }
+        .onDisappear { leave() }
+        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.5), trigger: arrivals)
+        .sensoryFeedback(.impact(weight: .light), trigger: scatters)
+        .sensoryFeedback(.selection, trigger: tag?.id)
+        .task(id: tag) {
+            guard tag != nil, world.fixedTime == nil else { return }
+            try? await Task.sleep(for: .seconds(ReefFlock.holdSeconds))
+            withAnimation(.easeOut(duration: 0.2)) { tag = nil }
+        }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(500))
+                checkIdle()
+            }
+        }
         .accessibilityIdentifier(model.entries.isEmpty ? "screen.80" : "screen.08")
+    }
+
+    // MARK: Motion
+
+    /// M-08: the camera goes from the surface to the garden in 0.6 s, with a soft tick on arrival.
+    /// Reduce Motion and Low Power Mode cross-fade instead; stills start in the garden.
+    private func diveIn() {
+        lastTouch = .now
+        if world.fixedTime != nil || reduceMotion || ReefWorld.frameInterval != nil {
+            depth = 1
+            withAnimation(world.fixedTime != nil ? nil : .easeInOut(duration: 0.3)) { shown = true }
+            return
+        }
+        shown = true
+        withAnimation(.easeInOut(duration: 0.6)) { depth = 1 } completion: { arrivals += 1 }
+    }
+
+    private func leave() {
+        depth = 0
+        shown = false
+        tag = nil
+        chromeHidden = false
+        world.attract(nil)
+    }
+
+    /// M-14: after a while without a touch the chrome and tab bar fade, unless motion is reduced, VoiceOver
+    /// is on, the reef is empty or a tag is open.
+    private func checkIdle() {
+        let canSwim = !reduceMotion && !voiceOver && !model.entries.isEmpty && world.fixedTime == nil
+            && model.selectedTab == .reef && tag == nil && pressStart == nil
+        guard canSwim, !chromeHidden, Date.now.timeIntervalSince(lastTouch) > Self.idleSeconds else { return }
+        withAnimation(.easeInOut(duration: 0.4)) { chromeHidden = true }
+    }
+
+    /// One gesture for the scene: a tap opens a fish's tag or scatters the school (M-09, M-10); a press that
+    /// moves or holds becomes a finger the fish follow (M-14). When the chrome is away, the first tap only
+    /// brings it back.
+    private func touch(_ size: CGSize) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { value in
+                lastTouch = .now
+                if pressStart == nil { pressStart = .now }
+                let moved = hypot(value.translation.width, value.translation.height)
+                if !following, !reduceMotion, !chromeHidden,
+                   moved > 10 || Date.now.timeIntervalSince(pressStart ?? .now) > 0.35 {
+                    following = true
+                    tag = nil
+                }
+                if following {
+                    world.attract(.init(x: value.location.x / max(size.width, 1), depth: value.location.y / max(size.height, 1)))
+                }
+            }
+            .onEnded { value in
+                defer {
+                    pressStart = nil
+                    following = false
+                    world.attract(nil)
+                    lastTouch = .now
+                }
+                if chromeHidden {
+                    withAnimation(.easeInOut(duration: 0.3)) { chromeHidden = false }
+                    swimHints += 1
+                    return
+                }
+                if !following { tap(at: value.location, size: size) }
+            }
+    }
+
+    private func tap(at p: CGPoint, size: CGSize) {
+        if let (c, point) = creature(near: p, size: size) {
+            world.hold(c.id)
+            withAnimation(.spring(duration: 0.3)) { tag = FishTag(id: c.id, speciesID: c.speciesID, text: tagText(for: c), point: point) }
+        } else {
+            withAnimation(.easeOut(duration: 0.2)) { tag = nil }
+            guard !reduceMotion else { return }
+            if world.scatter(atX: p.x / max(size.width, 1), depth: p.y / max(size.height, 1)) > 0 { scatters += 1 }
+        }
+    }
+
+    /// The nearest creature within reach of a finger, in the garden camera (y is depth times height).
+    private func creature(near p: CGPoint, size: CGSize) -> (ReefFlock.Creature, CGPoint)? {
+        let hits = world.flock.creatures.map { c in (c, CGPoint(x: c.x * size.width, y: c.depth * size.height)) }
+        guard let best = hits.min(by: { hypot($0.1.x - p.x, $0.1.y - p.y) < hypot($1.1.x - p.x, $1.1.y - p.y) }),
+              hypot(best.1.x - p.x, best.1.y - p.y) < 48 else { return nil }
+        return best
+    }
+
+    /// "Blue Tang · joined 7:05 AM": the counted glass that brought the fish (fish i is the i-th counted glass).
+    private func tagText(for c: ReefFlock.Creature) -> String {
+        let name = ReefCatalog.species.first { $0.id == c.speciesID }?.name ?? "A fish"
+        if asleep { return "\(name) · sleeping" }
+        if c.kind == .jelly { return "\(name) · drifting" }
+        let glasses = model.todayEntries.filter { $0.countedML >= SipConfig.fishMinCountedML.value }.sorted { $0.loggedAt < $1.loggedAt }
+        guard glasses.indices.contains(c.id) else { return name }
+        return "\(name) · joined \(glasses[c.id].loggedAt.formatted(date: .omitted, time: .shortened))"
+    }
+
+    private func tagView(_ tag: FishTag, size: CGSize) -> some View {
+        // The tag grows into the species screen (TU3.04 adds the zoom).
+        NavigationLink(value: Route.species(tag.speciesID)) {
+            HStack(spacing: 6) {
+                Circle().fill(SipColor.link).frame(width: 8, height: 8).accessibilityHidden(true)
+                Text(tag.text).sipText(.tag).foregroundStyle(SipColor.ink)
+            }
+            .padding(.horizontal, 12)
+            .frame(minHeight: 30)
+            .sipGlass(.light, in: .capsule)
+            .environment(\.colorScheme, .light)
+            .fixedSize()
+        }
+        .buttonStyle(.plain)
+        .position(x: min(max(tag.point.x, 110), size.width - 110), y: max(tag.point.y - 44, 120))
+        .transition(reduceMotion ? .opacity : .scale(scale: 0.6).combined(with: .opacity))
+        .accessibilityIdentifier("08.fishTag")
+    }
+
+    /// Gallery stills: S0503 with the chrome away, and a tapped Blue Tang with its tag.
+    private func startStill(_ size: CGSize) async {
+        guard let still = Gallery.reefStill, size.height > 0 else { return }
+        switch still {
+        case .swim:
+            chromeHidden = true
+        case .tag:
+            let fish = world.flock.creatures.first { $0.speciesID == "blueTang" } ?? world.flock.creatures.first
+            guard let fish else { return }
+            let point = CGPoint(x: fish.x * size.width, y: fish.depth * size.height)
+            tag = FishTag(id: fish.id, speciesID: fish.speciesID, text: tagText(for: fish), point: point)
+        }
     }
 
     /// The clock decides day or night, as on Today; the theme recolours the water by day (S0507).

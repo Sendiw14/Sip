@@ -1,0 +1,8 @@
+Scene budget on Reef, TU3.02 (upgrade prompt section 10)
+Run: UITests/ReefMotionTests.testReefSceneStaysInsideTheDrawBudget, Gallery page `-SipGallery budgetReef` (garden camera, day lighting, 12 fish and the jelly), 30 s window.
+Build: Debug, simulator "SPLIT iPhone 17 Pro" (402 by 874 pt), 2026-12-21.
+
+frames 1775, static redraws 0, draw p50 0.74 ms, p95 1.18 ms, max 42.20 ms
+
+Target: draw under 6 ms per frame at p95 (met in Debug), zero static redraws at rest (met).
+Not measured: a release build, and frame pacing on a phone (Unverified, U-10).

@@ -31,6 +31,7 @@ struct GalleryPage: View {
             case "glass": glass
             case "pinning": pinning
             case "budget": BudgetPage()
+            case "budgetReef": BudgetPage(camera: .garden)
             default: Text("No Gallery page \(name)")
             }
         }
@@ -116,12 +117,14 @@ struct GalleryPage: View {
 
 /// Runs the scene for 30 s and prints the draw times (section 10). `-SipGallery budget`.
 private struct BudgetPage: View {
+    /// `budgetReef` measures the Reef's garden camera (TU3.02).
+    var camera: SceneCamera = .surface
     @Environment(ReefWorld.self) private var world
     @State private var report = "Measuring for 30 s"
 
     var body: some View {
         ZStack(alignment: .top) {
-            SceneView(camera: .surface, progress: 0.58, lighting: .day).ignoresSafeArea()
+            SceneView(camera: camera, progress: 0.58, lighting: .day).ignoresSafeArea()
             Text(report).font(.caption.monospacedDigit()).padding(8).background(.white, in: .rect(cornerRadius: 8))
                 .padding(.top, 60).accessibilityIdentifier("gallery.budget.report")
         }

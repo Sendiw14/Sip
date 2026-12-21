@@ -47,6 +47,18 @@ public struct ReefFlock: Sendable, Equatable {
 
     public private(set) var creatures: [Creature]
     public private(set) var time: Double = 0
+    /// M-14: while a finger is held on the reef, fish steer toward it. Fractions of width and height.
+    public var attractor: Point?
+    /// M-09: a touch scatters nearby fish for a moment; they drift back by wandering.
+    private var scatterAt: Point?
+    private var scatterUntil = 0.0
+    /// M-10: a tapped fish pauses until this time.
+    private var heldUntil: [Int: Double] = [:]
+    public struct Point: Sendable, Equatable {
+        public var x: Double, depth: Double
+        public init(x: Double, depth: Double) { self.x = x; self.depth = depth }
+    }
+    public static let scatterRadius = 0.25, scatterSeconds = 0.8, holdSeconds = 3.0
     private var rng: SplitMix
     private var carry: Double = 0
 
@@ -94,6 +106,26 @@ public struct ReefFlock: Sendable, Equatable {
         time = old.time
     }
 
+    /// M-09: fish within `scatterRadius` of the touch dart away, faster than they cruise, for `scatterSeconds`.
+    /// Returns how many fish scattered (the haptic plays only when one did).
+    @discardableResult
+    public mutating func scatter(fromX x: Double, depth: Double) -> Int {
+        scatterAt = Point(x: x, depth: depth)
+        scatterUntil = time + Self.scatterSeconds
+        return creatures.filter { $0.kind == .fish && Self.distance($0, x, depth) < Self.scatterRadius }.count
+    }
+
+    /// M-10: the fish stops where it is for `holdSeconds`, so its tag can open beside it.
+    public mutating func hold(_ id: Int) {
+        heldUntil[id] = time + Self.holdSeconds
+    }
+
+    public func isHeld(_ id: Int) -> Bool { (heldUntil[id] ?? 0) > time }
+
+    static func distance(_ c: Creature, _ x: Double, _ depth: Double) -> Double {
+        ((c.x - x) * (c.x - x) + (c.depth - depth) * (c.depth - depth)).squareRoot()
+    }
+
     /// Advances the world by `dt` seconds in fixed steps. Returns the number of steps taken.
     @discardableResult
     public mutating func advance(by dt: Double) -> Int {
@@ -112,8 +144,14 @@ public struct ReefFlock: Sendable, Equatable {
         time += dt
         let fish = creatures.indices.filter { creatures[$0].kind == .fish }
         var next = creatures
+        let scatter = scatterUntil > time ? scatterAt : nil
         for i in fish {
             let c = creatures[i]
+            if isHeld(c.id) {
+                // Paused: hold the place, keep a slow fin beat.
+                next[i].phase = c.phase + 2 * .pi * 1.2 * dt
+                continue
+            }
             var (sx, sy, ax, ay, cx, cy, count) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
             for j in fish where j != i {
                 let o = creatures[j]
@@ -131,12 +169,27 @@ public struct ReefFlock: Sendable, Equatable {
             fx += rng.range(-0.02, 0.02)  // wander
             fy += rng.range(-0.02, 0.02)
             if c.x < 0.04 { fx += 0.3 } else if c.x > 0.96 { fx -= 0.3 }  // bounds
-            if c.depth < c.band.lowerBound { fy += 0.2 } else if c.depth > c.band.upperBound { fy -= 0.2 }  // depth band
+            var top = 0.11, rise = 0.03
+            if let a = attractor {
+                // Follow the finger, ignoring the depth band while it holds.
+                fx += (a.x - c.x) * 1.2
+                fy += (a.depth - c.depth) * 1.2
+                rise = 0.08
+            } else if c.depth < c.band.lowerBound { fy += 0.2 } else if c.depth > c.band.upperBound { fy -= 0.2 }  // depth band
+            if let s = scatter {
+                let d = Self.distance(c, s.x, s.depth)
+                if d < Self.scatterRadius {
+                    fx += (c.x - s.x) / max(d, 0.02) * 6
+                    fy += (c.depth - s.depth) / max(d, 0.02) * 6
+                    top = 0.35
+                    rise = 0.2
+                }
+            }
             var vx = c.vx + fx * dt, vy = c.vy + fy * dt
             let speed = (vx * vx + vy * vy).squareRoot()
-            let limited = min(max(speed, 0.04), 0.11)
+            let limited = min(max(speed, 0.04), top)
             if speed > 0 { vx *= limited / speed; vy *= limited / speed }
-            vy = max(-0.03, min(0.03, vy))
+            vy = max(-rise, min(rise, vy))
             next[i].vx = vx
             next[i].vy = vy
             next[i].x = c.x + vx * dt

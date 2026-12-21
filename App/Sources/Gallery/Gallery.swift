@@ -19,9 +19,12 @@ struct GalleryEntry {
         case search
         /// Today held in a state only a gesture reaches.
         case todayStill(TodayStill)
+        case reefStill(ReefStill)
     }
 
     enum TodayStill { case pour, dive, edit }
+    /// Reef evidence: the swim with no chrome (S0503) and a tapped fish with its tag (M-10).
+    enum ReefStill { case swim, tag }
 
     var fixture = "figmaDay"
     var clock: String?
@@ -74,7 +77,8 @@ enum Gallery {
         "S0410": .init(show: .search),
         "S0501": .init(show: .tab(.reef)),
         "S0502": .init(clock: night, show: .tab(.reef)),
-        "S0503": .init(show: .tab(.reef), pending: "reef swim (U3)"),
+        "S0503": .init(show: .reefStill(.swim)),
+        "reefTag": .init(show: .reefStill(.tag)),
         "S0504": .init(fixture: "newUser", show: .tab(.reef)),
         "S0505": .init(show: .route(.reefdex)),
         "S0506": .init(show: .route(.species("blueTang"))),
@@ -114,6 +118,11 @@ enum Gallery {
     /// `-SipGallery <page>`.
     static let page: String? = UserDefaults.standard.string(forKey: "SipGallery")
 
+    static var reefStill: GalleryEntry.ReefStill? {
+        if case .reefStill(let still) = launch?.show { return still }
+        return nil
+    }
+
     static var todayStill: GalleryEntry.TodayStill? {
         if case .todayStill(let still) = launch?.show { return still }
         return nil
@@ -133,6 +142,7 @@ enum Gallery {
         case .celebration: model.celebration = Celebration(reachedAt: model.now, countedML: model.goalML, streak: 12)
         case .search: model.selectedTab = .insights; model.searchActive = true
         case .todayStill: model.selectedTab = .today
+        case .reefStill: model.selectedTab = .reef
         case .route, .today: break
         }
     }
