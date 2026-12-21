@@ -123,8 +123,8 @@ struct MainTabs: View {
     }
 }
 
-/// Post-log toast with Undo for 10 seconds (04b). Today shows it in its own layout, above the next-sip card (S0204);
-/// the other tabs show it here, above the tab bar. The 10 s timer runs here either way.
+/// Post-log toast with Undo for 10 seconds (04b). The Today tab shows it itself, above the next-sip card (S0204) or
+/// over its pushed pages; the other tabs show it here, above the tab bar. The 10 s timer runs here either way.
 struct ToastHost: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -168,9 +168,9 @@ struct UndoToast: View {
             }
             Spacer(minLength: 0)
             if let id = toast.entryID {
-                Button("Undo") { withAnimation(SipMotion.tap) { model.undo(id) } }
-                    .sipText(.button).foregroundStyle(SipColor.action)
-                    .frame(minWidth: 44, minHeight: 44)
+                Button { withAnimation(SipMotion.tap) { model.undo(id) } } label: {
+                    Text("Undo").sipText(.button).foregroundStyle(SipColor.action).minTapTarget()
+                }
                     .accessibilityIdentifier("04b.undo")
             }
         }

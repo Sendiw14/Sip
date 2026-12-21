@@ -65,7 +65,6 @@ struct HeroNumber: View {
 struct HeroLabel: View {
     let percent: Int
     let remaining: String
-    let goal: String
     var onWater = false
 
     var body: some View {
@@ -104,6 +103,8 @@ struct PaceChip: View {
 /// Light dashed goal line at the goal height with "Goal · 2,500 ml" at its right end, on the same row.
 struct GoalLine: View {
     let label: String
+    /// The label opens "Why this goal". Only the label is the link; the dashed line beside it is decoration.
+    var opensExplainer = false
     /// Ink on day skies, white at night (lighting decides). The label keeps it; the line is a quieter share of it.
     var color: Color = SipColor.ink.opacity(0.55)
 
@@ -111,9 +112,17 @@ struct GoalLine: View {
         HStack(spacing: 8) {
             Line().stroke(color.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [3, 4])).frame(height: 1)
                 .accessibilityHidden(true)
-            Text(label).sipText(.goalLabel).foregroundStyle(color).fixedSize()
+            if opensExplainer {
+                NavigationLink(value: Route.goalExplainer) { text.frame(minWidth: 44, minHeight: 44).contentShape(.rect) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Shows why your goal is this amount")
+            } else {
+                text
+            }
         }
     }
+
+    private var text: some View { Text(label).sipText(.goalLabel).foregroundStyle(color).fixedSize() }
 
     private struct Line: Shape {
         func path(in rect: CGRect) -> Path {

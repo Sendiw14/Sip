@@ -185,48 +185,50 @@ struct SpeciesDetail: View {
 
     var body: some View {
         let next = model.reef.nextVisitor.flatMap { $0.species.id == species.id ? $0 : nil }
-        VStack(spacing: SipSpace.l) {
-            HStack {
-                RoundGlassButton(symbol: "xmark", label: "Close") { dismiss() }
-                Spacer()
-                if found {
-                    ShareLink(item: "I found a \(species.name) in my Sip reef.") {
-                        Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44)
+        FitOrScroll {
+            VStack(spacing: SipSpace.l) {
+                HStack {
+                    RoundGlassButton(symbol: "xmark", label: "Close") { dismiss() }
+                    Spacer()
+                    if found {
+                        ShareLink(item: "I found a \(species.name) in my Sip reef.") {
+                            Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44)
+                        }
+                        .foregroundStyle(.white)
+                        .sipGlass(.dark, in: .circle)
+                        .accessibilityLabel("Share")
                     }
-                    .foregroundStyle(.white)
-                    .sipGlass(.dark, in: .circle)
-                    .accessibilityLabel("Share")
+                }
+                // S0506 draws the portrait about 245 pt wide, centred near a third of the screen.
+                SpeciesFigure(species: species, found: found, ghost: next != nil, width: 300)
+                    .frame(height: 200)
+                    .padding(.top, 66)
+                VStack(spacing: SipSpace.xs) {
+                    Text(found || next != nil ? species.name : "Not found yet").sipText(.largeTitle).accessibilityAddTraits(.isHeader)
+                    Text(found ? "In your reef" : "Not in your reef yet").sipText(.body).opacity(0.9)
+                }
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                ListCard(fill: .clear) {
+                    row("How to meet it", species.rule.description)
+                    if let next {
+                        row("Progress", "\(next.progress) of \(next.target)")
+                    }
+                }
+                .sipGlass(.light, in: .rect(cornerRadius: SipRadius.listCard))
+                .environment(\.colorScheme, .light)
+                Spacer(minLength: 0)
+                if found {
+                    Button("Find it in your reef") {
+                        model.selectedTab = .reef
+                        if let popToReef { popToReef() } else { dismiss() }
+                    }
+                    .buttonStyle(.sipOnScene)
                 }
             }
-            // S0506 draws the portrait about 245 pt wide, centred near a third of the screen.
-            SpeciesFigure(species: species, found: found, ghost: next != nil, width: 300)
-                .frame(height: 200)
-                .padding(.top, 66)
-            VStack(spacing: SipSpace.xs) {
-                Text(found || next != nil ? species.name : "Not found yet").sipText(.largeTitle).accessibilityAddTraits(.isHeader)
-                Text(found ? "In your reef" : "Not in your reef yet").sipText(.body).opacity(0.9)
-            }
-            .foregroundStyle(.white)
-            .multilineTextAlignment(.center)
-            ListCard(fill: .clear) {
-                row("How to meet it", species.rule.description)
-                if let next {
-                    row("Progress", "\(next.progress) of \(next.target)")
-                }
-            }
-            .sipGlass(.light, in: .rect(cornerRadius: SipRadius.listCard))
-            .environment(\.colorScheme, .light)
-            Spacer(minLength: 0)
-            if found {
-                Button("Find it in your reef") {
-                    model.selectedTab = .reef
-                    if let popToReef { popToReef() } else { dismiss() }
-                }
-                .buttonStyle(.sipOnScene)
-            }
+            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.bottom, 52)
         }
-        .padding(.horizontal, SipSpace.floatingMargin)
-        .padding(.bottom, 52)
         .background { ReefBackdrop().overlay { Bubbles() } }
         .toolbar(.hidden, for: .navigationBar)
         .toolbarVisibility(.hidden, for: .tabBar)

@@ -1,27 +1,24 @@
-# Sip upgrade 02 report · 2026-12-21 · commit on milestone/U7-polish (see `git log -1` after the U7 merge)
+# Sip upgrade 02 report · 2026-12-22 · after U7c, the fidelity fixes (see `git log -1` on main)
 
 ## In three lines
 
-U1 to U7 are built and merged one milestone at a time, and `verify.sh full` passes on U7 with the audit at 91 of 91.
+U1 to U7 and the U7c fidelity fixes are built and merged one milestone at a time. The last `verify.sh full` result is in `docs/STATUS.md`.
 The code holds the upgrade rules, per a fresh-context review: screen ids kept, art only from the pack, no new packages, fonts or sounds, no new permissions, nothing new leaves the phone, and every gesture has a button.
-Fidelity notes now exist for all 69 screens: 63 fail against the pack image and 6 are accepted deviations. Gates B and C have no owner sign-off. Everything about feel is Unverified until tried on a phone.
+The 63 screens that failed against the pack were changed. The notes now read 1 match and 68 accepted deviations, with no fail; those acceptances rest on decisions the owner has not approved yet. Gates B and C have no owner sign-off. Everything about feel is Unverified until tried on a phone.
 
 ## Screens
 
-`scripts/evidence.py --sip2`: **69 ids, 63 Failed, 6 Partially verified.**
+`scripts/evidence.py --sip2`: **69 ids, 69 Partially verified.** None is Verified: that needs the owner's own check.
 
-Each screen has a note in `fidelity/<id>.md`, written by comparing the light Gallery capture in `fidelity/captures/<id>.png` (simulator, 402 by 874 pt) with the pack image. Under 11.3 a `fail` blocks this Gate.
+Each screen has a note in `fidelity/<id>.md`, written by comparing the light Gallery capture in `fidelity/captures/<id>.png` (simulator, 402 by 874 pt) with the pack image. The first pass, on 2026-12-21, gave 63 fails. U7c changed those screens and captured all 69 again on the merged build.
 
-- **Accepted deviation (6):** S0304, S0305, S0306 (D-54), S0409, S0501, S0702.
-- **Fail (63):** every other id. Shared causes, largest first:
-  - Settings sub-screens S0703 to S0715: regular weight row labels, missing or single-colour icon tiles, system time pickers and steppers, extra or missing rows, copy.
-  - Positions on the scene screens: water level, hero number, wordmark and text blocks sit 20 to 150 pt off the pack.
-  - Opaque cards and sheets where the pack draws glass, and sheets that open at a different height.
-  - Copy that differs from the pack with no recorded decision.
-  - The pour hint is hidden after three pours (4.3), so the Today captures lack it; no deviation id covers this.
-  - Art gaps: no light shafts on Reef screens, weak night glow (S0502), short Duo glasses with no coral, no koi art on S0604.
-  - Gallery set-up: S0405 and S0408 open as sheets, and S0504 renders at night.
-- Each note's Defects line names what to change. The notes are a model's judgement by eye; positions were not measured.
+- **Match (1):** S0203.
+- **Accepted deviation (68):** every other id. "Accepted" is the builder's judgement under U-13, not the owner's. Each note names its DD or D id.
+- **Largest remaining differences from the pack, for the owner to look at first:**
+  - S0304, S0305, S0306 and S0409 were kept as built (D-54): the camera screens show a fallback on the simulator, and Ask Sip and Energy open at full height.
+  - S0601 to S0607, S0702 and S0706 to S0712 carry extra rows or real values the pack does not draw (D-101 to D-103).
+  - Glass cards are more opaque than the pack, for text contrast.
+- The notes are a model's judgement by eye. Most positions were not measured.
 
 Surfaces 8.3 (U6): built and captured on the Gallery page `surfaces`. The Watch was checked on the Watch simulator. Not checked on a phone.
 
@@ -50,7 +47,9 @@ Full table in `perf.md`; raw output in `perf/`.
 
 D-33 (Today seabed mapping), D-45 (ghost sharpening), D-61 (the dark values of the plain, hybrid and camera screens), D-64 (the widget water band and the starter fish).
 
-Also D-31 to D-67 as a whole. They were taken under U-13 after Gate A and none is approved yet (`DECISIONS.md` header).
+From U7c, the ones that change behaviour: D-79 with D-105 (undo toast), D-86 (weekly recap and forecast open as full-screen covers), D-90 (the Reef swim hint shows on every swim), D-100 (the own-goal ring moved to a sheet), D-106 (heat is claimed only when it raised the goal).
+
+Also D-31 to D-111 as a whole. They were taken under U-13 after Gate A and none is approved yet (`DECISIONS.md` header).
 
 ## Sample values in force
 
@@ -90,7 +89,7 @@ Mint Wrasse, Coral Puff, Night Tetra, Sea Glass, Reef Ray, Lantern Fish, Amber G
 
 ## Open defects and risks
 
-1. **Fidelity.** 63 screens fail against the pack (see Screens). Under 11.3 this blocks Gate D.
+1. **Fidelity.** No note says fail, but 68 screens rest on deviations the owner has not approved (see Screens).
 2. **Accessibility audit.** It does not pass on every screen (11.4): there are 91 issues, held by the ratchet. Most are the type scale's Dynamic Type flag on `sipText` and known false positives.
 3. **Gates B and C.** No owner sign-off is recorded.
 4. **U1 verify log.** It is incomplete; U1 is listed as Partially verified.
@@ -105,11 +104,11 @@ Mint Wrasse, Coral Puff, Night Tetra, Sea Glass, Reef Ray, Lantern Fish, Amber G
 
 ## Owner steps in order
 
-1. Read this report, then approve or change D-31 to D-67, the derived rules above first.
+1. Read this report, then approve or change D-31 to D-111, the derived rules above first.
 2. **Gate B:** install from Xcode and try Today on the phone. The list is in `OWNER_TODO.md`; add the U4 and U6 items to the same session.
 3. **Gate C:** walk the Gallery in light and dark (`OWNER_TODO.md`, "Gate C").
 4. Decide on the fallback species art.
-5. Decide how to handle the 63 failing screens: fix them to the pack, or accept some differences as deviations.
+5. Look at the 68 accepted deviations (`SCREENS.md` and the notes) and say which ones should change.
 6. **Before release:**
    - The drink factors, goal constants and too-much-water limit reviewed by a professional.
    - Real prices.

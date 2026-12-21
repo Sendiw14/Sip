@@ -294,7 +294,7 @@ struct WelcomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
-            .sipGlass(.light, in: .capsule)
+            .sipGlass(.lightSolid, in: .capsule)
             .frame(maxWidth: .infinity)
             // Mid-water, as S0102 places it; gives way first when text is large.
             Spacer(minLength: 0).frame(maxHeight: 120)
@@ -344,7 +344,7 @@ struct GoalSetupView: View {
                     .padding(.top, 48)
                     .padding(.bottom, 6)
                     .accessibilityElement(children: .combine)
-                    GoalInputsForm(onScene: true)
+                    GoalInputsForm()
                         .padding(SipSpace.l)
                         .sipGlass(.light, in: .rect(cornerRadius: SipRadius.glassCard))
                         .environment(\.colorScheme, .light)
@@ -360,41 +360,24 @@ struct GoalSetupView: View {
     }
 }
 
-/// Weight, activity and climate inputs, shared by 03 and 52.
-struct GoalInputsForm: View {
-    /// S0103's glass card: weight on one row with its label, labels in body type.
-    var onScene = false
+/// Weight, activity and climate inputs on S0103's glass card.
+private struct GoalInputsForm: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         let profile = model.profile
-        VStack(alignment: .leading, spacing: onScene ? SipSpace.m : SipSpace.l) {
-            if onScene {
-                HStack(spacing: SipSpace.xs) {
-                    label("Weight")
-                    Spacer(minLength: SipSpace.s)
-                    stepButton("minus", label: "Less weight") { $0.weightKg = max(30, $0.weightKg - 1) }
-                    weight(profile)
-                    stepButton("plus", label: "More weight") { $0.weightKg = min(200, $0.weightKg + 1) }
-                }
-                .accessibilityElement(children: .contain)
-                .accessibilityAdjustableAction(adjustWeight)
-            } else {
-                SectionHeader(title: "Weight")
-                HStack {
-                    stepButton("minus", label: "Less weight") { $0.weightKg = max(30, $0.weightKg - 1) }
-                    Spacer()
-                    weight(profile)
-                    Spacer()
-                    stepButton("plus", label: "More weight") { $0.weightKg = min(200, $0.weightKg + 1) }
-                }
-                .padding(SipSpace.s)
-                .background(SipColor.surfaceRaised, in: .rect(cornerRadius: SipRadius.card))
-                .accessibilityElement(children: .contain)
-                .accessibilityAdjustableAction(adjustWeight)
+        VStack(alignment: .leading, spacing: SipSpace.m) {
+            HStack(spacing: SipSpace.xs) {
+                label("Weight")
+                Spacer(minLength: SipSpace.s)
+                stepButton("minus", label: "Less weight") { $0.weightKg = max(30, $0.weightKg - 1) }
+                weight(profile)
+                stepButton("plus", label: "More weight") { $0.weightKg = min(200, $0.weightKg + 1) }
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityAdjustableAction(adjustWeight)
 
-            VStack(alignment: .leading, spacing: onScene ? SipSpace.s : SipSpace.l) {
+            VStack(alignment: .leading, spacing: SipSpace.s) {
                 label("Activity")
                 HStack(spacing: SipSpace.s) {
                     ForEach(Activity.allCases, id: \.self) { a in
@@ -404,7 +387,7 @@ struct GoalInputsForm: View {
                     }
                 }
             }
-            VStack(alignment: .leading, spacing: onScene ? SipSpace.s : SipSpace.l) {
+            VStack(alignment: .leading, spacing: SipSpace.s) {
                 label("Where you live")
                 HStack(spacing: SipSpace.s) {
                     ForEach(Climate.allCases, id: \.self) { c in
@@ -417,21 +400,14 @@ struct GoalInputsForm: View {
         }
     }
 
-    @ViewBuilder private func label(_ title: String) -> some View {
-        if onScene {
-            Text(title).sipText(.body).foregroundStyle(SipColor.textSecondary).accessibilityAddTraits(.isHeader)
-        } else {
-            SectionHeader(title: title)
-        }
+    private func label(_ title: String) -> some View {
+        Text(title).sipText(.body).foregroundStyle(SipColor.textSecondary).accessibilityAddTraits(.isHeader)
     }
 
-    @ViewBuilder private func weight(_ profile: Profile) -> some View {
-        let text = Text("\(Int(profile.weightKg)) kg").monospacedDigit()
-        Group {
-            if onScene { text.sipText(.quickAdd) } else { text.font(SipFont.title) }
-        }
-        .foregroundStyle(SipColor.textPrimary)
-        .contentTransition(.numericText(value: profile.weightKg))
+    private func weight(_ profile: Profile) -> some View {
+        Text("\(Int(profile.weightKg)) kg").monospacedDigit().sipText(.quickAdd)
+            .foregroundStyle(SipColor.textPrimary)
+            .contentTransition(.numericText(value: profile.weightKg))
     }
 
     private func adjustWeight(_ direction: AccessibilityAdjustmentDirection) {
@@ -444,10 +420,10 @@ struct GoalInputsForm: View {
         Button {
             withAnimation(SipMotion.tap) { model.updateProfile(change) }
         } label: {
-            // On the scene card the circle is 36 pt (S0103) inside the 44 pt target.
+            // The circle is 36 pt (S0103) inside the 44 pt target.
             Image(systemName: symbol).font(.headline)
-                .frame(width: onScene ? 36 : 44, height: onScene ? 36 : 44)
-                .background(onScene ? SipColor.ink.opacity(0.06) : SipColor.surface, in: .circle)
+                .frame(width: 36, height: 36)
+                .background(SipColor.ink.opacity(0.06), in: .circle)
                 .frame(width: 44, height: 44)
                 .contentShape(.circle)
         }

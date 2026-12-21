@@ -178,7 +178,7 @@ struct SettingPicker<Value: Hashable, Options: View>: View {
                 SettingValue(value)
                 SettingChevron()
             }
-            .contentShape(.rect)
+            .rowTapArea()
         }
         .accessibilityValue(value)
     }
@@ -197,8 +197,9 @@ struct CompactStepper: View {
             button("minus", -step, SipColor.textPrimary)
             button("plus", step, SipColor.link)
         }
-        .padding(.horizontal, 2)
-        .background { Capsule().fill(SipColor.textPrimary.opacity(0.07)).frame(height: 30) }
+        .background { Capsule().fill(SipColor.textPrimary.opacity(0.07)).frame(height: 30).padding(.horizontal, 8) }
+        // Each button is 44 pt wide to tap; the pill is drawn, and laid out, 8 pt inside that on each side.
+        .padding(.horizontal, -8)
         .sensoryFeedback(.selection, trigger: value)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
@@ -211,7 +212,8 @@ struct CompactStepper: View {
         return Button { withAnimation(SipMotion.tap) { change(delta) } } label: {
             Image(systemName: symbol).font(.subheadline.weight(.semibold))
                 .foregroundStyle(colour.opacity(enabled ? 1 : 0.3))
-                .frame(width: 32, height: 44)
+                .frame(width: 36, height: 44)
+                .frame(width: 44, alignment: delta < 0 ? .trailing : .leading)
                 .contentShape(.rect)
         }
         .buttonStyle(.borderless)
@@ -229,6 +231,12 @@ extension View {
     func settingRow(vertical: CGFloat = 9) -> some View {
         padding(.vertical, vertical).frame(minHeight: 44)
             .listRowInsets(EdgeInsets(top: 0, leading: SipSpace.l, bottom: 0, trailing: SipSpace.l))
+    }
+
+    /// A button that fills a setting row is as tall to tap as the row: `settingRow`'s padding lies outside the button,
+    /// so its hit shape reaches 11 pt past its content.
+    func rowTapArea() -> some View {
+        contentShape([.interaction, .accessibility], Rectangle().inset(by: -11))
     }
 
     /// The pack's list rhythm for these rows: compact section gaps, and rows as short as 44 pt.
@@ -470,7 +478,7 @@ private struct HelpDisclosureStyle: DisclosureGroupStyle {
                     Spacer(minLength: SipSpace.s)
                     SettingChevron().rotationEffect(.degrees(configuration.isExpanded ? 90 : 0))
                 }
-                .contentShape(.rect)
+                .rowTapArea()
             }
             .buttonStyle(.plain)
             .accessibilityValue(configuration.isExpanded ? "Expanded" : "Collapsed")
@@ -618,9 +626,9 @@ struct ConnectHealthView: View {
                 }
                 .buttonStyle(.sipPrimary)
                 .padding(.top, SipSpace.s)
-                Button("Not now") { dismiss() }
-                    .sipText(.rowTitle)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                Button { dismiss() } label: {
+                    Text("Not now").sipText(.rowTitle).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
+                }
             }
             .padding(.horizontal, SipSpace.margin)
             .padding(.top, SipSpace.xl)
@@ -1015,7 +1023,7 @@ struct SyncChoiceView: View {
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 12).padding(.vertical, 6)
-                        .sipGlass(.light, in: .capsule)
+                        .sipGlass(.lightSolid, in: .capsule)
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, SipSpace.margin)
                         .padding(.bottom, SipSpace.xl)

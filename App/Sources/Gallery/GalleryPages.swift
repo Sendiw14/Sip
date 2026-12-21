@@ -100,7 +100,7 @@ struct GalleryPage: View {
                     ZStack(alignment: .topLeading) {
                         SceneView(camera: .surface, progress: p, lighting: .day)
                         VStack(alignment: .leading, spacing: 0) {
-                            HeroLabel(percent: Int(p * 100), remaining: "\(Int((1 - p) * 2_500)) ml", goal: "2,500 ml", onWater: hero.onWater)
+                            HeroLabel(percent: Int(p * 100), remaining: "\(Int((1 - p) * 2_500)) ml", onWater: hero.onWater)
                             HeroNumber(value: Int(p * 2_500), unit: "ml", onWater: hero.onWater, shadowOpacity: hero.shadowOpacity)
                         }
                         .scaleEffect(k, anchor: .topLeading)

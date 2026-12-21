@@ -254,7 +254,7 @@ struct GoalBodyView: View {
                             if let custom = profile.customGoalML { SettingValue(model.fmt(custom)) }
                             SettingChevron()
                         }
-                        .contentShape(.rect)
+                        .rowTapArea()
                     }
                     .buttonStyle(.plain)
                 }
@@ -547,7 +547,7 @@ struct TimeRow: View {
                         .foregroundStyle(open ? SipColor.link : SipColor.textSecondary)
                 }
                 .frame(minHeight: 26)
-                .contentShape(.rect)
+                .rowTapArea()
             }
             .buttonStyle(.plain)
             .accessibilityHint(open ? "Double tap to close the time picker" : "Double tap to change")

@@ -117,7 +117,7 @@ struct PermissionsPrimerView: View {
             control().frame(minHeight: 44)
         }
         .padding(.horizontal, 14).padding(.vertical, 13)
-        .sipGlass(.light, in: .rect(cornerRadius: SipRadius.glassCard))
+        .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
     }
 }
 
@@ -161,7 +161,7 @@ struct PlanSummaryView: View {
                                 Spacer(minLength: 0)
                             }
                             .padding(.horizontal, 14).padding(.vertical, 13.5)
-                            .sipGlass(.light, in: .rect(cornerRadius: SipRadius.glassCard))
+                            .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
                             .accessibilityElement(children: .combine)
                             .opacity(shown >= i ? 1 : 0)
                             .offset(y: shown >= i || reduceMotion ? 0 : 12)
@@ -176,7 +176,7 @@ struct PlanSummaryView: View {
                     Egg(width: 44)
                     Text("Your first fish hatches at \(firstFishML.formatted()) ml").sipText(.caption).foregroundStyle(SipColor.ink)
                         .padding(.horizontal, 12).padding(.vertical, 6)
-                        .sipGlass(.light, in: .capsule)
+                        .sipGlass(.lightSolid, in: .capsule)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.bottom, 71)

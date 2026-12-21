@@ -345,8 +345,8 @@ private struct DuoGlass: View {
             }
             Spacer(minLength: SipSpace.s)
             Text("\(percent)%").sipText(SipTextStyle(size: 40, weight: .heavy, relativeTo: .largeTitle, tracking: -0.02))
-                // Dimmed offline, still 3:1 as large text on the sky (U-08).
-                .foregroundStyle(dimmed ? Color(hex: 0x6E7787) : SipColor.ink)
+                // On the sky, which is navy in dark appearance: both colours follow it (U-08).
+                .foregroundStyle(dimmed ? SipColor.textOnSkySecondary : SipColor.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .padding(.bottom, 4)
             VStack(spacing: SipSpace.s) {
@@ -653,6 +653,7 @@ struct ChallengesView: View {
 /// S0607: scene tier on a deep gradient; the newest pearl turns under a finger (M-18) above the season's grid.
 struct PearlsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let keys = model.pearlKeys
@@ -660,6 +661,8 @@ struct PearlsView: View {
         // A season is the calendar month (61: "Three more this month").
         let season = keys.filter { $0.hasPrefix(String(model.todayKey.prefix(7))) }
         let cells = max(PearlEngine.turtlePearls.value, season.count)
+        // Four dates side by side are wider than the screen at accessibility sizes.
+        let columns = typeSize.isAccessibilitySize ? 2 : 4
         ScrollView {
             VStack(alignment: .leading, spacing: SipSpace.l) {
                 VStack(alignment: .leading, spacing: SipSpace.s) {
@@ -679,9 +682,9 @@ struct PearlsView: View {
                 Text("This season").sipText(.rowTitle).accessibilityAddTraits(.isHeader)
                 // A plain grid (not lazy): at most a dozen cells, and it re-lays out cleanly when text size changes.
                 Grid(horizontalSpacing: SipSpace.m, verticalSpacing: 20) {
-                    ForEach(Array(stride(from: 0, to: cells, by: 4)), id: \.self) { row in
+                    ForEach(Array(stride(from: 0, to: cells, by: columns)), id: \.self) { row in
                         GridRow {
-                            ForEach(row..<min(row + 4, cells), id: \.self) { i in
+                            ForEach(row..<min(row + columns, cells), id: \.self) { i in
                                 VStack(spacing: 6) {
                                     if i < season.count {
                                         PearlDot(size: 54)
@@ -705,6 +708,7 @@ struct PearlsView: View {
                         }
                     }
                 }
+                if typeSize.isAccessibilitySize { turtleLine(left: PearlEngine.turtlePearls.value - season.count) }
             }
             .foregroundStyle(.white)
             .padding(.horizontal, SipSpace.margin)
@@ -712,13 +716,16 @@ struct PearlsView: View {
             .padding(.bottom, SipSpace.xl)
         }
         .safeAreaInset(edge: .bottom) {
-            // At the foot of the page, as S0607 draws it.
-            let left = PearlEngine.turtlePearls.value - season.count
-            Text(left > 0 ? "\(left) more this month unlocks a sea turtle for both reefs." : "A sea turtle joined both reefs.")
-                .sipText(.footnote).foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, SipSpace.margin).padding(.top, SipSpace.s).padding(.bottom, 18)
+            // At the foot of the page, as S0607 draws it; at accessibility sizes it would cover the page, so it scrolls.
+            if !typeSize.isAccessibilitySize {
+                turtleLine(left: PearlEngine.turtlePearls.value - season.count)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, SipSpace.margin).padding(.top, SipSpace.s).padding(.bottom, 18)
+                    // The page's own foot colour, so dates scrolling under the line never mix with it.
+                    .background(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: Color(hex: 0x050B30), location: 0.35)],
+                                               startPoint: .top, endPoint: .bottom))
+            }
         }
         .background {
             ZStack {
@@ -740,6 +747,11 @@ struct PearlsView: View {
         .glassBackBar(.dark)
         .environment(\.colorScheme, .dark)
         .accessibilityIdentifier("screen.61")
+    }
+
+    private func turtleLine(left: Int) -> some View {
+        Text(left > 0 ? "\(left) more this month unlocks a sea turtle for both reefs." : "A sea turtle joined both reefs.")
+            .sipText(.footnote).foregroundStyle(.white)
     }
 
     private func label(_ key: String, long: Bool = false) -> String {

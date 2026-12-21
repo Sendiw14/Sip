@@ -51,17 +51,19 @@ extension Moment {
 }
 
 /// D-55: a part-height sheet as tall as its content, so the screen beneath shows above it as drawn (S0302, S0901 to
-/// S0903). It still opens to full height, and the content scrolls, when larger text does not fit.
+/// S0903). It still opens to full height, and the content scrolls, when larger text does not fit; at accessibility
+/// sizes it is always full height.
 struct FittedSheet<Content: View>: View {
     @ViewBuilder var content: Content
     @State private var height: CGFloat = 360
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
             content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .presentationDetents([.height(height + SipSpace.l), .large])
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(height + SipSpace.l), .large])
     }
 }
 

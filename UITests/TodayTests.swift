@@ -70,6 +70,21 @@ final class TodayTests: XCTestCase {
         XCTAssert(gone, "header did not restore")
     }
 
+    /// Undo stays in reach on a page pushed from Today, and there is only ever one toast.
+    func testUndoShowsOnAPushedPage() {
+        let before = total()
+        water.tap()
+        let undo = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Undo'"))
+        XCTAssert(undo.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(undo.count, 1)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Goal'")).firstMatch.tap()
+        XCTAssert(app.navigationBars.buttons.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(undo.count, 1)
+        undo.firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertEqual(waitForTotal { $0 == before }, before)
+    }
+
     func testQuickAddSitsAboveTheTabBar() {
         let quick = app.buttons["04.quickAdd250"]
         let bar = app.tabBars.firstMatch

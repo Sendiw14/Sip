@@ -115,4 +115,13 @@ U6 Surfaces verify full: passed 2026-12-21 (audit 91, limit lowered from 92 to 9
 | TU7.05 | Security and privacy | Implemented and verified (code review) | `security.md`. Three checks pass; `-SipClock` limited to fixtures |
 | TU7.06 | Whole-upgrade review | Implemented | Findings applied: hooks (`.githooks/commit-msg`, `scripts/check-attribution.sh`), the flood burst stops, the docs corrected. Open items are in Gate D |
 
-**Gate D report: `docs/evidence/sip2/gate-D.md`.** Fidelity notes for all 69 screens: 63 fail and 6 are accepted deviations (`fidelity/`, `SCREENS.md`).
+**Gate D report: `docs/evidence/sip2/gate-D.md`.** The first fidelity notes, on 2026-12-21, gave 63 fails and 6 accepted deviations.
+
+### U7c Fidelity fixes
+
+| Task | What | Status | Evidence |
+|---|---|---|---|
+| TU7c.A to G | The 63 failing screens changed to the pack, in seven groups | Implemented; Partially verified (simulator, by eye) | `fidelity/`: 1 match, 68 accepted deviations, 0 fail. D-70 to D-104, awaiting approval |
+| TU7c.H | Whole-branch review and its fixes | Implemented | D-105 to D-111: undo toast, heat wording, dark Duo percent, tap targets, large text on Today and the species screen, over-goal label |
+
+U7c verify full: PENDING

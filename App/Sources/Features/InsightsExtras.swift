@@ -181,7 +181,8 @@ struct ThirstForecastView: View {
                         let first = f.hourlyML.first?.hour ?? 7, last = f.hourlyML.last?.hour ?? 22
                         // The warm band sits on the hottest hour (S0408), wherever the weather puts it.
                         let warm = min(max(Double(f.peakHour - first) / Double(max(last - first, 1)), 0.05), 0.95)
-                        let marks = Array(Set(stride(from: first, through: last, by: 5)).union([last])).sorted()
+                        // Every 5 hours and the last one, with room between the last two labels.
+                        let marks = stride(from: first, through: last - 3, by: 5) + [last]
                         Chart(f.hourlyML, id: \.hour) { h in
                             AreaMark(x: .value("Hour", h.hour), y: .value("ml", h.ml))
                                 .foregroundStyle(LinearGradient(stops: [.init(color: SipColor.accentWater.opacity(0.45), location: 0),

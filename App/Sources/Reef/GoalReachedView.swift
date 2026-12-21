@@ -24,8 +24,9 @@ struct GoalReachedView: View {
             let lowPower = ReefWorld.frameInterval != nil
             ZStack {
                 // The camera dives with the rise and rests in the garden, so the flood ends on the sand and reef S0205
-                // draws. The newest colony is left to the bloom below, which grows it in place of its garden slot.
-                SceneView(camera: .dive(flood), progress: 1, flood: flood, lighting: lighting, corals: max(model.reef.corals - 1, 0))
+                // draws. The newest colony is left to the bloom below, which grows it in place of its garden slot. In Low Power the
+                // camera holds at the garden: a moving one redraws the still layers on every frame.
+                SceneView(camera: .dive(lowPower ? 1 : flood), progress: 1, flood: flood, lighting: lighting, corals: max(model.reef.corals - 1, 0))
                 // The flooded top is the brightest water; a deep veil under the text keeps it at 4.5:1 (U-08).
                 LinearGradient(stops: [.init(color: SipColor.deep.opacity(0.9), location: 0), .init(color: SipColor.deep.opacity(0.75), location: 0.42),
                                        .init(color: .clear, location: 0.7)],
@@ -55,9 +56,10 @@ struct GoalReachedView: View {
                         }
                         .buttonStyle(.sipPrimary)
                         // On the sand: ink by day, white when the night garden darkens it.
-                        Button("Done") { close() }
-                            .sipText(.button).foregroundStyle(nightSand ? Color.white : SipColor.ink.opacity(0.75))
-                            .frame(minWidth: 88, minHeight: 44)
+                        Button { close() } label: {
+                            Text("Done").sipText(.button).foregroundStyle(nightSand ? Color.white : SipColor.ink.opacity(0.75))
+                                .frame(minWidth: 88, minHeight: 44).contentShape(.rect)
+                        }
                     }
                     // S0205: Done sits 29 pt over the bottom edge, on the sand.
                     .padding(.bottom, 29)

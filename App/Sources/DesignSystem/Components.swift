@@ -116,9 +116,11 @@ struct SipRow<Trailing: View>: View {
                     Text(subtitle).font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
                 }
             }
-            Spacer(minLength: SipSpace.s)
+            // The text takes what the trailing value leaves; a Spacer here takes half of it and wraps the line early.
+            .frame(maxWidth: .infinity, alignment: .leading)
             trailing
         }
+        .padding(.vertical, 6)
         .frame(minHeight: SipSize.listRowHeight)
         .contentShape(.rect)
     }

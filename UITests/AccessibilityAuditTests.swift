@@ -63,6 +63,16 @@ final class AccessibilityAuditTests: XCTestCase {
         }
     }
 
+    /// Pulls a part-height sheet to full height. At its part height the audit calls every text in it clipped, because it
+    /// changes the text size without waiting for the sheet to grow with it.
+    private func expandSheet() {
+        let grabber = app.buttons["Sheet Grabber"].firstMatch
+        guard grabber.waitForExistence(timeout: 2) else { return }
+        let start = grabber.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)))
+        sleep(2)
+    }
+
     private func element(_ prefix: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
     }
@@ -160,6 +170,7 @@ final class AccessibilityAuditTests: XCTestCase {
         for moment in ["log", "askSip", "forecast", "paywall", "splash", "streak", "recap", "energy", "connectHealth",
                        "pour", "scan", "camera", "run", "plusWelcome"] {
             launch(open: moment)
+            expandSheet()
             audit("moment \(moment)")
             app.terminate()
         }
@@ -167,6 +178,7 @@ final class AccessibilityAuditTests: XCTestCase {
         audit("12 Paywall no Plus")
         app.terminate()
         launch("safety")
+        expandSheet()
         audit("69 Too much water")
     }
 

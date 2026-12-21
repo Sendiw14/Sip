@@ -31,7 +31,7 @@ struct EntryRow: View {
                         Text(entry.kind.displayName).sipText(.rowTitleSmall).foregroundStyle(SipColor.textPrimary)
                         Text(subtitle).sipText(.caption).foregroundStyle(SipColor.textSecondary)
                     }
-                    Spacer(minLength: SipSpace.s)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     Text(model.fmt(entry.volumeML)).sipText(style == .search ? .body : .rowTitleSmall).monospacedDigit()
                         .foregroundStyle(style == .search ? SipColor.textSecondary : SipColor.textPrimary)
                 }
@@ -163,7 +163,10 @@ struct HeatDayCard: View {
                     Spacer()
                     NavigationLink("Why", value: Route.goalExplainer).font(.subheadline.weight(.semibold)).minTapTarget()
                 }
-                Text("Your goal is \(model.fmt(model.goalML)) today, \(model.fmt(model.goal.hotDayML)) more than usual. Most of it lands in the afternoon.")
+                // No extra with a doctor's limit, your own goal, or heat adaptation off: never claim one.
+                Text(model.goal.hotDayML > 0
+                     ? "Your goal is \(model.fmt(model.goalML)) today, \(model.fmt(model.goal.hotDayML)) more than usual. Most of it lands in the afternoon."
+                     : "Your goal stays at \(model.fmt(model.goalML)) today.")
                     .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
                 WeatherAttribution()
             }
@@ -210,7 +213,7 @@ struct WeatherAttribution: View {
 /// the dismiss button, the freezes left and "Start today with a glass", so nothing it offered is lost (D-78).
 struct LightDayCard: View {
     @Environment(AppModel.self) private var model
-    @State private var expanded = false
+    @Binding var expanded: Bool
 
     var body: some View {
         let frozen = model.history.dropLast().last?.frozen ?? false
