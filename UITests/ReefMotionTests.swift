@@ -33,7 +33,7 @@ final class ReefMotionTests: XCTestCase {
 
     func testFishTagOpensTheSpeciesScreen() {
         let app = XCUIApplication()
-        app.launchArguments = ["-SipFixture", "reefTag", "-SipSceneTime", "4"]
+        app.launchArguments = ["-SipFixture", "S0501", "-SipReefStill", "tag", "-SipSceneTime", "4"]
         app.launch()
         let tag = app.descendants(matching: .any)["08.fishTag"]
         XCTAssert(tag.waitForExistence(timeout: 10))

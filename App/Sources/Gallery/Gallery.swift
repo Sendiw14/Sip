@@ -78,7 +78,6 @@ enum Gallery {
         "S0501": .init(show: .tab(.reef)),
         "S0502": .init(clock: night, show: .tab(.reef)),
         "S0503": .init(show: .reefStill(.swim)),
-        "reefTag": .init(show: .reefStill(.tag)),
         "S0504": .init(fixture: "newUser", show: .tab(.reef)),
         "S0505": .init(show: .route(.reefdex)),
         "S0506": .init(show: .route(.species("blueTang"))),
@@ -118,8 +117,11 @@ enum Gallery {
     /// `-SipGallery <page>`.
     static let page: String? = UserDefaults.standard.string(forKey: "SipGallery")
 
+    /// S0503 is a Gallery entry; the tapped-fish still (M-10 evidence) is `-SipReefStill tag` on S0501, since the
+    /// Gallery holds only screens.json ids.
     static var reefStill: GalleryEntry.ReefStill? {
         if case .reefStill(let still) = launch?.show { return still }
+        if UserDefaults.standard.string(forKey: "SipReefStill") == "tag" { return .tag }
         return nil
     }
 

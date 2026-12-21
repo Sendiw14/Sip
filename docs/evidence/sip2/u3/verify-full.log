@@ -1,0 +1,35 @@
+== xcodegen
+== SipCore swift test
+== SipTests
+FAILED: xcodebuild test -scheme Sip -destination id=5BA0174D-5F4A-41B6-9960-2DB9CABAC579 -derivedDataPath build/DerivedData -only-testing:SipTests  (see build/verify-full.log)
+2026-12-21 14:46:12.450500+0530 Sip[17144:6019515] [BGSTFramework] cancelTaskRequestWithIdentifier No task request found for com.apple.coredata.cloudkit.activity.setup.BD768E53-35A7-4920-9F26-FBE1BDE27B77
+2026-12-21 14:46:12.450590+0530 Sip[17144:6019515] [Scheduler] Error cancelling task com.apple.coredata.cloudkit.activity.setup.BD768E53-35A7-4920-9F26-FBE1BDE27B77: Error Domain=BGSystemTaskSchedulerErrorDomain Code=6 "(null)"
+Test Case '-[SipTests.WatchLinkTests testTransferRejectsBadPayloads]' passed (0.025 seconds).
+Test Suite 'WatchLinkTests' passed at 2026-12-21 14:46:12.460.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.097 (0.099) seconds
+Test Suite 'SipTests.xctest' failed at 2026-12-21 14:46:12.460.
+	 Executed 24 tests, with 1 failure (0 unexpected) in 7.294 (7.311) seconds
+Test Suite 'All tests' failed at 2026-12-21 14:46:12.460.
+	 Executed 24 tests, with 1 failure (0 unexpected) in 7.294 (7.312) seconds
+2026-12-21 14:46:12.539275+0530 Sip[17144:6019464] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate tearDown:]_block_invoke(803): <NSCloudKitMirroringDelegate: 0x103a9be20>: Told to tear down with reason: Store Removed
+2026-12-21 14:46:12.539779+0530 Sip[17144:6019335] [BGSTFramework] cancelTaskRequestWithIdentifier No task request found for com.apple.coredata.cloudkit.activity.export.9D387306-8BBC-4AA0-97BF-5D409D9F5D0A
+2026-12-21 14:46:12.540170+0530 Sip[17144:6019335] [Scheduler] Error cancelling task com.apple.coredata.cloudkit.activity.export.9D387306-8BBC-4AA0-97BF-5D409D9F5D0A: Error Domain=BGSystemTaskSchedulerErrorDomain Code=6 "(null)"
+2026-12-21 14:46:12.540954+0530 Sip[17144:6019464] [CloudKit] CoreData+CloudKit: -[NSCloudKitMirroringDelegate tearDown:]_block_invoke(803): <NSCloudKitMirroringDelegate: 0x103a9be20>: Told to tear down with reason: Stores Changed
+2026-12-21 14:46:12.541415+0530 Sip[17144:6019335] [BGSTFramework] cancelTaskRequestWithIdentifier No task request found for com.apple.coredata.cloudkit.activity.import.9D387306-8BBC-4AA0-97BF-5D409D9F5D0A
+2026-12-21 14:46:12.541672+0530 Sip[17144:6019335] [Scheduler] Error cancelling task com.apple.coredata.cloudkit.activity.import.9D387306-8BBC-4AA0-97BF-5D409D9F5D0A: Error Domain=BGSystemTaskSchedulerErrorDomain Code=6 "(null)"
+2026-12-21 14:46:12.542668+0530 Sip[17144:6019335] [BGSTFramework] cancelTaskRequestWithIdentifier No task request found for com.apple.coredata.cloudkit.activity.setup.9D387306-8BBC-4AA0-97BF-5D409D9F5D0A
+2026-12-21 14:46:12.542980+0530 Sip[17144:6019335] [Scheduler] Error cancelling task com.apple.coredata.cloudkit.activity.setup.9D387306-8BBC-4AA0-97BF-5D409D9F5D0A: Error Domain=BGSystemTaskSchedulerErrorDomain Code=6 "(null)"
+2026-12-21 14:46:39.715 xcodebuild[16998:6017421] [MT] IDETestOperationsObserverDebug: 48.252 elapsed -- Testing started completed.
+2026-12-21 14:46:39.716 xcodebuild[16998:6017421] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-21 14:46:39.716 xcodebuild[16998:6017421] [MT] IDETestOperationsObserverDebug: 48.252 sec, +48.252 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/sendiwkithnada/Documents/Sip/build/DerivedData/Logs/Test/Test-Sip-2026.12.21_14-45-44-+0530.xcresult
+
+Failing tests:
+	SceneEngineTests.testEveryScreenIdHasAGalleryEntry()
+
+** TEST FAILED **
+
+Testing started
+verify exit 1
