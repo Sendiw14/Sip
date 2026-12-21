@@ -109,13 +109,15 @@ enum Gallery {
         "S0803": .init(show: .route(.share(.streak))),
         "S0901": .init(show: .moment(.streakRisk)),
         "S0902": .init(fixture: "safety", show: .moment(.safety)),
-        "S0903": .init(show: .route(.privacy), pending: "delete sheet opens from Privacy and data"),
+        "S0903": .init(show: .route(.privacy)),
     ]
 
     /// The entry named by `-SipFixture`, read once at launch.
     static let launch: GalleryEntry? = UserDefaults.standard.string(forKey: "SipFixture").flatMap { entries[$0] }
     /// `-SipGallery <page>`.
     static let page: String? = UserDefaults.standard.string(forKey: "SipGallery")
+    /// S0903: Privacy and data opens with its delete sheet up (the sheet is presented from there, not from Today).
+    static var opensDeleteSheet: Bool { UserDefaults.standard.string(forKey: "SipFixture") == "S0903" }
 
     /// S0503 is a Gallery entry; the tapped-fish still (M-10 evidence) is `-SipReefStill tag` on S0501, since the
     /// Gallery holds only screens.json ids.

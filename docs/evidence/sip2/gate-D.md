@@ -4,13 +4,24 @@
 
 U1 to U7 are built and merged one milestone at a time, and `verify.sh full` passes on U7 with the audit at 91 of 91.
 The code holds the upgrade rules, per a fresh-context review: screen ids kept, art only from the pack, no new packages, fonts or sounds, no new permissions, nothing new leaves the phone, and every gesture has a button.
-Not done: no screen has a fidelity note, so all 69 still read Incomplete. Gates B and C have no owner sign-off. Everything about feel is Unverified until tried on a phone.
+Fidelity notes now exist for all 69 screens: 63 fail against the pack image and 6 are accepted deviations. Gates B and C have no owner sign-off. Everything about feel is Unverified until tried on a phone.
 
 ## Screens
 
-`scripts/evidence.py --sip2`: **69 ids, 69 Incomplete.**
+`scripts/evidence.py --sip2`: **69 ids, 63 Failed, 6 Partially verified.**
 
-Every id has a Gallery entry and a capture. The status stays Incomplete because no `fidelity/<id>.md` note (11.3) has been written for any screen. Captures are in `docs/evidence/sip2/u2` to `u6`, and dark captures are in `u5/dark`.
+Each screen has a note in `fidelity/<id>.md`, written by comparing the light Gallery capture in `fidelity/captures/<id>.png` (simulator, 402 by 874 pt) with the pack image. Under 11.3 a `fail` blocks this Gate.
+
+- **Accepted deviation (6):** S0304, S0305, S0306 (D-54), S0409, S0501, S0702.
+- **Fail (63):** every other id. Shared causes, largest first:
+  - Settings sub-screens S0703 to S0715: regular weight row labels, missing or single-colour icon tiles, system time pickers and steppers, extra or missing rows, copy.
+  - Positions on the scene screens: water level, hero number, wordmark and text blocks sit 20 to 150 pt off the pack.
+  - Opaque cards and sheets where the pack draws glass, and sheets that open at a different height.
+  - Copy that differs from the pack with no recorded decision.
+  - The pour hint is hidden after three pours (4.3), so the Today captures lack it; no deviation id covers this.
+  - Art gaps: no light shafts on Reef screens, weak night glow (S0502), short Duo glasses with no coral, no koi art on S0604.
+  - Gallery set-up: S0405 and S0408 open as sheets, and S0504 renders at night.
+- Each note's Defects line names what to change. The notes are a model's judgement by eye; positions were not measured.
 
 Surfaces 8.3 (U6): built and captured on the Gallery page `surfaces`. The Watch was checked on the Watch simulator. Not checked on a phone.
 
@@ -79,7 +90,7 @@ Mint Wrasse, Coral Puff, Night Tetra, Sea Glass, Reef Ray, Lantern Fish, Amber G
 
 ## Open defects and risks
 
-1. **No fidelity notes.** 69 screens are Incomplete under 14.1.
+1. **Fidelity.** 63 screens fail against the pack (see Screens). Under 11.3 this blocks Gate D.
 2. **Accessibility audit.** It does not pass on every screen (11.4): there are 91 issues, held by the ratchet. Most are the type scale's Dynamic Type flag on `sipText` and known false positives.
 3. **Gates B and C.** No owner sign-off is recorded.
 4. **U1 verify log.** It is incomplete; U1 is listed as Partially verified.
@@ -98,7 +109,7 @@ Mint Wrasse, Coral Puff, Night Tetra, Sea Glass, Reef Ray, Lantern Fish, Amber G
 2. **Gate B:** install from Xcode and try Today on the phone. The list is in `OWNER_TODO.md`; add the U4 and U6 items to the same session.
 3. **Gate C:** walk the Gallery in light and dark (`OWNER_TODO.md`, "Gate C").
 4. Decide on the fallback species art.
-5. Decide whether fidelity notes for all 69 screens should be written before release. This is the main gap against "done".
+5. Decide how to handle the 63 failing screens: fix them to the pack, or accept some differences as deviations.
 6. **Before release:**
    - The drink factors, goal constants and too-much-water limit reviewed by a professional.
    - Real prices.

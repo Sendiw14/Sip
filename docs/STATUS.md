@@ -115,4 +115,4 @@ U6 Surfaces verify full: passed 2026-12-21 (audit 91, limit lowered from 92 to 9
 | TU7.05 | Security and privacy | Implemented and verified (code review) | `security.md`. Three checks pass; `-SipClock` limited to fixtures |
 | TU7.06 | Whole-upgrade review | Implemented | Findings applied: hooks (`.githooks/commit-msg`, `scripts/check-attribution.sh`), the flood burst stops, the docs corrected. Open items are in Gate D |
 
-**Gate D report: `docs/evidence/sip2/gate-D.md`.** Screens are 69 Incomplete, because no fidelity notes exist.
+**Gate D report: `docs/evidence/sip2/gate-D.md`.** Fidelity notes for all 69 screens: 63 fail and 6 are accepted deviations (`fidelity/`, `SCREENS.md`).

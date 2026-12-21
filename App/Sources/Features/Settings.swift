@@ -162,7 +162,7 @@ struct ShortcutsView: View {
 struct PrivacyDataView: View {
     @Environment(AppModel.self) private var model
     @State private var exportURL: URL?
-    @State private var showDelete = false
+    @State private var showDelete = Gallery.opensDeleteSheet
 
     var body: some View {
         Form {
