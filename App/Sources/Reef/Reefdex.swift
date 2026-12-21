@@ -208,13 +208,13 @@ struct SpeciesDetail: View {
             }
             .foregroundStyle(.white)
             .multilineTextAlignment(.center)
-            ListCard {
+            ListCard(fill: .clear) {
                 row("How to meet it", species.rule.description)
                 if let next {
-                    Divider()
                     row("Progress", "\(next.progress) of \(next.target)")
                 }
             }
+            .sipGlass(.light, in: .rect(cornerRadius: SipRadius.listCard))
             .environment(\.colorScheme, .light)
             Spacer(minLength: 0)
             if found {
