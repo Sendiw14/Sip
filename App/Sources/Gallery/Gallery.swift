@@ -78,7 +78,7 @@ enum Gallery {
         "S0501": .init(show: .tab(.reef)),
         "S0502": .init(clock: night, show: .tab(.reef)),
         "S0503": .init(show: .reefStill(.swim)),
-        "S0504": .init(fixture: "newUser", show: .tab(.reef)),
+        "S0504": .init(fixture: "newUser", clock: "2026-12-13T09:41:00", show: .tab(.reef)),
         "S0505": .init(show: .route(.reefdex)),
         "S0506": .init(show: .route(.species("blueTang"))),
         "S0507": .init(show: .route(.themes)),

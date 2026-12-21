@@ -18,8 +18,15 @@ struct ReefThemesView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: SipSpace.l) {
                     Text("Reef themes").sipText(.largeTitle).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
-                    SceneView(camera: .garden, lighting: shown.sceneLighting, corals: 4)
-                        .frame(height: 260)
+                    // S0507 shows a mid-water window of the live reef: the scene is laid out at full height and
+                    // cropped from about 416 to 666 of the 874 pt frame, so fish and coral tops show, not the sand.
+                    GeometryReader { proxy in
+                        let k = proxy.size.width / 402
+                        SceneView(camera: .garden, lighting: shown.sceneLighting, corals: 1)
+                            .frame(width: proxy.size.width, height: 874 * k)
+                            .offset(y: -416 * k)
+                    }
+                        .frame(height: 225)
                         .clipShape(.rect(cornerRadius: 24))
                         .overlay(RoundedRectangle(cornerRadius: 24).stroke(.white.opacity(0.5), lineWidth: 1.5))
                         .overlay(alignment: .topLeading) {
@@ -31,23 +38,22 @@ struct ReefThemesView: View {
                         .accessibilityElement()
                         .accessibilityLabel("Preview of \(shown.displayName)")
                         .accessibilityIdentifier("32.preview")
-                    ListCard {
-                        ForEach(Array(ReefTheme.allCases.enumerated()), id: \.element) { i, theme in
-                            if i > 0 { Divider() }
+                    ListCard(fill: .clear) {
+                        ForEach(ReefTheme.allCases, id: \.self) { theme in
                             row(theme, selected: shown == theme)
                         }
                     }
+                    .sipGlass(.light, in: .rect(cornerRadius: SipRadius.listCard))
                     .environment(\.colorScheme, .light)
                 }
                 .padding(.horizontal, SipSpace.floatingMargin)
-                .padding(.top, 8)
             }
             Button(allowed ? "Use \(shown.displayName)" : "Unlock with Sip Plus") {
                 if allowed { model.updateProfile { $0.reefTheme = shown }; dismiss() } else { model.moment = .paywall }
             }
             .buttonStyle(.sipOnScene)
             .padding(.horizontal, SipSpace.floatingMargin)
-            .padding(.bottom, SipSpace.l)
+            .padding(.bottom, 52)
         }
         .background { ReefBackdrop() }
         .toolbar(.hidden, for: .navigationBar)
