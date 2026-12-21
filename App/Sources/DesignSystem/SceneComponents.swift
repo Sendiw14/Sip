@@ -460,3 +460,25 @@ struct GlassStat: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// M-16: a chart draws in from left to right once; Reduce Motion shows it whole.
+struct DrawIn: ViewModifier {
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .mask(alignment: .leading) {
+                // Taller than the chart so annotations above the plot ("Now", "Goal") are not cut.
+                GeometryReader { g in Rectangle().frame(width: shown ? g.size.width : 0, height: g.size.height + 80).offset(y: -40) }
+            }
+            .onAppear {
+                guard !shown else { return }
+                if reduceMotion { shown = true } else { withAnimation(.easeInOut(duration: 0.8)) { shown = true } }
+            }
+    }
+}
+
+extension View {
+    func drawIn() -> some View { modifier(DrawIn()) }
+}

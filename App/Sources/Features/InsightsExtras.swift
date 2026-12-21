@@ -179,6 +179,7 @@ struct ThirstForecastView: View {
                             }
                         }
                         .frame(height: 180)
+                        .drawIn()
                         .accessibilityLabel("Hourly need peaking at \(clock(f.peakHour * 60))")
                         Text("What shaped it").sipText(.rowTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
                         ListCard(fill: SipColor.cardSoft) {

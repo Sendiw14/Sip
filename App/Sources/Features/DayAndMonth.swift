@@ -94,6 +94,7 @@ struct DayDetailView: View {
             AxisMarks(values: marks) { AxisValueLabel(format: .dateTime.hour(), anchor: .top) }
         }
         .frame(height: 150)
+        .drawIn()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Drinks through the day")
         .accessibilityValue(points.last.map { "\(model.fmt($0.1)) by \($0.0.formatted(date: .omitted, time: .shortened))" } ?? "")
