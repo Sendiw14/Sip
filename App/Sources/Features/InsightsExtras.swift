@@ -442,7 +442,7 @@ struct ShareCardView: View {
     @State private var saved = false
 
     static let styles: [(name: String, bg: [UInt32], fg: Color)] = [
-        ("Ocean", [0x3AA8F0, 0x0B3F9E], .white), ("Paper", [0xFBF7EF, 0xF0E8D8], Color(hex: 0x0B2545)), ("Sunset", [0xFFB06A, 0xFF5A6E], .white),
+        ("Ocean", [0x2E8FEA, 0x0B3F9E], .white), ("Paper", [0xFBF7EF, 0xF0E8D8], Color(hex: 0x0B2545)), ("Sunset", [0xFFB06A, 0xFF5A6E], .white),
     ]
 
     var body: some View {

@@ -311,7 +311,7 @@ private struct DuoChallengeCard: View {
 }
 
 /// One Duo glass: an avatar and name, the percent riding just above the water, and still water at the
-/// person's level with a little reef (D-95). The water stops at 74 percent of the glass so the percent stays on
+/// person's level with a little reef (D-95). The water runs from 16 to 74 percent of the glass so the percent stays on
 /// the light part above it (U-08); the glass grows with the text, so large type never covers the water.
 private struct DuoGlass: View {
     enum Art { case mine, theirs }
@@ -326,7 +326,7 @@ private struct DuoGlass: View {
     var dimmed = false
     var lastSeen: String?
 
-    private var waterHeight: CGFloat { Self.height * min(max(Double(percent) / 100, 0.12), 0.74) }
+    private var waterHeight: CGFloat { Self.height * min(max(Double(percent) / 100, 0.16), 0.74) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -344,8 +344,8 @@ private struct DuoGlass: View {
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .padding(.bottom, 4)
             VStack(spacing: SipSpace.s) {
-                // On the light top of the water in deep blue, not white: white measured under 4.5:1 there (A2-01).
-                Text(detail).sipText(.caption).foregroundStyle(SipColor.abyss)
+                // On the top of the water in ink, not the pack's white: white is under 4.5:1 there, ink 6:1 or better (A2-01).
+                Text(detail).sipText(.caption).foregroundStyle(SipColor.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
                 if let lastSeen {
@@ -587,7 +587,8 @@ struct ChallengesView: View {
                         }
                         .accessibilityHidden(true)
                     }
-                    .background(LinearGradient(colors: [Color(hex: 0x2E95EA), Color(hex: 0x1150B0)], startPoint: .top, endPoint: .bottom),
+                    // The pack's top (#2E95EA) gives white 12 pt text 3.2:1; #1668CE gives 5.4:1 (U-08, D-96).
+                    .background(LinearGradient(colors: [Color(hex: 0x1668CE), Color(hex: 0x1150B0)], startPoint: .top, endPoint: .bottom),
                                 in: .rect(cornerRadius: SipRadius.glassCard))
                     .accessibilityElement(children: .combine)
                 }

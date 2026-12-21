@@ -22,7 +22,12 @@ final class TextBoxExportTests: XCTestCase {
         ("S0502-reef-night", ["-SipFixture", "S0502"]),
         ("glass-day", ["-SipFixture", "figmaDay", "-SipGallery", "glass", "-SipLighting", "day", "-SipSceneTime", "12"]),
         ("glass-night", ["-SipFixture", "figmaDay", "-SipGallery", "glass", "-SipLighting", "night", "-SipSceneTime", "12"]),
-    ] + TextBoxExportTests.lightingSweep
+    ] + TextBoxExportTests.lightingSweep + TextBoxExportTests.duoAndPlus
+
+    /// TU7c.F: the Duo glasses, challenge banner, pearls, paywall cards and share card after the pack restyle.
+    static let duoAndPlus: [(name: String, args: [String])] = ["S0601", "S0602", "S0604", "S0605", "S0606", "S0607", "S0801", "S0803"].map { id in
+        ("f-\(id)", ["-SipFixture", id, "-SipSceneTime", "4"])
+    }
 
     /// TU7.03: every scene screen in each lighting the scene can take (dawn and dusk share twilight).
     static let lightingSweep: [(name: String, args: [String])] = ["S0202", "S0206", "S0301", "S0205", "S0501", "S0101", "S0802"].flatMap { id in

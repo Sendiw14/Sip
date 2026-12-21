@@ -489,52 +489,52 @@ struct PlusPaywallView: View {
             ScrollView {
                 // The page fills the screen so the offer sits at the foot, as S0801 draws it; it scrolls when text is large.
                 VStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: SipSpace.xl) {
-                    VStack(alignment: .leading, spacing: SipSpace.s) {
-                        Text("SIP PLUS").sipText(.goalLabel).tracking(1).opacity(0.85)
-                        // The break S0801 draws; the system would balance it as "The night / reef opens."
-                        Text("The night reef\nopens.").sipText(Self.headline).accessibilityAddTraits(.isHeader)
+                    VStack(alignment: .leading, spacing: SipSpace.xl) {
+                        VStack(alignment: .leading, spacing: SipSpace.s) {
+                            Text("SIP PLUS").sipText(.goalLabel).tracking(1).opacity(0.85)
+                            // The break S0801 draws; the system would balance it as "The night / reef opens."
+                            Text("The night reef\nopens.").sipText(Self.headline).accessibilityAddTraits(.isHeader)
+                        }
+                        VStack(alignment: .leading, spacing: 14) {
+                            benefit("sun.max.fill", "Thirst forecast", "Hour by hour, with the weather")
+                            benefit("figure.run", "Run mode", "Top up before, recover after")
+                            benefit("paintpalette.fill", "Reef themes", "Kelp forest, lagoon and night reef")
+                            benefit("person.3.fill", "A circle of five", "Hydrate with more friends")
+                            benefit("applewatch", "Watch and widgets", "Log from your wrist and Home Screen")
+                        }
                     }
-                    VStack(alignment: .leading, spacing: 14) {
-                        benefit("sun.max.fill", "Thirst forecast", "Hour by hour, with the weather")
-                        benefit("figure.run", "Run mode", "Top up before, recover after")
-                        benefit("paintpalette.fill", "Reef themes", "Kelp forest, lagoon and night reef")
-                        benefit("person.3.fill", "A circle of five", "Hydrate with more friends")
-                        benefit("applewatch", "Watch and widgets", "Log from your wrist and Home Screen")
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, SipSpace.xl)
+                    .padding(.top, SipSpace.s)
+                    Spacer(minLength: SipSpace.xl)
+                    // One scroll view: a pinned footer taller than the space left squeezed its text (audit, U4).
+                    VStack(spacing: SipSpace.m) {
+                        if store.hasPlus {
+                            owned(store)
+                        } else {
+                            Text("Logging, reminders and the coral reef stay free.").sipText(.footnote).foregroundStyle(.white)
+                                .multilineTextAlignment(.center)
+                            plans(store)
+                            stateLine.foregroundStyle(.white)
+                            buy(store)
+                            Text("Renews until cancelled in Settings › Apple Account › Subscriptions. Cancel at least 24 hours before the end of a period to avoid the next charge.")
+                                .sipText(.caption).foregroundStyle(.white)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        HStack(spacing: SipSpace.s) {
+                            Button("Restore purchases") { Task { await store.restore() } }.minTapTarget()
+                            Text("·").accessibilityHidden(true)
+                            Link("Terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!).minTapTarget()
+                            Text("·").accessibilityHidden(true)
+                            Link("Privacy", destination: URL(string: "https://example.com/sip/privacy")!).minTapTarget()
+                        }
+                        .sipText(.caption)
+                        .foregroundStyle(.white)
                     }
-                }
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, SipSpace.xl)
-                .padding(.top, SipSpace.s)
-                Spacer(minLength: SipSpace.xl)
-            // One scroll view: a pinned footer taller than the space left squeezed its text (audit, U4).
-            VStack(spacing: SipSpace.m) {
-                if store.hasPlus {
-                    owned(store)
-                } else {
-                    Text("Logging, reminders and the coral reef stay free.").sipText(.footnote).foregroundStyle(.white)
-                        .multilineTextAlignment(.center)
-                    plans(store)
-                    stateLine.foregroundStyle(.white)
-                    buy(store)
-                    Text("Renews until cancelled in Settings › Apple Account › Subscriptions. Cancel at least 24 hours before the end of a period to avoid the next charge.")
-                        .sipText(.caption).foregroundStyle(.white)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                HStack(spacing: SipSpace.s) {
-                    Button("Restore purchases") { Task { await store.restore() } }.minTapTarget()
-                    Text("·").accessibilityHidden(true)
-                    Link("Terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!).minTapTarget()
-                    Text("·").accessibilityHidden(true)
-                    Link("Privacy", destination: URL(string: "https://example.com/sip/privacy")!).minTapTarget()
-                }
-                .sipText(.caption)
-                .foregroundStyle(.white)
-            }
-            .padding(.horizontal, SipSpace.margin)
-            .padding(.bottom, SipSpace.l)
+                    .padding(.horizontal, SipSpace.margin)
+                    .padding(.bottom, SipSpace.l)
                 }
                 .frame(minHeight: page.size.height)
             }
@@ -609,12 +609,12 @@ struct PlusPaywallView: View {
                     if on { Image(systemName: "checkmark.circle.fill").font(.title3).accessibilityHidden(true) }
                 }
                 .frame(minHeight: 24)
-                Text(product.displayPrice).sipText(SipTextStyle(size: 28, weight: .heavy, relativeTo: .title2)).monospacedDigit()
+                Text(product.displayPrice).sipText(SipTextStyle(size: 26, weight: .heavy, relativeTo: .title2)).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.6)
                 if let line { Text(line).sipText(.caption).padding(.top, 2) }
             }
             .foregroundStyle(.white)
-            .padding(16).frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+            .padding(.horizontal, 16).padding(.vertical, 13).frame(maxWidth: .infinity, alignment: .topLeading)
             // Clear glass over the veil, as S0801 draws it; white text on it measured with the probe (U-08).
             .background(.white.opacity(on ? 0.14 : 0.08), in: .rect(cornerRadius: 22))
             .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(on ? 1 : 0.35), lineWidth: on ? 2 : 1))
