@@ -89,6 +89,154 @@ struct SettingsView: View {
     }
 }
 
+// MARK: - The pack's settings row (TU7c.G), shared by the 07 sub-screens
+
+extension Font {
+    /// The row title: the rowTitle role (16 semibold rounded) on the callout text style, so it follows Dynamic Type
+    /// as a system style (the audit flags `sipText` sizes as partially supported).
+    static let settingTitle = Font.system(.callout, design: .rounded, weight: .semibold)
+    static let settingDetail = Font.system(.footnote, design: .rounded, weight: .medium)
+    static let settingValue = Font.system(.subheadline, design: .rounded, weight: .medium)
+}
+
+/// A row label: an optional tinted icon tile, the semibold title and an optional grey subline.
+struct SettingLabel: View {
+    var symbol: String?
+    var tint: Color = SipColor.action
+    let title: String
+    var subtitle: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        HStack(spacing: SipSpace.m) {
+            // The decorative icon gives its width to the text at accessibility sizes, as in `SipRow`.
+            if let symbol, !typeSize.isAccessibilitySize { IconTile(symbol: symbol, accent: tint) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.settingTitle).foregroundStyle(SipColor.textPrimary)
+                if let subtitle { Text(subtitle).font(.settingDetail).foregroundStyle(SipColor.textSecondary) }
+            }
+            // Wraps beside a switch or value at large text instead of being cut off.
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// The grey value at the trailing edge of a row.
+struct SettingValue: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(.settingValue).foregroundStyle(SipColor.textSecondary).multilineTextAlignment(.trailing)
+    }
+}
+
+/// The light disclosure chevron the pack draws on rows that open something.
+struct SettingChevron: View {
+    var body: some View {
+        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color(uiColor: .tertiaryLabel))
+            .accessibilityHidden(true)
+    }
+}
+
+/// A switch row: the pack's label and its green switch.
+struct SettingToggle: View {
+    let title: String
+    var symbol: String?
+    var tint: Color = SipColor.action
+    var subtitle: String?
+    @Binding var isOn: Bool
+
+    init(_ title: String, symbol: String? = nil, tint: Color = SipColor.action, subtitle: String? = nil, isOn: Binding<Bool>) {
+        self.title = title
+        self.symbol = symbol
+        self.tint = tint
+        self.subtitle = subtitle
+        _isOn = isOn
+    }
+
+    var body: some View {
+        Toggle(isOn: $isOn) { SettingLabel(symbol: symbol, tint: tint, title: title, subtitle: subtitle) }
+            .tint(SipColor.success)
+    }
+}
+
+/// A choice row: grey value and chevron, the options in a menu (no gesture, U-07).
+struct SettingPicker<Value: Hashable, Options: View>: View {
+    let title: String
+    let value: String
+    @Binding var selection: Value
+    @ViewBuilder let options: Options
+
+    var body: some View {
+        Menu {
+            Picker(title, selection: $selection) { options }
+        } label: {
+            HStack {
+                SettingLabel(title: title)
+                Spacer(minLength: SipSpace.s)
+                SettingValue(value)
+                SettingChevron()
+            }
+            .contentShape(.rect)
+        }
+        .accessibilityValue(value)
+    }
+}
+
+/// The pack's compact stepper: a grey pill with minus in ink and plus in Sip Blue, 44 pt tall to tap.
+struct CompactStepper: View {
+    let label: String
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    var step = 1
+    var spoken: (Int) -> String = { "\($0)" }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            button("minus", -step, SipColor.textPrimary)
+            button("plus", step, SipColor.link)
+        }
+        .padding(.horizontal, 2)
+        .background { Capsule().fill(SipColor.textPrimary.opacity(0.07)).frame(height: 30) }
+        .sensoryFeedback(.selection, trigger: value)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(spoken(value))
+        .accessibilityAdjustableAction { direction in change(direction == .increment ? step : -step) }
+    }
+
+    private func button(_ symbol: String, _ delta: Int, _ colour: Color) -> some View {
+        let enabled = range.contains(value + delta)
+        return Button { withAnimation(SipMotion.tap) { change(delta) } } label: {
+            Image(systemName: symbol).font(.subheadline.weight(.semibold))
+                .foregroundStyle(colour.opacity(enabled ? 1 : 0.3))
+                .frame(width: 32, height: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.borderless)
+        .buttonRepeatBehavior(.enabled)
+        .disabled(!enabled)
+    }
+
+    private func change(_ delta: Int) { value = min(max(value + delta, range.lowerBound), range.upperBound) }
+}
+
+extension View {
+    /// The pack's row rhythm: the content sets the height (44 pt at least, 54 with an icon tile), with no list inset
+    /// above or below it.
+    /// `vertical` is smaller on rows whose control is already 44 pt tall (the compact stepper).
+    func settingRow(vertical: CGFloat = 9) -> some View {
+        padding(.vertical, vertical).frame(minHeight: 44)
+            .listRowInsets(EdgeInsets(top: 0, leading: SipSpace.l, bottom: 0, trailing: SipSpace.l))
+    }
+
+    /// The pack's list rhythm for these rows: compact section gaps, and rows as short as 44 pt.
+    func settingList() -> some View {
+        listSectionSpacing(.compact).environment(\.defaultMinListRowHeight, 44)
+    }
+}
+
 /// 37 Units: volume, progress style and the day start. Changing the day start re-buckets history.
 struct UnitsView: View {
     @Environment(AppModel.self) private var model
@@ -97,7 +245,7 @@ struct UnitsView: View {
         Form {
             Section(plain: "Volume") {
                 Picker("Volume", selection: Binding(get: { model.unit }, set: { v in model.updateProfile { $0.volumeUnit = v } })) {
-                    ForEach(VolumeUnit.allCases) { Text($0.displayName).tag($0) }
+                    ForEach(VolumeUnit.allCases) { Text($0.displayName).font(.settingTitle).tag($0) }
                 }
                 .pickerStyle(.inline)
                 .labelsHidden()
@@ -116,6 +264,7 @@ struct UnitsView: View {
         }
         .navigationTitle("Units")
         .plainList()
+        .settingList()
         .accessibilityIdentifier("screen.37")
     }
 }
@@ -127,13 +276,16 @@ struct ShortcutsView: View {
             Section {
                 ForEach(["Log a glass in Sip", "Log a coffee in Sip", "How much water have I had in Sip", "Pause nudges in Sip",
                          "Start run mode in Sip", "Open Pour in Sip", "Scan a bottle in Sip", "Undo last drink in Sip"], id: \.self) {
-                    Label("\u{201C}\($0)\u{201D}", systemImage: "mic.fill").font(SipFont.row)
+                    SettingLabel(symbol: "mic.fill", tint: SipColor.violet, title: $0).settingRow()
                 }
             } header: { ListNote("Say to Siri", header: true) }
             Section {
-                SipRow(symbol: "drop.fill", title: "Add a glass", subtitle: "Logs 250 ml without opening Sip")
-                SipRow(symbol: "iphone.gen3.radiowaves.left.and.right", title: "Open Pour", subtitle: "Tilt to pour")
-                SipRow(symbol: "camera.viewfinder", title: "Scan a bottle", subtitle: "Measure what you drank")
+                Group {
+                    SettingLabel(symbol: "drop.fill", title: "Add a glass", subtitle: "Logs 250 ml without opening Sip")
+                    SettingLabel(symbol: "iphone.gen3.radiowaves.left.and.right", title: "Open Pour", subtitle: "Tilt to pour")
+                    SettingLabel(symbol: "camera.viewfinder", title: "Scan a bottle", subtitle: "Measure what you drank")
+                }
+                .settingRow()
             } header: {
                 ListNote("Action button", header: true)
             } footer: {
@@ -154,6 +306,7 @@ struct ShortcutsView: View {
         }
         .navigationTitle("Shortcuts")
         .plainList()
+        .settingList()
         .accessibilityIdentifier("screen.38")
     }
 }
@@ -167,12 +320,16 @@ struct PrivacyDataView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Write water to Health", isOn: Binding(get: { model.profile.healthWrite }, set: { on in
-                    if on { model.moment = .connectHealth } else { model.updateProfile { $0.healthWrite = false } }
-                }))
-                Toggle("iCloud sync", isOn: Binding(get: { model.profile.iCloudSync }, set: { on in model.updateProfile { $0.iCloudSync = on } }))
-                    .disabled(!SharedStore.cloudKitSigned)
-                Toggle("Share with my duo", isOn: Binding(get: { model.profile.shareWithDuo }, set: { on in model.updateProfile { $0.shareWithDuo = on } }))
+                Group {
+                    SettingToggle("Write water to Health", symbol: "heart.fill", tint: SipColor.coral, isOn: Binding(get: { model.profile.healthWrite }, set: { on in
+                        if on { model.moment = .connectHealth } else { model.updateProfile { $0.healthWrite = false } }
+                    }))
+                    SettingToggle("iCloud sync", symbol: "icloud.fill", isOn: Binding(get: { model.profile.iCloudSync }, set: { on in model.updateProfile { $0.iCloudSync = on } }))
+                        .disabled(!SharedStore.cloudKitSigned)
+                    SettingToggle("Share with my duo", symbol: "person.2.fill", tint: SipColor.success,
+                                  isOn: Binding(get: { model.profile.shareWithDuo }, set: { on in model.updateProfile { $0.shareWithDuo = on } }))
+                }
+                .settingRow()
             } footer: {
                 ListNote("iCloud sync takes effect the next time Sip opens. Your duo sees your daily percent and streak only.")
             }
@@ -180,18 +337,22 @@ struct PrivacyDataView: View {
                 Section { Label("iCloud did not open: \(error). Drinks stay on this iPhone.", systemImage: "exclamationmark.icloud") }
             }
             Section(plain: "Your data") {
-                LabeledContent("Drinks", value: model.entries.count.formatted())
-                LabeledContent("Storage used", value: model.storeSizeText)
-                Button("Export everything (CSV)") { exportURL = model.exportCSV() }
-                if let exportURL { ShareLink("Share export", item: exportURL) }
-                NavigationLink("Privacy at a glance", value: Route.privacyGlance)
+                Group {
+                    LabeledContent { SettingValue(model.entries.count.formatted()) } label: { SettingLabel(title: "Drinks") }
+                    LabeledContent { SettingValue(model.storeSizeText) } label: { SettingLabel(title: "Storage used") }
+                    Button { exportURL = model.exportCSV() } label: { Text("Export everything (CSV)").font(.settingTitle).foregroundStyle(SipColor.link) }
+                    if let exportURL { ShareLink(item: exportURL) { Text("Share export").font(.settingTitle).foregroundStyle(SipColor.link) } }
+                    NavigationLink(value: Route.privacyGlance) { SettingLabel(title: "Privacy at a glance") }
+                }
+                .settingRow()
             }
             Section {
-                Button("Delete all my data", role: .destructive) { showDelete = true }
+                Button(role: .destructive) { showDelete = true } label: { Text("Delete all my data").font(.settingTitle) }.settingRow()
             }
         }
         .navigationTitle("Privacy and data")
         .plainList()
+        .settingList()
         .sheet(isPresented: $showDelete) { DeleteAllSheet() }
         .accessibilityIdentifier("screen.39")
     }
@@ -249,29 +410,44 @@ struct HelpView: View {
     var body: some View {
         List {
             Section {
-                Button("Replay the tour") { model.updateProfile { $0.onboardingDone = false; $0.onboardingStep = 1 } }
-                DisclosureGroup("How the reef grows") {
-                    Text("Each glass of 100 ml or more adds a fish for the day. Each goal day grows coral, and a new colony appears every 5 goal days. Rare fish visit on streak days. Nothing is ever taken away.")
-                        .font(SipFont.body)
+                Group {
+                    Button { model.updateProfile { $0.onboardingDone = false; $0.onboardingStep = 1 } } label: { linkText("Replay the tour") }
+                    DisclosureGroup("How the reef grows") {
+                        Text("Each glass of 100 ml or more adds a fish for the day. Each goal day grows coral, and a new colony appears every 5 goal days. Rare fish visit on streak days. Nothing is ever taken away.")
+                            .font(SipFont.body)
+                    }
                 }
+                .settingRow()
             }
             Section(plain: "Questions") {
-                faq("Why is my goal 2,500 ml?", "It comes from your weight, activity and climate. See How your goal works for each line.")
-                faq("Does coffee count?", "Yes, at 80% by default. You can change any drink in Drinks and cups.")
-                faq("What does my duo see?", "Your daily percent and streak. Never what you drink.")
-                faq("Can I use Sip without an account?", "Yes. Sip works fully on your phone. iCloud sync is optional.")
+                Group {
+                    faq("Why is my goal 2,500 ml?", "It comes from your weight, activity and climate. See How your goal works for each line.")
+                    faq("Does coffee count?", "Yes, at 80% by default. You can change any drink in Drinks and cups.")
+                    faq("What does my duo see?", "Your daily percent and streak. Never what you drink.")
+                    faq("Can I use Sip without an account?", "Yes. Sip works fully on your phone. iCloud sync is optional.")
+                }
+                .settingRow()
             }
             Section {
-                Button("Send feedback") { feedback = FeedbackItem(image: Self.snapshot()) }
-                Button("Rate Sip") { requestReview() }
+                Group {
+                    Button { feedback = FeedbackItem(image: Self.snapshot()) } label: { linkText("Send feedback") }
+                    Button { requestReview() } label: { linkText("Rate Sip") }
+                }
+                .settingRow()
             } footer: {
                 ListNote("Shake your iPhone anywhere in Sip to send feedback with a screenshot. Nothing is sent without you choosing where.")
             }
         }
         .navigationTitle("Help")
         .plainList()
+        .settingList()
+        .disclosureGroupStyle(HelpDisclosureStyle())
         .sheet(item: $feedback) { item in FeedbackComposer(image: item.image) }
         .accessibilityIdentifier("screen.40")
+    }
+
+    private func linkText(_ title: String) -> some View {
+        Text(title).font(.settingTitle).foregroundStyle(SipColor.link).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
     }
 
     private func faq(_ q: String, _ a: String) -> some View {
@@ -281,6 +457,25 @@ struct HelpView: View {
     @MainActor static func snapshot() -> UIImage? {
         guard let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first?.keyWindow else { return nil }
         return UIGraphicsImageRenderer(bounds: window.bounds).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: false) }
+    }
+}
+
+/// The pack's question row: a semibold title and a light chevron that turns down while the answer shows.
+private struct HelpDisclosureStyle: DisclosureGroupStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: SipSpace.s) {
+            Button { withAnimation(SipMotion.tap) { configuration.isExpanded.toggle() } } label: {
+                HStack {
+                    configuration.label.font(.settingTitle).foregroundStyle(SipColor.textPrimary)
+                    Spacer(minLength: SipSpace.s)
+                    SettingChevron().rotationEffect(.degrees(configuration.isExpanded ? 90 : 0))
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(configuration.isExpanded ? "Expanded" : "Collapsed")
+            if configuration.isExpanded { configuration.content }
+        }
     }
 }
 
@@ -349,18 +544,34 @@ struct PrivacyGlanceView: View {
     var body: some View {
         List {
             ForEach(PrivacyInventory.facts(iCloudSync: model.profile.iCloudSync, shareWithDuo: model.profile.shareWithDuo)) { fact in
-                SipRow(symbol: fact.symbol, title: fact.title, subtitle: fact.detail)
+                SettingLabel(symbol: fact.symbol, tint: Self.tint(fact.symbol), title: fact.title, subtitle: fact.detail).settingRow()
             }
             Section {
-                NavigationLink("See all my data", value: Route.privacy)
-                Link("Privacy policy", destination: URL(string: "https://example.com/sip/privacy")!)
+                Group {
+                    NavigationLink(value: Route.privacy) { SettingLabel(title: "See all my data") }
+                    Link(destination: URL(string: "https://example.com/sip/privacy")!) { Text("Privacy policy").font(.settingTitle).foregroundStyle(SipColor.link) }
+                }
+                .settingRow()
             } footer: {
                 ListNote("The privacy policy link is a placeholder until the owner publishes the real page.")
             }
         }
         .navigationTitle("Privacy at a glance")
         .plainList()
+        .settingList()
         .accessibilityIdentifier("screen.72")
+    }
+
+    /// The pack's tile colour per fact.
+    static func tint(_ symbol: String) -> Color {
+        switch symbol {
+        case "heart.fill": SipColor.coral
+        case "person.2.fill": SipColor.success
+        case "camera.fill": SipColor.violet
+        case "location.fill": SipColor.teal
+        case "hand.raised.fill": SipColor.warmth
+        default: SipColor.action
+        }
     }
 }
 

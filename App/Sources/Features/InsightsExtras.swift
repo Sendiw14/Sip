@@ -107,33 +107,47 @@ struct RhythmView: View {
         List {
             Section {
                 ForEach(Array(plan.enumerated()), id: \.offset) { _, nudge in
-                    HStack(alignment: .firstTextBaseline, spacing: SipSpace.m) {
-                        Text(clock(nudge.minuteOfDay)).font(SipFont.row.monospacedDigit()).lineLimit(1).fixedSize().frame(minWidth: 92, alignment: .leading)
-                            .foregroundStyle(nudge.minuteOfDay < model.minuteOfDay ? SipColor.textSecondary : SipColor.textPrimary)
-                        VStack(alignment: .leading) {
-                            Text(nudge.reason.isEmpty ? "Steady sip" : nudge.reason).font(SipFont.headline)
-                            Text(nudge.held ? "No nudge, it waits quietly" : model.fmt(nudge.suggestedML))
-                                .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-                        }
+                    let reason = nudge.reason.isEmpty ? "Steady sip" : nudge.reason
+                    let icon = Self.icon(reason, held: nudge.held)
+                    HStack(spacing: SipSpace.s) {
+                        SettingLabel(symbol: icon.symbol, tint: icon.tint, title: reason,
+                                     subtitle: clock(nudge.minuteOfDay) + (nudge.held ? " · No nudge, it waits quietly" : ""))
+                        Spacer(minLength: SipSpace.s)
+                        if !nudge.held { SettingValue(model.fmt(nudge.suggestedML)) }
                     }
                     .accessibilityElement(children: .combine)
+                    .settingRow()
                 }
             } header: {
-                ListNote("Nudges planned around your day, workouts and the weather", header: true)
+                ListNote("Nudges planned around your day, workouts and the weather.")
             }
             Section {
-                Text("Quiet after \(clock(model.profile.reminders.quietFromMinutes)) for better sleep")
-                Toggle("Quiet during meetings and Focus", isOn: Binding(get: { model.profile.reminders.quietInMeetings },
-                                                                         set: { v in model.updateProfile { $0.reminders.quietInMeetings = v } }))
-                Toggle("Adapt to heat and workouts", isOn: Binding(get: { model.profile.reminders.adaptToHeat },
-                                                                    set: { v in model.updateProfile { $0.reminders.adaptToHeat = v } }))
+                Group {
+                    // A statement, not a switch: quiet hours are set in Nudge limits (D-102).
+                    SettingLabel(title: "Quiet after \(clock(model.profile.reminders.quietFromMinutes)) for better sleep")
+                    SettingToggle("Quiet during meetings and Focus", isOn: Binding(get: { model.profile.reminders.quietInMeetings },
+                                                                                set: { v in model.updateProfile { $0.reminders.quietInMeetings = v } }))
+                    SettingToggle("Adapt to heat and workouts", isOn: Binding(get: { model.profile.reminders.adaptToHeat },
+                                                                           set: { v in model.updateProfile { $0.reminders.adaptToHeat = v } }))
+                }
+                .settingRow()
             } footer: {
                 ListNote("Meetings are held quietly when Focus is on. Sip does not read your calendar.")
             }
         }
         .navigationTitle("Rhythm")
         .plainList()
+        .settingList()
         .accessibilityIdentifier("screen.20")
+    }
+
+    /// The pack's tile per kind of nudge.
+    static func icon(_ reason: String, held: Bool) -> (symbol: String, tint: Color) {
+        if held { return ("calendar", SipColor.textSecondary) }
+        if reason.hasPrefix("Wake") { return ("sunrise.fill", SipColor.warmth) }
+        if reason.hasPrefix("Last") { return ("moon.fill", SipColor.violet) }
+        if reason.contains("run") || reason.contains("workout") || reason == "Recovery" { return ("figure.run", SipColor.coral) }
+        return ("drop.fill", SipColor.action)
     }
 }
 
