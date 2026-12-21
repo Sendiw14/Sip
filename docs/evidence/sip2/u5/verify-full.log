@@ -1,35 +1,11 @@
 == xcodegen
 == SipCore swift test
 == SipTests
-FAILED: xcodebuild test -scheme Sip -destination id=5BA0174D-5F4A-41B6-9960-2DB9CABAC579 -derivedDataPath build/DerivedData -only-testing:SipTests  (see build/verify-full.log)
-    cd /Users/sendiwkithnada/Documents/Sip
-    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/sendiwkithnada/Documents/Sip/build/DerivedData/Build/Products/Debug-iphonesimulator/Sip.app/Watch/SipWatch.app -signing-cert - -info-plist-path /Users/sendiwkithnada/Documents/Sip/build/DerivedData/Build/Products/Debug-iphonesimulator/Sip.app/Info.plist
-
-ValidateEmbeddedBinary /Users/sendiwkithnada/Documents/Sip/build/DerivedData/Build/Products/Debug-iphonesimulator/Sip.app/PlugIns/SipWidgets.appex (in target 'Sip' from project 'Sip')
-    cd /Users/sendiwkithnada/Documents/Sip
-    /Applications/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/sendiwkithnada/Documents/Sip/build/DerivedData/Build/Products/Debug-iphonesimulator/Sip.app/PlugIns/SipWidgets.appex -signing-cert - -info-plist-path /Users/sendiwkithnada/Documents/Sip/build/DerivedData/Build/Products/Debug-iphonesimulator/Sip.app/Info.plist
-
-PruneExplicitPrecompiledModules /Users/sendiwkithnada/Documents/Sip/build/DerivedData/SDKExplicitPrecompiledModules
-
-PruneExplicitPrecompiledModules /Users/sendiwkithnada/Documents/Sip/build/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules
-
-PruneExplicitPrecompiledModules /Users/sendiwkithnada/Documents/Sip/build/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
-
-
-
-*** If you believe this error represents a bug, please attach the result bundle at /Users/sendiwkithnada/Documents/Sip/build/DerivedData/Logs/Test/Test-Sip-2026.12.21_21-01-04-+0530.xcresult
-
-2026-12-21 21:10:07.583 xcodebuild[93317:7623495] [MT] IDETestOperationsObserverDebug: 532.289 elapsed -- Testing started completed.
-2026-12-21 21:10:07.583 xcodebuild[93317:7623495] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
-2026-12-21 21:10:07.583 xcodebuild[93317:7623495] [MT] IDETestOperationsObserverDebug: 532.289 sec, +532.289 sec -- end
-
-Test session results, code coverage, and logs:
-	/Users/sendiwkithnada/Documents/Sip/build/DerivedData/Logs/Test/Test-Sip-2026.12.21_21-01-04-+0530.xcresult
-
-Testing failed:
-	Sip (93974) encountered an error (The test runner hung before establishing connection.)
-
-** TEST FAILED **
-
-Testing started
-verify exit 1
+== SipWatch build
+== SipUITests
+== accessibility audit (ratchet)
+audit issues: 92 (limit 92)
+== design pack
+== evidence
+verify full: passed
+verify exit 0
