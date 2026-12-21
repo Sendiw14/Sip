@@ -1,0 +1,20 @@
+{
+  "boxes" : [
+    {
+      "h" : 30,
+      "label" : "Lagoon · Level 4 · 6 fish",
+      "w" : 198.66666666666666,
+      "x" : 16,
+      "y" : 67
+    },
+    {
+      "h" : 30,
+      "label" : "Sea Turtle · 2 goal days away",
+      "w" : 241,
+      "x" : 16,
+      "y" : 266
+    }
+  ],
+  "page" : "u7-S0501-day",
+  "scale" : 3
+}

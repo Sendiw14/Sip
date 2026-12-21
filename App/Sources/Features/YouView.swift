@@ -130,7 +130,9 @@ struct YouView: View {
     }
 
     private var stats: some View {
-        HStack(spacing: SipSpace.s) {
+        // At accessibility sizes three cards in a row break words letter by letter, so they stack (TU7.03).
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: SipSpace.s)) : AnyLayout(HStackLayout(spacing: SipSpace.s))
+        return layout {
             stat("flame.fill", SipColor.warmth, "\(model.streak)", "day streak")
             stat("fish.fill", SipColor.action, "\(model.reef.foundIDs.count) of \(ReefCatalog.species.count)", "species")
             stat("circle.fill", SipColor.violet, "\(model.pearlKeys.count)", "pearls")

@@ -5,6 +5,7 @@ import SwiftUI
 /// 06 Insights and 79 first-day state. Every figure comes from the ledger (C-02).
 struct InsightsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var period: Period = .week
     @State private var query = ""
     @State private var scope: SearchResults.Scope = .week
@@ -89,14 +90,17 @@ struct InsightsView: View {
             }
             .pickerStyle(.segmented)
 
-            HStack(alignment: .bottom) {
+            // At accessibility sizes the change chip goes under the average, so the number never wraps (TU7.03).
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: SipSpace.s))
+                : AnyLayout(HStackLayout(alignment: .bottom))
+            layout {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Daily average").sipText(.footnote).foregroundStyle(SipColor.textSecondary)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         // Follows the unit setting (4.4): "2.3 L", "81 oz", "10.1 cups".
                         let average = model.fmtLong(summary.averageML).split(separator: " ", maxSplits: 1).map(String.init)
                         Text(average.first ?? "")
-                            .sipText(.statHero).foregroundStyle(SipColor.textPrimary)
+                            .sipText(.statHero).foregroundStyle(SipColor.textPrimary).lineLimit(1).minimumScaleFactor(0.5)
                             .contentTransition(.numericText(value: Double(summary.averageML)))
                             .animation(reduceMotion ? nil : SipMotion.rise, value: summary.averageML)
                         Text(average.count > 1 ? average[1] : "").sipText(.heroUnit).foregroundStyle(SipColor.textPrimary)
