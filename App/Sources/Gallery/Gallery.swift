@@ -118,6 +118,8 @@ enum Gallery {
     static let page: String? = UserDefaults.standard.string(forKey: "SipGallery")
     /// S0903: Privacy and data opens with its delete sheet up (the sheet is presented from there, not from Today).
     static var opensDeleteSheet: Bool { UserDefaults.standard.string(forKey: "SipFixture") == "S0903" }
+    /// S0106 draws the signed-in state; the simulator is not signed in to iCloud, so the Gallery says it is.
+    static var cloudPreview: String? { UserDefaults.standard.string(forKey: "SipFixture") == "S0106" ? "Signed in to iCloud." : nil }
 
     /// S0503 is a Gallery entry; the tapped-fish still (M-10 evidence) is `-SipReefStill tag` on S0501, since the
     /// Gallery holds only screens.json ids.
@@ -141,7 +143,9 @@ enum Gallery {
         switch entry.show {
         case .tab(let tab): model.selectedTab = tab
         case .moment(let moment): model.moment = moment
-        case .onboarding(let step): model.updateProfile { $0.onboardingStep = step }
+        case .onboarding(let step):
+            // S0104 draws Apple Health already allowed.
+            model.updateProfile { $0.onboardingStep = step; if step == 3 { $0.healthWrite = true } }
         case .toast: model.toast = Toast(message: "250 ml water logged", entryID: model.todayEntries.last?.id)
         case .celebration: model.celebration = Celebration(reachedAt: model.now, countedML: model.goalML, streak: 12)
         case .search: model.selectedTab = .insights; model.searchActive = true
