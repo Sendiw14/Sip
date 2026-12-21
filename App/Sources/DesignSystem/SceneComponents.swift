@@ -392,3 +392,63 @@ struct SheetScaffold<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
+
+/// The second button on a scene page: white text on dark glass (S0405, S0406).
+struct GlassCapsuleButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .sipText(.button)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: SipSize.primaryButtonHeight)
+            .padding(.horizontal, SipSpace.l)
+            .sipGlass(.dark, in: .rect(cornerRadius: SipRadius.primaryButton))
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(SipMotion.tap, value: configuration.isPressed)
+            .contentShape(.rect)
+    }
+}
+
+extension ButtonStyle where Self == GlassCapsuleButtonStyle {
+    static var sipGlassDark: GlassCapsuleButtonStyle { GlassCapsuleButtonStyle() }
+}
+
+/// Scene-tier story pages (S0405 to S0407): the reef underwater behind white text, with a veil at the top and
+/// bottom so the text stays legible (U-08). Uses its own world with up to three of the person's found species.
+struct StoryBackdrop: View {
+    @Environment(AppModel.self) private var model
+    var camera: SceneCamera = .dive(0.7)
+    @State private var world = ReefWorld.fromLaunchArguments()
+
+    var body: some View {
+        ZStack {
+            SceneView(camera: camera, lighting: .day, corals: 4)
+            LinearGradient(stops: [.init(color: Color(hex: 0x0B2A6B).opacity(0.6), location: 0),
+                                   .init(color: Color(hex: 0x0B2A6B).opacity(0.2), location: 0.55),
+                                   .init(color: Color(hex: 0x0B2A6B).opacity(0.55), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+        }
+        .environment(world)
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+        .onAppear { world.sync(fishCount: min(3, model.reef.foundIDs.count), foundIDs: model.reef.foundIDs) }
+    }
+}
+
+/// A caption and a value on dark glass (S0406, S0407).
+struct GlassStat: View {
+    let title: String
+    let value: String
+    var recipe: SipGlass = .dark
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).sipText(.caption).opacity(0.9)
+            Text(value).sipText(.statValue).lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .foregroundStyle(recipe == .dark ? Color.white : SipColor.ink)
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .sipGlass(recipe, in: .rect(cornerRadius: 18))
+        .accessibilityElement(children: .combine)
+    }
+}

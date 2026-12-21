@@ -25,7 +25,7 @@ struct MomentRouter: ViewModifier {
         case .safety: TooMuchWaterView()
         case .streakRisk: StreakRiskView()
         case .splash: SplashReceivedView().presentationDetents([.medium, .large])
-        case .recap: NavigationStack { WeeklyRecapView().sipRoutes() }
+        case .recap: NavigationStack { WeeklyRecapView(closes: true).sipRoutes() }
         case .energy: NavigationStack { EnergyCheckInView().sipRoutes() }
         case .connectHealth: ConnectHealthView()
         default: EmptyView()
