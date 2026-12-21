@@ -48,14 +48,17 @@ struct ReefView: View {
                         .accessibilityValue("\(world.flock.creatures.count) creatures")
                         .accessibilityIdentifier("08.scene")
                     if let ghost = ghostArt(reef) {
-                        // The next visitor waits as a faint silhouette, as S0501 draws the Sea Turtle `[Figma2]`.
-                        ZStack {
-                            ForEach(ArtStore.shared.layers(of: ghost, width: 96 * k, scale: displayScale), id: \.0) { $0.1 }
-                        }
-                        .opacity(0.26 * (shown ? 1 : 0))
-                        .offset(x: 18 * size.width / 402, y: 296 * k)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
+                        GhostVisitor(art: ghost, progress: ghostProgress(reef), width: 96 * k, scale: displayScale,
+                                     still: world.fixedTime != nil)
+                            .opacity(shown ? 1 : 0)
+                            .offset(x: 18 * size.width / 402, y: 296 * k)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                    if model.entries.isEmpty || (model.fishToday == 0 && model.todayEntries.isEmpty && reef.corals <= 1) {
+                        Egg(width: 46 * size.width / 402)
+                            .position(x: size.width / 2, y: 531 * k)
+                            .opacity(shown ? 1 : 0)
                     }
                     if let tag { tagView(tag, size: size) }
                     chrome(reef, size: size, k: k)
@@ -82,6 +85,8 @@ struct ReefView: View {
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.5), trigger: arrivals)
         .sensoryFeedback(.impact(weight: .light), trigger: scatters)
         .sensoryFeedback(.selection, trigger: tag?.id)
+        // M-11: the success pattern when a visitor is earned and swims in.
+        .sensoryFeedback(.success, trigger: model.reef.foundIDs.count)
         .task(id: tag) {
             guard tag != nil, world.fixedTime == nil else { return }
             try? await Task.sleep(for: .seconds(ReefFlock.holdSeconds))
@@ -282,6 +287,12 @@ struct ReefView: View {
     private func chipText(_ reef: ReefState) -> String {
         asleep ? "Night reef · Level \(reef.level) · asleep"
                : "\(reef.levelName) · Level \(reef.level) · \(model.fishToday) fish"
+    }
+
+    /// How far the next visitor is along its rule, 0 to 1 (M-11).
+    private func ghostProgress(_ reef: ReefState) -> Double {
+        guard let next = reef.nextVisitor, next.target > 0 else { return 0 }
+        return min(1, max(0, Double(next.progress) / Double(next.target)))
     }
 
     /// The next visitor's art, when the pack has it (U-05: no invented species).
@@ -505,5 +516,71 @@ struct SpeciesDetail: View {
         .padding(SipSpace.xl)
         .presentationDetents([.medium])
         .accessibilityIdentifier("screen.G-05")
+    }
+}
+
+/// M-11: the next visitor glides on a slow path at 26 percent opacity with a 1.5 pt blur, sharper with each
+/// goal day toward arrival. Reduce Motion holds it still.
+private struct GhostVisitor: View {
+    let art: SpeciesArt
+    let progress: Double
+    let width: CGFloat
+    let scale: CGFloat
+    /// Gallery stills hold the glide so evidence repeats.
+    var still = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || still)) { timeline in
+            let t = reduceMotion || still ? 0 : timeline.date.timeIntervalSinceReferenceDate
+            ZStack {
+                ForEach(ArtStore.shared.layers(of: art, width: width, scale: scale), id: \.0) { $0.1 }
+            }
+            // Faint until the last goal days, as S0501 draws it two days away `[derived]`.
+            .blur(radius: 1.5 * (1 - progress * progress))
+            .opacity(0.26 + 0.34 * progress * progress)
+            .offset(x: 24 * sin(t / 11), y: 8 * sin(t / 7))
+        }
+    }
+}
+
+/// S0504: the egg that hatches the first fish at a quarter of the goal. Drawn as a shape: the pack has no egg
+/// art and it is not a species (D-44). It wobbles on a tap; under Reduce Motion it only ticks.
+private struct Egg: View {
+    let width: CGFloat
+    @State private var wobbles = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var shell: some View {
+        let colors: [Color] = [Color(hex: 0xFFE2A8), Color(hex: 0xF7A944), Color(hex: 0xE07B1F)]
+        let fill = RadialGradient(colors: colors, center: UnitPoint(x: 0.38, y: 0.32), startRadius: 1, endRadius: width * 0.8)
+        return Ellipse()
+            .fill(fill)
+            .frame(width: width, height: width * 1.3)
+            .shadow(color: Color(hex: 0xFFC46B).opacity(0.7), radius: width * 0.5)
+    }
+
+    var body: some View {
+        let a: Double = reduceMotion ? 0 : 1
+        return shell
+            .keyframeAnimator(initialValue: 0.0, trigger: wobbles) { egg, angle in
+                egg.rotationEffect(.degrees(angle), anchor: .bottom)
+            } keyframes: { _ in
+                KeyframeTrack(\.self) {
+                    SpringKeyframe(-9 * a, duration: 0.12)
+                    SpringKeyframe(7 * a, duration: 0.14)
+                    SpringKeyframe(-4 * a, duration: 0.14)
+                    SpringKeyframe(0, duration: 0.2)
+                }
+            }
+            .frame(width: 64, height: max(64, width * 1.3))
+            .contentShape(.rect)
+            .onTapGesture { wobbles += 1 }
+            .sensoryFeedback(.impact(weight: .light), trigger: wobbles)
+            .accessibilityElement()
+            .accessibilityLabel("Egg. Your first fish hatches at \(SipConfig.firstFishPercent.value) percent of today's goal.")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { wobbles += 1 }
+            .accessibilityIdentifier("80.egg")
     }
 }
