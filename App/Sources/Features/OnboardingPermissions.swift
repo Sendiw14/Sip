@@ -15,43 +15,43 @@ struct PermissionsPrimerView: View {
     var body: some View {
         VStack(spacing: 0) {
             OnboardingTopBar(onBack: onBack, index: 1)
-            ScrollView {
-                VStack(alignment: .leading, spacing: SipSpace.l) {
-                    OnboardingHeading(title: "Make your goal smarter.",
-                                      detail: "Turn on what helps. You can change these any time in You.")
-                    VStack(spacing: SipSpace.s) {
-                        permissionRow(symbol: "bell.badge.fill", tint: SipColor.link, title: "Smart reminders",
-                                      detail: "A nudge only when it helps, never in quiet hours.") {
-                            notificationControl
+            // S0104: the heading on the sky, the three cards in the water just above Continue.
+            OnboardingBottomScroll {
+                OnboardingHeading(title: "Make your goal\nsmarter.",
+                                  detail: "Turn on what helps. You can change these any time in You.")
+                    .padding(.horizontal, SipSpace.margin)
+                    .padding(.top, SipSpace.l)
+                Spacer(minLength: SipSpace.xxl)
+                VStack(spacing: SipSpace.m) {
+                    permissionRow(symbol: "bell.fill", tint: SipColor.link, title: "Smart reminders",
+                                  detail: "A nudge only when it helps, never in quiet hours") {
+                        notificationControl
+                    }
+                    permissionRow(symbol: "heart.fill", tint: SipColor.danger, title: "Apple Health",
+                                  detail: "Workouts adjust how much you need today") {
+                        if model.profile.healthWrite { onLabel } else {
+                            allowButton { model.moment = .connectHealth }
                         }
-                        permissionRow(symbol: "heart.fill", tint: SipColor.danger, title: "Apple Health",
-                                      detail: "Workouts adjust how much you need today.") {
-                            if model.profile.healthWrite { onLabel } else {
-                                allowButton { model.moment = .connectHealth }
-                            }
-                        }
-                        permissionRow(symbol: "sun.max.fill", tint: SipColor.warmth, title: "Local weather",
-                                      detail: "Hot days raise your goal a little.") {
-                            if model.profile.weatherOn, model.weather.status != .denied { onLabel } else if model.weather.status == .denied {
-                                Text("Off in Settings").sipText(.caption).foregroundStyle(SipColor.textSecondary)
-                            } else {
-                                allowButton {
-                                    Task {
-                                        await model.weather.requestPermission()
-                                        model.updateProfile { $0.weatherOn = true }
-                                        await model.weather.refresh(enabled: true)
-                                    }
+                    }
+                    permissionRow(symbol: "sun.max.fill", tint: SipColor.warmth, title: "Local weather",
+                                  detail: "Hot days raise your goal a little") {
+                        if model.profile.weatherOn, model.weather.status != .denied { onLabel } else if model.weather.status == .denied {
+                            Text("Off in Settings").sipText(.caption).foregroundStyle(SipColor.textSecondary)
+                        } else {
+                            allowButton {
+                                Task {
+                                    await model.weather.requestPermission()
+                                    model.updateProfile { $0.weatherOn = true }
+                                    await model.weather.refresh(enabled: true)
                                 }
                             }
                         }
                     }
-                    .environment(\.colorScheme, .light)
-                    .padding(.top, SipSpace.xxl)
                 }
+                .environment(\.colorScheme, .light)
+                .padding(.bottom, 26)
                 .padding(.horizontal, SipSpace.floatingMargin)
-                .padding(.top, SipSpace.l)
             }
-            .scrollBounceBehavior(.basedOnSize)
             OnboardingFooter(title: "Continue", id: "13.continue",
                              note: "Your data stays on your iPhone. Sip never sells it.", action: onNext)
         }
@@ -108,16 +108,16 @@ struct PermissionsPrimerView: View {
                     IconTile(symbol: symbol, accent: tint)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
-                    Text(detail).sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                    Text(title).sipText(.rowTitleSmall).foregroundStyle(SipColor.textPrimary)
+                    Text(detail).sipText(.caption).foregroundStyle(SipColor.textSecondary)
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: SipSpace.s)
             control().frame(minHeight: 44)
         }
-        .padding(.horizontal, 14).padding(.vertical, 10)
-        .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
+        .padding(.horizontal, 14).padding(.vertical, 13)
+        .sipGlass(.light, in: .rect(cornerRadius: SipRadius.glassCard))
     }
 }
 
@@ -134,16 +134,18 @@ struct PlanSummaryView: View {
         let firstFishML = goal * SipConfig.firstFishPercent.value / 100
         let r = model.profile.reminders
         let items: [(String, String, String)] = [
-            ("drop.fill", "\(goal.formatted()) ml a day", "\(goal / model.profile.glassML) glasses · from weight, activity and climate"),
+            ("drop.fill", "\(goal.formatted()) ml a day", "\(goal / model.profile.glassML) glasses, from weight, activity and climate"),
             ("bell.fill", "Reminders that fit your day", "Wake \(clock(r.wakeMinutes)), sleep \(clock(r.bedtimeMinutes))"),
-            ("fish.fill", "Your reef is ready", "First fish hatches at \(SipConfig.firstFishPercent.value)%"),
+            ("fish.fill", "Your reef is waiting", "First fish hatches at \(SipConfig.firstFishPercent.value) percent"),
         ]
         VStack(spacing: 0) {
             OnboardingTopBar(index: 3)
-            ScrollView {
+            // S0107: the plan on the sky, the egg waiting in the water just above the button.
+            OnboardingBottomScroll {
                 VStack(alignment: .leading, spacing: SipSpace.l) {
-                    Text("Your plan is ready").sipText(.largeTitle).foregroundStyle(SipColor.ink)
+                    Text("Your plan is ready").sipText(.pageTitle).foregroundStyle(SipColor.ink)
                         .accessibilityAddTraits(.isHeader)
+                        .padding(.horizontal, SipSpace.xs)
                     VStack(spacing: SipSpace.s) {
                         ForEach(Array(items.enumerated()), id: \.offset) { i, item in
                             HStack(spacing: SipSpace.m) {
@@ -158,28 +160,28 @@ struct PlanSummaryView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                                 Spacer(minLength: 0)
                             }
-                            .padding(.horizontal, 14).padding(.vertical, 12)
-                            .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
+                            .padding(.horizontal, 14).padding(.vertical, 13.5)
+                            .sipGlass(.light, in: .rect(cornerRadius: SipRadius.glassCard))
                             .accessibilityElement(children: .combine)
                             .opacity(shown >= i ? 1 : 0)
                             .offset(y: shown >= i || reduceMotion ? 0 : 12)
                         }
                     }
                     .environment(\.colorScheme, .light)
-                    VStack(spacing: SipSpace.m) {
-                        Egg(width: 40)
-                        Text("Your first fish hatches at \(firstFishML.formatted()) ml").sipText(.caption).foregroundStyle(SipColor.ink)
-                            .padding(.horizontal, 12).padding(.vertical, 6)
-                            .sipGlass(.lightSolid, in: .capsule)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, SipSpace.xxl)
                 }
                 .padding(.horizontal, SipSpace.floatingMargin)
-                .padding(.top, SipSpace.l)
+                .padding(.top, 10)
+                Spacer(minLength: SipSpace.xxl)
+                VStack(spacing: 33) {
+                    Egg(width: 44)
+                    Text("Your first fish hatches at \(firstFishML.formatted()) ml").sipText(.caption).foregroundStyle(SipColor.ink)
+                        .padding(.horizontal, 12).padding(.vertical, 6)
+                        .sipGlass(.light, in: .capsule)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 71)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            OnboardingFooter(title: "Log your first glass", id: "15.done", note: "General guidance, not medical advice.", action: onDone)
+            OnboardingFooter(title: "Log my first glass", id: "15.done", note: "General guidance, not medical advice.", action: onDone)
         }
         .accessibilityIdentifier("screen.15")
         .task {

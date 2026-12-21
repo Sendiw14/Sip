@@ -365,25 +365,28 @@ struct ConnectHealthView: View {
     @State private var result: HealthService.Status?
 
     var body: some View {
+        // S0105: icon tile, title, the request list on one soft card, then the two actions.
         ScrollView {
-            VStack(alignment: .leading, spacing: SipSpace.l) {
-                Image(systemName: "heart.fill").scaledFont(32).foregroundStyle(.white)
-                    .frame(width: 64, height: 64).background(SipColor.danger, in: .rect(cornerRadius: 16))
-                    .accessibilityHidden(true)
-                Text("Connect Apple Health").font(SipFont.largeTitle)
-                Text("Sip asks for exactly this:").font(SipFont.body).foregroundStyle(SipColor.textSecondary)
+            VStack(alignment: .leading, spacing: SipSpace.m) {
+                IconTile(symbol: "heart.fill", accent: SipColor.danger, size: 52)
+                    .padding(.bottom, SipSpace.xs)
+                Text("Connect Apple Health").sipText(.statValue).foregroundStyle(SipColor.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Sip asks for exactly this:").sipText(.body).foregroundStyle(SipColor.textSecondary)
                 VStack(spacing: 0) {
                     ForEach(PrivacyInventory.healthTypes(sleepOn: model.profile.sleepOn), id: \.name) { item in
                         HStack {
-                            Text(item.name).font(SipFont.row)
+                            Text(item.name).sipText(.body).foregroundStyle(SipColor.textSecondary)
                             Spacer()
-                            Text(item.access).font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+                            Text(item.access).sipText(.rowTitleSmall).foregroundStyle(SipColor.textPrimary)
                         }
-                        .padding(.vertical, SipSpace.m)
-                        Divider()
+                        .padding(.vertical, 13)
                     }
                 }
-                Text("Heart rate is never read.").font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+                .padding(.horizontal, SipSpace.l)
+                .padding(.vertical, SipSpace.xs)
+                .background(SipColor.cardSoft, in: .rect(cornerRadius: SipRadius.listCard))
+                Text("Heart rate is never read.").sipText(.footnote).foregroundStyle(SipColor.textSecondary)
                 if let result { statusLine(result) }
                 Button("Continue") {
                     Task {
@@ -397,9 +400,13 @@ struct ConnectHealthView: View {
                     }
                 }
                 .buttonStyle(.sipPrimary)
-                Button("Not now") { dismiss() }.frame(maxWidth: .infinity)
+                .padding(.top, SipSpace.s)
+                Button("Not now") { dismiss() }
+                    .sipText(.rowTitle)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
-            .padding(SipSpace.xl)
+            .padding(.horizontal, SipSpace.margin)
+            .padding(.top, SipSpace.xl)
         }
         .accessibilityIdentifier("screen.73")
     }
@@ -758,27 +765,36 @@ struct SyncChoiceView: View {
     var body: some View {
         VStack(spacing: 0) {
             OnboardingTopBar(onBack: onBack, index: 2)
-            ScrollView {
+            // S0106: the heading on the sky; the account line sits in a glass capsule in the water above the
+            // buttons, where the pack draws its chip, so it never lies bare across the waterline (A2-01).
+            OnboardingBottomScroll {
                 VStack(alignment: .leading, spacing: SipSpace.l) {
                     Image(systemName: "icloud.fill").font(.system(size: 30)).foregroundStyle(SipColor.action)
-                        .frame(width: 60, height: 60)
-                        .background(.white, in: .rect(cornerRadius: 16))
+                        .frame(width: 64, height: 64)
+                        .background(.white, in: .rect(cornerRadius: 18))
                         .accessibilityHidden(true)
-                    OnboardingHeading(title: "Keep your reef on all your devices",
+                    OnboardingHeading(title: "Keep your reef on\nall your devices",
                                       detail: "iCloud sync copies your drinks, reef and settings to your private iCloud. Only you can read it.")
-                    if let accountText {
-                        Text(accountText).sipText(.footnote).foregroundStyle(SipColor.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                 }
-                .padding(.horizontal, SipSpace.floatingMargin)
+                .padding(.horizontal, SipSpace.margin)
                 .padding(.top, SipSpace.l)
+                Spacer(minLength: SipSpace.xxl)
+                if let accountText {
+                    Label(accountText, systemImage: "icloud")
+                        .sipText(.tag).foregroundStyle(SipColor.ink)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 12).padding(.vertical, 6)
+                        .sipGlass(.light, in: .capsule)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, SipSpace.margin)
+                        .padding(.bottom, SipSpace.xl)
+                }
             }
-            .scrollBounceBehavior(.basedOnSize)
-            // When iCloud cannot be used, the line above says why and "Not now" is the only way on,
+            // When iCloud cannot be used, the capsule says why and "Not now" is the only way on,
             // instead of a faded button nobody can press.
             let unavailable = accountText != nil && accountText?.hasPrefix("Signed") == false
-            VStack(spacing: SipSpace.s) {
+            VStack(spacing: SipSpace.m) {
                 if unavailable {
                     Button("Not now") { next() }.buttonStyle(.sipOnScene)
                 } else {
@@ -794,12 +810,15 @@ struct SyncChoiceView: View {
                 Text("No account needed. Sip works fully on your phone.").sipText(.caption).foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 20)
             }
-            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.horizontal, SipSpace.margin)
             .padding(.bottom, SipSpace.m)
             .onboardingScrim()
         }
-        .task { accountText = await CloudStatus.describe() }
+        .task {
+            if let preview = Gallery.cloudPreview { accountText = preview } else { accountText = await CloudStatus.describe() }
+        }
         .accessibilityIdentifier("screen.14")
     }
 }

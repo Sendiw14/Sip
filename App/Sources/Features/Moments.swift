@@ -27,7 +27,8 @@ struct MomentRouter: ViewModifier {
         case .splash: SplashReceivedView().presentationDetents([.medium, .large])
         case .recap: NavigationStack { WeeklyRecapView(closes: true).sipRoutes() }
         case .energy: NavigationStack { EnergyCheckInView().sipRoutes() }
-        case .connectHealth: ConnectHealthView()
+        // S0105: a part-height sheet over Today, opaque so its grey lines keep their contrast.
+        case .connectHealth: ConnectHealthView().presentationDetents([.medium, .large]).presentationBackground(SipColor.surface)
         default: EmptyView()
         }
     }
