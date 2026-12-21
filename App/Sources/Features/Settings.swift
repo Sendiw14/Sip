@@ -192,7 +192,7 @@ struct DeleteAllSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SipSpace.l) {
-            Text("Delete everything?").font(SipFont.largeTitle)
+            Text("Delete everything?").sipText(.pageTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
             Text("Every drink, your reef, check-ins, settings, reminders, Live Activities and widget data are removed. Water Sip saved to Apple Health is removed too. This cannot be undone.")
                 .font(SipFont.body).foregroundStyle(SipColor.textSecondary)
             if let exportURL {
@@ -209,10 +209,11 @@ struct DeleteAllSheet: View {
             }
             .buttonStyle(SipButtonStyle(kind: .destructive))
             .disabled(deleting)
-            Button("Cancel") { dismiss() }.frame(maxWidth: .infinity).padding(.top, SipSpace.s)
+            Button("Cancel") { dismiss() }.sipText(.rowTitle).minTapTarget()
         }
         .padding(SipSpace.xl)
         .presentationDetents([.medium, .large])
+        .presentationBackground(SipColor.surface)
         .accessibilityIdentifier("screen.53")
     }
 }

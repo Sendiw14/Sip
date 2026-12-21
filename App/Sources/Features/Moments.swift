@@ -24,7 +24,7 @@ struct MomentRouter: ViewModifier {
         case .paywall: PlusPaywallView()
         case .safety: TooMuchWaterView()
         case .streakRisk: StreakRiskView()
-        case .splash: SplashReceivedView().presentationDetents([.medium, .large])
+        case .splash: SplashReceivedView().presentationDetents([.medium, .large]).presentationBackground(SipColor.surface)
         case .recap: NavigationStack { WeeklyRecapView(closes: true).sipRoutes() }
         case .energy: NavigationStack { EnergyCheckInView().sipRoutes() }
         case .connectHealth: ConnectHealthView()
@@ -58,17 +58,18 @@ struct StreakRiskView: View {
         let needed = StreakEngine.neededForStreak(countedML: model.countedToday, goalML: model.goalML)
         let minutesLeft = max(0, model.profile.reminders.quietFromMinutes - model.minuteOfDay)
         let glasses = Int((Double(needed) / 250).rounded(.up))
-        VStack(spacing: SipSpace.l) {
-            Text(model.now.formatted(date: .omitted, time: .shortened)).font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-            FlameBadge(days: model.streakYesterday).scaleEffect(1.6).padding(.vertical, SipSpace.l)
-            Text("DAY STREAK").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
+        // S0901: a calm sheet over Today: the streak, what it takes and the time left, then two buttons.
+        VStack(spacing: SipSpace.m) {
+            FlameBadge(days: model.streakYesterday)
+                .accessibilityLabel("\(model.streakYesterday) day streak, at \(model.now.formatted(date: .omitted, time: .shortened))")
             Text(needed == 0 ? "Your streak is safe" : "\(glasses == 1 ? "One glass" : "\(glasses) glasses") to keep it alive")
-                .font(SipFont.largeTitle).multilineTextAlignment(.center)
+                .sipText(.pageTitle).foregroundStyle(SipColor.textPrimary).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             if needed > 0 {
                 Text("You are at \(model.percentToday)% with \(minutesLeft / 60) hours \(minutesLeft % 60) minutes left. \(model.fmt(needed)) gets you over \(SipConfig.streakThresholdPercent.value)%.")
-                    .font(SipFont.body).multilineTextAlignment(.center).foregroundStyle(SipColor.textSecondary)
+                    .sipText(.body).multilineTextAlignment(.center).foregroundStyle(SipColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer()
             if needed > 0 {
                 Button("Log \(model.fmt(GoalEngine.round50(max(needed, 250)))) now") {
                     model.log(.water, volumeML: GoalEngine.round50(max(needed, 250)))
@@ -83,7 +84,12 @@ struct StreakRiskView: View {
                 Button("Done") { dismiss() }.buttonStyle(.sipPrimary)
             }
         }
-        .padding(SipSpace.xl)
+        .padding(.horizontal, SipSpace.floatingMargin)
+        .padding(.top, SipSpace.xl)
+        .padding(.bottom, SipSpace.m)
+        .presentationDetents([.medium, .large])
+        // A part-height sheet is glass on iOS 26; the care sheets stay solid so text never sits on the scene (U-08).
+        .presentationBackground(SipColor.surface)
         .accessibilityIdentifier("screen.24")
     }
 }
@@ -97,8 +103,14 @@ struct TooMuchWaterView: View {
     var body: some View {
         let recent = SafetyLimiter.lastWindowML(model.todayEntries, now: model.now)
         ScrollView {
+            // S0902: plain and still. No animation, no celebration, no sound (8.6).
             VStack(alignment: .leading, spacing: SipSpace.l) {
-                Text("That is a lot of water").font(SipFont.largeTitle)
+                Image(systemName: "exclamationmark.triangle.fill").font(.title2).foregroundStyle(SipColor.warmth)
+                    .frame(width: 48, height: 48)
+                    .background(SipColor.warmth.opacity(0.15), in: .rect(cornerRadius: 14))
+                    .accessibilityHidden(true)
+                Text("That is a lot of water").sipText(.pageTitle).foregroundStyle(SipColor.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
                 Text("You logged \(model.fmtLong(recent)) in the last 3 hours.").font(SipFont.headline)
                 Text("Drinking a lot very fast can lower the salt in your blood. Spreading it out through the day is safer.")
                     .font(SipFont.body).foregroundStyle(SipColor.textSecondary)
@@ -123,6 +135,8 @@ struct TooMuchWaterView: View {
             .padding(SipSpace.xl)
         }
         .interactiveDismissDisabled()
+        .presentationDetents([.fraction(0.8), .large])
+        .presentationBackground(SipColor.surface)
         .accessibilityIdentifier("screen.69")
     }
 
