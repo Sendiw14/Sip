@@ -7,6 +7,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shakeShot: ShakeShot?
+    @State private var galleryDelete = Gallery.opensDeleteSheet
 
     var body: some View {
         Group {
@@ -32,6 +33,7 @@ struct RootView: View {
             shakeShot = ShakeShot(image: note.object as? UIImage)
         }
         .sheet(item: $shakeShot) { FeedbackComposer(image: $0.image) }
+        .sheet(isPresented: $galleryDelete) { DeleteAllSheet() }
         .tint(SipColor.link)
         .preferredColorScheme(model.profile.appearance == .light ? .light : model.profile.appearance == .dark ? .dark : nil)
         .task {

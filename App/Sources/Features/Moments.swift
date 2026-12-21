@@ -48,6 +48,21 @@ extension Moment {
     var isCover: Bool { [.pour, .scan, .camera, .run, .plusWelcome].contains(self) }
 }
 
+/// D-55: a part-height sheet as tall as its content, so the screen beneath shows above it as drawn (S0302, S0901 to
+/// S0903). It still opens to full height, and the content scrolls, when larger text does not fit.
+struct FittedSheet<Content: View>: View {
+    @ViewBuilder var content: Content
+    @State private var height: CGFloat = 360
+
+    var body: some View {
+        ScrollView {
+            content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .presentationDetents([.height(height + SipSpace.l), .large])
+    }
+}
+
 // MARK: - 24 Streak at risk
 
 struct StreakRiskView: View {
@@ -58,39 +73,58 @@ struct StreakRiskView: View {
         let needed = StreakEngine.neededForStreak(countedML: model.countedToday, goalML: model.goalML)
         let minutesLeft = max(0, model.profile.reminders.quietFromMinutes - model.minuteOfDay)
         let glasses = Int((Double(needed) / 250).rounded(.up))
+        let time = model.now.formatted(date: .omitted, time: .shortened)
         // S0901: a calm sheet over Today: the streak, what it takes and the time left, then two buttons.
-        VStack(spacing: SipSpace.m) {
-            FlameBadge(days: model.streakYesterday)
-                .accessibilityLabel("\(model.streakYesterday) day streak, at \(model.now.formatted(date: .omitted, time: .shortened))")
-            Text(needed == 0 ? "Your streak is safe" : "\(glasses == 1 ? "One glass" : "\(glasses) glasses") to keep it alive")
-                .sipText(.pageTitle).foregroundStyle(SipColor.textPrimary).multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            if needed > 0 {
-                Text("You are at \(model.percentToday)% with \(minutesLeft / 60) hours \(minutesLeft % 60) minutes left. \(model.fmt(needed)) gets you over \(SipConfig.streakThresholdPercent.value)%.")
-                    .sipText(.body).multilineTextAlignment(.center).foregroundStyle(SipColor.textSecondary)
+        FittedSheet {
+            VStack(spacing: SipSpace.s) {
+                HStack(spacing: 4) {
+                    Image(systemName: "flame.fill").foregroundStyle(SipColor.warmth)
+                    Text(model.streakYesterday.formatted()).sipText(.rowTitle).monospacedDigit().foregroundStyle(SipColor.textPrimary)
+                }
+                .padding(.horizontal, SipSpace.m)
+                .frame(minHeight: 36)
+                .background(SipColor.warmth.opacity(0.18), in: .capsule)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(model.streakYesterday) day streak, at \(time)")
+                Text("DAY STREAK · \(time)").sipText(.goalLabel).foregroundStyle(SipColor.textSecondary)
+                    .accessibilityHidden(true)
+                Text(needed == 0 ? "Your streak is safe" : "\(glasses == 1 ? "One glass" : "\(glasses) glasses") to keep it alive")
+                    .sipText(.statValue).foregroundStyle(SipColor.textPrimary).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-            if needed > 0 {
-                Button("Log \(model.fmt(GoalEngine.round50(max(needed, 250)))) now") {
-                    model.log(.water, volumeML: GoalEngine.round50(max(needed, 250)))
-                    dismiss()
+                    .accessibilityAddTraits(.isHeader)
+                if needed > 0 {
+                    Text("You are at \(model.percentToday) percent with \(Self.timeLeft(minutesLeft)) left. \(model.fmt(needed)) gets you to \(SipConfig.streakThresholdPercent.value) percent.")
+                        .sipText(.body).multilineTextAlignment(.center).foregroundStyle(SipColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, SipSpace.xs)
+                    Button("Log \(model.fmt(GoalEngine.round50(max(needed, 250)))) now") {
+                        model.log(.water, volumeML: GoalEngine.round50(max(needed, 250)))
+                        dismiss()
+                    }
+                    .buttonStyle(.sipPrimary)
+                    if model.freezes.freezesLeft > 0 {
+                        Button("Use a streak freeze · \(model.freezes.freezesLeft) left") { model.useFreezeToday(); dismiss() }
+                            .buttonStyle(.sipSecondary)
+                    }
+                } else {
+                    Button("Done") { dismiss() }.buttonStyle(.sipPrimary)
                 }
-                .buttonStyle(.sipPrimary)
-                if model.freezes.freezesLeft > 0 {
-                    Button("Use a streak freeze · \(model.freezes.freezesLeft) left") { model.useFreezeToday(); dismiss() }
-                        .buttonStyle(.sipSecondary)
-                }
-            } else {
-                Button("Done") { dismiss() }.buttonStyle(.sipPrimary)
             }
+            .padding(.horizontal, SipSpace.margin)
+            .padding(.top, SipSpace.l)
         }
-        .padding(.horizontal, SipSpace.floatingMargin)
-        .padding(.top, SipSpace.xl)
-        .padding(.bottom, SipSpace.m)
+        .presentationDragIndicator(.visible)
         // Solid, so text never sits on the scene (U-08).
         .presentationBackground(SipColor.surface)
         .accessibilityIdentifier("screen.24")
+    }
+
+    /// "1 hour 50 minutes", "3 hours", "40 minutes".
+    static func timeLeft(_ minutes: Int) -> String {
+        let h = minutes / 60, m = minutes % 60
+        let hours = h == 0 ? nil : "\(h) \(h == 1 ? "hour" : "hours")"
+        let mins = m == 0 && h > 0 ? nil : "\(m) \(m == 1 ? "minute" : "minutes")"
+        return [hours, mins].compactMap { $0 }.joined(separator: " ")
     }
 }
 
@@ -102,46 +136,57 @@ struct TooMuchWaterView: View {
 
     var body: some View {
         let recent = SafetyLimiter.lastWindowML(model.todayEntries, now: model.now)
-        ScrollView {
+        FittedSheet {
             // S0902: plain and still. No animation, no celebration, no sound (8.6).
-            VStack(alignment: .leading, spacing: SipSpace.l) {
+            VStack(alignment: .leading, spacing: SipSpace.m) {
                 Image(systemName: "exclamationmark.triangle.fill").font(.title2).foregroundStyle(SipColor.warmth)
-                    .frame(width: 48, height: 48)
+                    .frame(width: 52, height: 52)
                     .background(SipColor.warmth.opacity(0.15), in: .rect(cornerRadius: 14))
                     .accessibilityHidden(true)
-                Text("That is a lot of water").sipText(.pageTitle).foregroundStyle(SipColor.textPrimary)
+                Text("That is a lot of water").sipText(.statValue).foregroundStyle(SipColor.textPrimary)
                     .accessibilityAddTraits(.isHeader)
-                Text("You logged \(model.fmtLong(recent)) in the last 3 hours.").font(SipFont.headline)
-                Text("Drinking a lot very fast can lower the salt in your blood. Spreading it out through the day is safer.")
-                    .font(SipFont.body).foregroundStyle(SipColor.textSecondary)
-                SectionHeader(title: "What Sip does now")
+                Text("You logged \(model.fmtLong(recent)) in the last 3 hours. Drinking a lot very fast can lower the salt in your blood. Spreading it out through the day is safer.")
+                    .sipText(.body).foregroundStyle(SipColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 0) {
                     row("Nudges", "Paused today")
-                    row("Goal ring", "Shows full")
+                    row("Goal", "Shows full")
                     row("Streak", "Counted")
                 }
                 .padding(.horizontal, SipSpace.m)
                 .background(SipColor.surfaceRaised, in: .rect(cornerRadius: SipRadius.card))
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("What Sip does now")
                 Text("If you feel sick, confused or get a bad headache after drinking a lot, get medical help.")
-                    .font(SipFont.body.weight(.semibold))
+                    .sipText(.tag).foregroundStyle(SipColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                // Kept: the threshold is a sample value that needs a doctor's review (screens.json S0902).
                 Text("Sample threshold. Final limits need review by a doctor or dietitian.")
-                    .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+                    .sipText(.caption).foregroundStyle(SipColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Button("I understand") {
                     model.updateProfile { $0.safetyShownDayKey = model.todayKey }
                     dismiss()
                 }
                 .buttonStyle(.sipPrimary)
             }
-            .padding(SipSpace.xl)
+            .padding(.horizontal, SipSpace.margin)
+            .padding(.top, SipSpace.l)
         }
         .interactiveDismissDisabled()
+        .presentationDragIndicator(.visible)
         .presentationBackground(SipColor.surface)
         .accessibilityIdentifier("screen.69")
     }
 
     private func row(_ title: String, _ value: String) -> some View {
-        HStack { Text(title).font(SipFont.row); Spacer(); Text(value).font(SipFont.row.weight(.semibold)) }
-            .padding(.vertical, SipSpace.m)
+        HStack {
+            Text(title).sipText(.body).foregroundStyle(SipColor.textSecondary)
+            Spacer()
+            Text(value).sipText(.rowTitleSmall).foregroundStyle(SipColor.textPrimary)
+        }
+        .frame(minHeight: 42)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -184,8 +229,7 @@ struct RunModeView: View {
                 VStack(alignment: .leading, spacing: SipSpace.m) {
                     Text(ended == nil ? "RUN MODE · LIVE" : "RUN MODE · DONE").sipText(.goalLabel)
                     Text("Your run").sipText(.largeTitle).accessibilityAddTraits(.isHeader)
-                    Text("Started \(start.formatted(date: .omitted, time: .shortened))").sipText(.footnote)
-                    HStack(alignment: .firstTextBaseline, spacing: SipSpace.s) {
+                    HStack(alignment: .center, spacing: SipSpace.s) {
                         Text("\(loss)").sipText(.heroNumber).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
                         VStack(alignment: .leading, spacing: 0) {
                             Text("ml lost to sweat").sipText(.rowTitle)
@@ -206,6 +250,9 @@ struct RunModeView: View {
                         .background(GlassCapsuleButtonStyle.tint, in: .rect(cornerRadius: SipRadius.glassCard))
                         .sipGlass(.dark, in: .rect(cornerRadius: SipRadius.glassCard))
                         .accessibilityElement(children: .combine)
+                        // Kept from the built screen, below the drawn cards so the hero and cards sit where S0307 draws them.
+                        Text("Started \(start.formatted(date: .omitted, time: .shortened))").sipText(.footnote)
+                            .foregroundStyle(.white.opacity(0.85))
                     } else {
                         let recovery = RunEstimator.recoveryML(lossML: loss)
                         Text("After the run").sipText(.rowTitle).accessibilityAddTraits(.isHeader)
@@ -230,7 +277,7 @@ struct RunModeView: View {
                         Button("Later") { dismiss() }.buttonStyle(.sipGlassDark)
                     }
                     Text("Sweat loss is an estimate from time and weather. Not medical advice.")
-                        .sipText(.caption).foregroundStyle(.white)
+                        .sipText(.micro).foregroundStyle(.white)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -244,7 +291,8 @@ struct RunModeView: View {
         }
         .environment(\.colorScheme, .dark)
         .task {
-            start = .now
+            // Gallery S0307 holds the drawn run, 24:10 in; a real run starts now.
+            start = .now.addingTimeInterval(-Gallery.runElapsed)
             model.updateProfile { $0.runAt = start }
             await SipActivityController.start(LedgerService.snapshot(in: model.context, now: model.now, timeZone: model.timeZone), runAt: start)
         }
