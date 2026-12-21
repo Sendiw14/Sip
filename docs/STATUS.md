@@ -99,3 +99,4 @@ Not in U1, by the exit rule: the old vessel and reef renderer still drive Today 
 | U7 | Fallbacks, performance, accessibility, cleanup, security, review | **Gate D** |
 
 U2 Today verify full: passed 2026-12-21 (audit 121, limit lowered to 121). Evidence in docs/evidence/sip2/u2/. Gate B (phone feel) is open in OWNER_TODO.md.
+U3 Reef verify full: passed 2026-12-21 (audit 106, limit lowered to 106). Evidence in docs/evidence/sip2/u3/. Reef budget p95 1.18 ms (Debug, simulator).
