@@ -33,6 +33,7 @@ final class TodayFlowTests: XCTestCase {
 }
 
 /// TU7c.G: every GoalEngine line splits into the pack's row (title, working, value) without losing a number.
+@MainActor
 final class GoalExplainerRowTests: XCTestCase {
     func testRows() {
         let lines = GoalEngine.goal(GoalInput(weightKg: 63, activity: .active, climate: .warm)).lines
