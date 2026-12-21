@@ -4,7 +4,7 @@
 == SipWatch build
 == SipUITests
 == accessibility audit (ratchet)
-audit issues: 92 (limit 92)
+audit issues: 91 (limit 92)
 == design pack
 == evidence
 verify full: passed
