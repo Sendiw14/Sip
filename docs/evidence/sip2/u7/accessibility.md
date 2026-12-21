@@ -9,6 +9,7 @@ Simulator "SPLIT iPhone 17 Pro", 2026-12-21. VoiceOver itself was not run (the s
 - Screens: S0202 Today, S0206 dive, S0301 log sheet, S0205 goal flood, S0501 Reef, S0101 splash, S0802 Plus welcome.
 - Lightings: day, hot, twilight and night. Dawn and dusk both use twilight, so the four cover the five bands.
 - Output: `contrast/` holds the screenshots, the text boxes and `probe.md` (`scripts/contrast_probe.py`).
+- Coverage: 7 of the roughly 35 scene and sheet ids. Earlier milestones probed S0201 to S0210 and the Reef in their own lightings (`u1`, `u2` and `u3` contrast folders). The rest (onboarding steps 2 to 7, the Duo, stories, capture and care sheets) were not swept across lightings. The accessibility audit in verify covers them in one lighting.
 
 Results:
 

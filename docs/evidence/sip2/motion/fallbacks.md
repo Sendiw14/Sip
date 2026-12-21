@@ -27,7 +27,7 @@ Stills show the resting state with the fallback active. They do not show feel or
 | M-10 Tap a fish | S0503 tag | Tag appears without the turn | `ReefView` tag transition is opacity | Same | none |
 | M-11 New arrival | S0504 | It appears | `ReefWorld.sync(arriveInPlace:)` | Same | none |
 | M-12 Heat shimmer | S0208 | Hidden | `SceneView` crest; `HeatDayCard` | Hidden | Same two places (the hot-day card was fixed in TU7.01) |
-| M-13 Look around | S0501 | No parallax | `ReefView` drag guard | No gyroscope | `ReefView.diveIn` and `TodayView.startTilt` stop tilt |
+| M-13 Look around | S0501 | Cut (D-42): Reef has no pan or gyroscope shift, so there is nothing to fall back from. Today's tilt stops under Reduce Motion | `TodayView.startTilt` | Cut (D-42); Today's tilt stops | `TodayView.startTilt` |
 | M-14 Reef swim | S0503 | Chrome stays | `ReefView.canSwim` | Same | none |
 | M-15 Splash | S0101 | Wordmark fades in | `Onboarding` splash: no drop, wordmark fades | Same | none |
 | M-16 Numbers and charts | S0401 | Instant | `InsightsView`, `DrawIn` | Same | none |

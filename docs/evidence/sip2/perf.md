@@ -13,6 +13,8 @@ Measured on 2026-12-21 on the "SPLIT iPhone 17 Pro" simulator (402 by 874 pt). T
 | Launch | No more than 10 percent slower than before the upgrade | Before (3cecb69): 2.632 s average of 5 (RSD 2.9%). After: 2.873 s (RSD 4.2%). Up 9.2 percent | Met, with little margin. Debug simulator builds; the phone run is the owner's |
 | Shader cost | Ripple and shimmer never active with the flood particles | `SceneView.drawWater` skips ripple and shimmer while `flood > 0` (added in TU7.02). The Today scene behind the flood is not paused, because the flood draws its own scene with the same world | Met in code |
 
+Raw outputs: `perf/budget-release.txt`, `perf/launch-before-3cecb69.txt`, `perf/launch-after.txt`.
+
 ## How
 
 - **Draw time.** Release build, Gallery pages `-SipFixture figmaDay -SipGallery budget` and `budgetReef`. Each page resets the counters, waits 30 s and prints them (frames, static redraws, p50, p95 and max draw time).
