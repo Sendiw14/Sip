@@ -53,11 +53,11 @@ struct InsightsView: View {
         VStack(spacing: SipSpace.xl) {
             // S0402: empty columns, no fake data.
             VStack(spacing: SipSpace.s) {
-                HStack(spacing: 10) {
-                    ForEach(0..<7, id: \.self) { _ in WaterColumn(level: 0, corner: 14) }
+                HStack(spacing: 16) {
+                    ForEach(0..<7, id: \.self) { _ in WaterColumn(level: 0, corner: 19) }
                 }
-                .frame(height: 150)
-                HStack(spacing: 10) {
+                .frame(height: 170)
+                HStack(spacing: 16) {
                     ForEach(["M", "T", "W", "T", "F", "S", "S"].indices, id: \.self) { i in
                         Text(["M", "T", "W", "T", "F", "S", "S"][i]).sipText(.caption).foregroundStyle(SipColor.textSecondary)
                             .frame(maxWidth: .infinity)
@@ -66,9 +66,20 @@ struct InsightsView: View {
             }
             .padding(.horizontal, SipSpace.margin)
             .accessibilityHidden(true)
-            EmptyStateView(symbol: "chart.bar", title: "Your first week starts today",
-                           message: "Sip shows your rhythm after day \(SipConfig.minDaysForInsights.value). Keep logging and the bars fill in.",
-                           actionTitle: "Log a glass") { model.moment = .log }
+            // S0402: a tinted tile, the title, the line and a full-width button at the page margin.
+            VStack(spacing: SipSpace.s) {
+                IconTile(symbol: "chart.bar.fill", size: 56)
+                    .padding(.bottom, SipSpace.l)
+                Text("Your first week starts today").sipText(.sheetTitle).foregroundStyle(SipColor.textPrimary)
+                    .multilineTextAlignment(.center)
+                Text("Sip shows your rhythm after day \(SipConfig.minDaysForInsights.value). Keep logging and the columns fill.")
+                    .sipText(.body).foregroundStyle(SipColor.textSecondary).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, SipSpace.s)
+                Button("Log a glass") { model.moment = .log }.buttonStyle(.sipPrimary).padding(.top, SipSpace.xl)
+            }
+            .padding(.horizontal, SipSpace.margin)
+            .padding(.top, SipSpace.xxl)
         }
         .padding(.top, SipSpace.l)
         .accessibilityIdentifier("screen.79")
@@ -84,7 +95,8 @@ struct InsightsView: View {
                                      wakeHour: model.profile.reminders.wakeMinutes / 60,
                                      bedHour: model.profile.reminders.quietFromMinutes / 60)
 
-        return VStack(alignment: .leading, spacing: SipSpace.xl) {
+        // S0401's rhythm: 12 to 14 pt between the cards, more air around the columns.
+        return VStack(alignment: .leading, spacing: 14) {
             Picker("Period", selection: $period) {
                 ForEach(Period.allCases, id: \.self) { Text($0.rawValue) }
             }
@@ -112,16 +124,18 @@ struct InsightsView: View {
                     let up = delta >= 0
                     Label("\(litres(abs(delta))) \(up ? "more" : "less") than last \(period == .week ? "week" : "month")",
                           systemImage: up ? "arrow.up.right" : "arrow.down.right")
-                        .sipText(.caption)
+                        .sipText(.tag)
                         .foregroundStyle(up ? SipColor.mintText : SipColor.textSecondary)
                         .padding(.horizontal, 10).padding(.vertical, 6)
-                        .background((up ? SipColor.mintText : SipColor.textPrimary).opacity(0.06), in: .capsule)
+                        .background(up ? SipColor.success.opacity(0.12) : SipColor.textPrimary.opacity(0.06), in: .capsule)
                         .padding(.bottom, 14)
                 }
             }
             .accessibilityElement(children: .combine)
+            .padding(.top, 4)
 
             columns(summary.days, goal: model.goalML)
+                .padding(.top, 28)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Daily amounts for the last \(length) days, goal \(litres(model.goalML))")
                 .accessibilityValue(summary.days.map { day in
@@ -129,14 +143,18 @@ struct InsightsView: View {
                     return "\(name) \(litres(day.countedML))\(day.isGoalDay ? ", goal" : "")"
                 }.joined(separator: ". "))
 
-            HStack(spacing: SipSpace.s) {
+            HStack(spacing: SipSpace.m) {
                 StatTile(title: "Goal days", value: "\(summary.goalDays) of \(length)", symbol: "target", tint: SipColor.coral)
                 StatTile(title: "Streak", value: "\(model.streak) day\(model.streak == 1 ? "" : "s")", symbol: "flame.fill", tint: SipColor.warmth)
             }
+            .padding(.top, 8)
 
             if let dip {
                 HStack(spacing: SipSpace.m) {
-                    IconTile(symbol: "moon.fill")
+                    Image(systemName: "moon.stars.fill").font(.system(size: 18, weight: .semibold)).foregroundStyle(SipColor.action)
+                        .frame(width: 44, height: 44)
+                        .background(SipColor.selectedTint, in: .circle)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(hourLabel(dip.startHour)) to \(hourLabel(dip.endHour)) is your dip")
                             .sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
@@ -184,16 +202,19 @@ struct InsightsView: View {
         return VStack(spacing: SipSpace.s) {
             GeometryReader { g in
                 ZStack(alignment: .topLeading) {
-                    HStack(alignment: .bottom, spacing: days.count > 7 ? 3 : 10) {
+                    HStack(alignment: .bottom, spacing: days.count > 7 ? 3 : 16) {
                         ForEach(days, id: \.dayKey) { day in
                             let level = Double(day.countedML) / top
-                            WaterColumn(level: filled ? level : 0, corner: days.count > 7 ? 4 : 14)
-                                .opacity(day.dayKey == model.todayKey ? 0.6 : 1)
+                            let isToday = day.dayKey == model.todayKey
+                            // Today is still filling: a lighter column, as S0401 draws it.
+                            WaterColumn(level: filled ? level : 0, corner: days.count > 7 ? 4 : 19,
+                                        bottom: isToday ? SipColor.accentWater : SipColor.deep)
+                                .opacity(isToday ? 0.65 : 1)
                                 .overlay(alignment: .top) {
+                                    // S0401: the coral dot floats in a small gap above the water.
                                     if day.isGoalDay && days.count <= 7 {
-                                        Circle().fill(SipColor.coral).frame(width: 9, height: 9)
-                                            .overlay(Circle().stroke(.white, lineWidth: 2))
-                                            .offset(y: g.size.height * (1 - level) - 4)
+                                        Circle().fill(SipColor.coral).frame(width: 10, height: 10)
+                                            .offset(y: g.size.height * (1 - level) - 19)
                                     }
                                 }
                         }
@@ -213,7 +234,7 @@ struct InsightsView: View {
                 if reduceMotion { filled = true } else { withAnimation(.easeOut(duration: 0.7)) { filled = true } }
             }
             if days.count <= 7 {
-                HStack(spacing: 10) {
+                HStack(spacing: 16) {
                     ForEach(days, id: \.dayKey) { day in
                         Text(weekdayLetter(day.dayKey))
                             .sipText(.caption)

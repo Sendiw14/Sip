@@ -20,12 +20,10 @@ struct MomentRouter: ViewModifier {
         switch moment {
         case .log: LogDrinkSheet()
         case .askSip: AskSipView()
-        case .forecast: ThirstForecastView()
         case .paywall: PlusPaywallView()
         case .safety: TooMuchWaterView()
         case .streakRisk: StreakRiskView()
         case .splash: SplashReceivedView().presentationDetents([.medium, .large])
-        case .recap: NavigationStack { WeeklyRecapView(closes: true).sipRoutes() }
         case .energy: NavigationStack { EnergyCheckInView().sipRoutes() }
         case .connectHealth: ConnectHealthView()
         default: EmptyView()
@@ -39,13 +37,16 @@ struct MomentRouter: ViewModifier {
         case .camera: DrinkCameraView()
         case .run: RunModeView()
         case .plusWelcome: PlusWelcomeView()
+        // S0405 and S0408 are drawn full screen with a close button: the recap story and the forecast page.
+        case .recap: NavigationStack { WeeklyRecapView(closes: true).sipRoutes() }
+        case .forecast: ThirstForecastView()
         default: EmptyView()
         }
     }
 }
 
 extension Moment {
-    var isCover: Bool { [.pour, .scan, .camera, .run, .plusWelcome].contains(self) }
+    var isCover: Bool { [.pour, .scan, .camera, .run, .plusWelcome, .recap, .forecast].contains(self) }
 }
 
 // MARK: - 24 Streak at risk

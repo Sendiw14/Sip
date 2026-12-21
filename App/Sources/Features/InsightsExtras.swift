@@ -25,12 +25,13 @@ struct WeeklyRecapView: View {
         let amount = model.fmtLong(total).split(separator: " ", maxSplits: 1).map(String.init)
         ScrollView {
             VStack(alignment: .leading, spacing: SipSpace.m) {
-                Text("YOUR WEEK · \(label(start).uppercased()) TO \(label(end).uppercased())").sipText(.goalLabel)
+                Text("YOUR WEEK · \(label(start).uppercased()) TO \(label(end, after: start).uppercased())").sipText(.goalLabel)
                 Text("This week you drank").sipText(.rowTitle)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(amount.first ?? "").sipText(.heroNumber).lineLimit(1).minimumScaleFactor(0.5)
                     if amount.count > 1 { Text(amount[1]).sipText(.heroUnit) }
                 }
+                .padding(.vertical, -10)  // S0405 sets the number close to the lines around it
                 .accessibilityElement(children: .combine)
                 Text(prev.isEmpty ? "About \(glasses) glasses."
                                   : "About \(glasses) glasses, and \(model.fmtLong(abs(delta))) \(delta >= 0 ? "more" : "less") than last week.")
@@ -43,8 +44,8 @@ struct WeeklyRecapView: View {
                 }
                 .chartXAxis(.hidden)
                 .chartYAxis(.hidden)
-                .frame(height: 120)
-                .padding(.top, SipSpace.s)
+                .frame(height: 100)
+                .padding(.top, 40)
                 // One element that reads each day in words, instead of seven tiny bars named by key.
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Daily amounts for the week")
@@ -59,15 +60,15 @@ struct WeeklyRecapView: View {
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.horizontal, SipSpace.margin)
             .padding(.top, SipSpace.s)
         }
         .safeAreaInset(edge: .bottom) {
-            HStack(spacing: SipSpace.s) {
+            HStack(spacing: SipSpace.m) {
                 NavigationLink(value: Route.share(.streak)) { Text("Share") }.buttonStyle(.sipOnScene)
                 NavigationLink(value: Route.year) { Text("Next") }.buttonStyle(.sipGlassDark)
             }
-            .padding(.horizontal, SipSpace.floatingMargin).padding(.bottom, SipSpace.s)
+            .padding(.horizontal, SipSpace.margin).padding(.bottom, 40)  // S0405, S0406: the buttons end 74 pt above the screen bottom
         }
         .background { StoryBackdrop() }
         .toolbar(.hidden, for: .navigationBar)
@@ -86,8 +87,12 @@ struct WeeklyRecapView: View {
             .sipGlass(.dark, in: .capsule)
     }
 
-    private func label(_ key: String) -> String {
-        DayBucketing.date(for: key)?.formatted(.dateTime.month(.abbreviated).day().locale(Locale(identifier: "en_US"))) ?? key
+    /// "Dec 7"; the end of a week in the same month is the day alone, "Dec 7 to 13" (S0405).
+    private func label(_ key: String, after start: String? = nil) -> String {
+        guard let date = DayBucketing.date(for: key) else { return key }
+        let sameMonth = start.map { $0.prefix(7) == key.prefix(7) } ?? false
+        return sameMonth ? date.formatted(.dateTime.day().locale(Locale(identifier: "en_US")))
+                         : date.formatted(.dateTime.month(.abbreviated).day().locale(Locale(identifier: "en_US")))
     }
 }
 
@@ -159,24 +164,34 @@ struct ThirstForecastView: View {
                             }
                         }
                         .accessibilityElement(children: .combine)
+                        let first = f.hourlyML.first?.hour ?? 7, last = f.hourlyML.last?.hour ?? 22
+                        // The warm band sits on the hottest hour (S0408), wherever the weather puts it.
+                        let warm = min(max(Double(f.peakHour - first) / Double(max(last - first, 1)), 0.05), 0.95)
+                        let marks = Array(Set(stride(from: first, through: last, by: 5)).union([last])).sorted()
                         Chart(f.hourlyML, id: \.hour) { h in
                             AreaMark(x: .value("Hour", h.hour), y: .value("ml", h.ml))
-                                .foregroundStyle(LinearGradient(colors: [SipColor.accentWater.opacity(0.45), SipColor.warmth.opacity(0.35), SipColor.accentWater.opacity(0.25)],
+                                .foregroundStyle(LinearGradient(stops: [.init(color: SipColor.accentWater.opacity(0.45), location: 0),
+                                                                        .init(color: SipColor.warmth.opacity(0.45), location: warm),
+                                                                        .init(color: SipColor.accentWater.opacity(0.3), location: 1)],
                                                                 startPoint: .leading, endPoint: .trailing))
                                 .interpolationMethod(.catmullRom)
                             LineMark(x: .value("Hour", h.hour), y: .value("ml", h.ml))
                                 .foregroundStyle(SipColor.action).lineStyle(StrokeStyle(lineWidth: 2.5)).interpolationMethod(.catmullRom)
                             if h.hour == model.minuteOfDay / 60 {
-                                RuleMark(x: .value("Now", h.hour)).foregroundStyle(SipColor.textSecondary.opacity(0.6))
+                                // S0408: an ink line under "Now" and a ring on the curve.
+                                RuleMark(x: .value("Now", h.hour)).foregroundStyle(SipColor.textPrimary).lineStyle(StrokeStyle(lineWidth: 1.5))
                                     .annotation(position: .top) { Text("Now").sipText(.caption).foregroundStyle(SipColor.textPrimary) }
-                                PointMark(x: .value("Now", h.hour), y: .value("ml", h.ml)).symbolSize(70).foregroundStyle(SipColor.action)
+                                PointMark(x: .value("Now", h.hour), y: .value("ml", h.ml)).symbolSize(90).foregroundStyle(.white)
+                                    .annotation(position: .overlay) { Circle().stroke(SipColor.action, lineWidth: 2.5).frame(width: 12, height: 12) }
                             }
                         }
                         .chartYAxis(.hidden)
-                        .chartXScale(domain: (f.hourlyML.first?.hour ?? 7)...(f.hourlyML.last?.hour ?? 22))
+                        .chartXScale(domain: first...last)
                         .chartXAxis {
-                            AxisMarks(values: [7, 12, 17, 22]) { v in
-                                AxisValueLabel { Text(v.as(Int.self).map { clock($0 * 60) } ?? "") }
+                            AxisMarks(values: marks) { v in
+                                AxisValueLabel(anchor: v.index == 0 ? .topLeading : v.index == v.count - 1 ? .topTrailing : .top) {
+                                    Text(v.as(Int.self).map { clock($0 * 60) } ?? "")
+                                }
                             }
                         }
                         .frame(height: 180)
@@ -197,7 +212,6 @@ struct ThirstForecastView: View {
                                 }
                                 .frame(minHeight: 54)
                                 .accessibilityElement(children: .combine)
-                                if row.id != f.rows.last?.id { Divider().padding(.leading, 48) }
                             }
                         }
                         WeatherAttribution()
@@ -212,7 +226,7 @@ struct ThirstForecastView: View {
                             }
                         }
                     }
-                    Text("Uses weather and Apple Health on your iPhone. This is general guidance, not medical advice.")
+                    Text("Uses weather and Apple Health on your iPhone. General guidance, not medical advice.")
                         .sipText(.footnote).foregroundStyle(SipColor.textSecondary)
                 }
                 .padding(.horizontal, SipSpace.margin)
@@ -221,7 +235,7 @@ struct ThirstForecastView: View {
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .top, alignment: .leading) {
                 RoundGlassButton(symbol: "xmark", label: "Close", recipe: .light) { dismiss() }
-                    .padding(.horizontal, SipSpace.floatingMargin).padding(.top, SipSpace.s)
+                    .padding(.horizontal, SipSpace.floatingMargin)
             }
         }
         .accessibilityIdentifier("screen.21")
@@ -231,7 +245,7 @@ struct ThirstForecastView: View {
     static func icon(_ title: String) -> (String, Color) {
         if title == "Heat" { return ("sun.max.fill", SipColor.warmth) }
         if title.hasPrefix("Run") { return ("figure.run", SipColor.coral) }
-        if title.contains("coffee") { return ("cup.and.saucer.fill", SipColor.brown) }
+        if title.contains("coffee") { return ("mug.fill", SipColor.brown) }
         return ("drop.fill", SipColor.action)
     }
 }
@@ -316,12 +330,17 @@ struct YearInWaterView: View {
             VStack(alignment: .leading, spacing: SipSpace.m) {
                 Text("SIP \(String(y.year))").sipText(.goalLabel)
                 Text("This year you drank").sipText(.rowTitle)
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    // Follows the unit setting (4.4): "69.2 L", "2,333 oz", "292.3 cups".
-                    let total = model.fmtLong(y.totalML).split(separator: " ", maxSplits: 1).map(String.init)
-                    Text(total.first ?? "").sipText(.heroNumber).lineLimit(1).minimumScaleFactor(0.5)
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    // Follows the unit setting (4.4): "69 litres" as S0406 draws it from 10 litres up, else "2,333 oz",
+                    // "292.3 cups", "4.2 L".
+                    let total = model.unit == .ml && y.totalML >= 10_000
+                        ? ["\(Int((Double(y.totalML) / 1_000).rounded()))", "litres"]
+                        : model.fmtLong(y.totalML).split(separator: " ", maxSplits: 1).map(String.init)
+                    Text(total.first ?? "").sipText(.yearHero).lineLimit(1).minimumScaleFactor(0.4)
                     Text(total.count > 1 ? total[1] : "").sipText(.heroUnit)
                 }
+                // The 150 pt line box carries a tall ascent; S0406 sets the number close to the lines around it.
+                .padding(.vertical, -20)
                 .accessibilityElement(children: .combine)
                 Text(y.bathtubs >= 1 ? "That's about \(bathtubWords(y.bathtubs)), filled one sip at a time."
                                      : "That's \(Int(y.bathtubs * 100)) percent of a bathtub, filled one sip at a time.")
@@ -335,15 +354,15 @@ struct YearInWaterView: View {
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.horizontal, SipSpace.margin)
             .padding(.top, SipSpace.s)
         }
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: SipSpace.s) {
+            VStack(spacing: SipSpace.m) {
                 NavigationLink(value: Route.share(.year)) { Text("Share your year") }.buttonStyle(.sipOnScene)
                 NavigationLink(value: Route.yearReef) { Text("Your year in the reef") }.buttonStyle(.sipGlassDark)
             }
-            .padding(.horizontal, SipSpace.floatingMargin).padding(.bottom, SipSpace.s)
+            .padding(.horizontal, SipSpace.margin).padding(.bottom, 40)  // S0405, S0406: the buttons end 74 pt above the screen bottom
         }
         .background { StoryBackdrop() }
         .glassBackBar(.dark)
@@ -377,7 +396,8 @@ struct YearInReefView: View {
         let name = Calendar.current.monthSymbols[month - 1]
         VStack(alignment: .leading, spacing: SipSpace.s) {
             Text("YOUR YEAR IN THE REEF").sipText(.goalLabel)
-            Text("From one shell to a lagoon").sipText(.largeTitle).accessibilityAddTraits(.isHeader)
+            // S0407 breaks the title after "shell".
+            Text("From one shell\nto a lagoon").sipText(.pageTitle).accessibilityAddTraits(.isHeader)
             Spacer(minLength: SipSpace.xl)
             VStack(alignment: .leading, spacing: SipSpace.s) {
                 HStack {
@@ -385,9 +405,7 @@ struct YearInReefView: View {
                     Spacer()
                     Text("Drag to replay the year").sipText(.caption).foregroundStyle(SipColor.textSecondary)
                 }
-                Slider(value: Binding(get: { Double(month) }, set: { month = Int($0.rounded()) }), in: 1...12, step: 1) { Text("Month") }
-                    .tint(SipColor.action)
-                    .accessibilityValue(name)
+                MonthSlider(month: $month, name: name)
                 HStack(spacing: SipSpace.s) {
                     stat("goal days", "\(goalDays)")
                     stat("fish", "\(upTo.reduce(0) { $0 + $1.fish })")
@@ -402,7 +420,9 @@ struct YearInReefView: View {
         .foregroundStyle(.white)
         .padding(.horizontal, SipSpace.floatingMargin)
         .padding(.top, SipSpace.s)
-        .padding(.bottom, SipSpace.m)
+        // S0407: the card sits low, over the sand, 26 pt from the bottom of the screen.
+        .padding(.bottom, 26)
+        .ignoresSafeArea(.container, edges: .bottom)
         .background {
             ZStack(alignment: .top) {
                 SceneView(camera: .garden, lighting: model.profile.reefTheme.sceneLighting, corals: min(goalDays / 5, 8))
@@ -429,6 +449,42 @@ struct YearInReefView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
+}
+
+/// S0407's month control: a plain track and a white ring thumb. Tap or drag anywhere on it; VoiceOver adjusts it
+/// as the system slider it stands for.
+private struct MonthSlider: View {
+    @Binding var month: Int
+    let name: String
+
+    var body: some View {
+        GeometryReader { g in
+            let thumb: CGFloat = 26, f = Double(month - 1) / 11
+            ZStack(alignment: .leading) {
+                Capsule().fill(SipColor.ink.opacity(0.1)).frame(height: 4)
+                Capsule().fill(SipColor.action).frame(width: thumb / 2 + (g.size.width - thumb) * f, height: 4)
+                Circle().fill(.white).frame(width: thumb, height: thumb)
+                    .overlay(Circle().strokeBorder(SipColor.action, lineWidth: 3))
+                    .offset(x: (g.size.width - thumb) * f)
+            }
+            .frame(maxHeight: .infinity)
+            .contentShape(.rect)
+            .gesture(DragGesture(minimumDistance: 0).onChanged { v in
+                let x = (v.location.x - thumb / 2) / max(g.size.width - thumb, 1)
+                month = min(max(Int((x * 11).rounded()) + 1, 1), 12)
+            })
+        }
+        .frame(height: 44)
+        .accessibilityRepresentation {
+            Slider(value: Binding(get: { Double(month) }, set: { month = Int($0.rounded()) }), in: 1...12, step: 1) { Text("Month") }
+                .accessibilityValue(name)
+        }
+    }
+}
+
+/// S0406's year number: Rounded Heavy 150, the one number on the page.
+private extension SipTextStyle {
+    static let yearHero = SipTextStyle(size: 150, weight: .heavy, relativeTo: .largeTitle, tracking: -0.02)
 }
 
 // MARK: - 34 Share
