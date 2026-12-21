@@ -1,4 +1,4 @@
-92
+91
 Upper limit of distinct AUDIT issue lines from AccessibilityAuditTests (scripts/verify.sh full, D-35). Lower it as the backlog is fixed; never raise it without a decision.
 Measured 2026-12-21: baseline commit 3cecb69 gave 122 (4 failing tests). U1 gives 130 (same 4 failing tests). The 8 extra are existing issues now in view, not caused by the restyle:
 - footers and rows on pushed screens (Settings, Drinks and cups, Rhythm, Shortcuts, Privacy at a glance) that the tab bar used to cover, now visible because pushed screens hide the bar (D-20);

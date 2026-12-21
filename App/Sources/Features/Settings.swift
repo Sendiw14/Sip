@@ -52,9 +52,6 @@ struct SettingsView: View {
             }
             Section(plain: "Connected") {
                 link(.connectHealth, "heart.fill", SipColor.danger, "Apple Health", healthText)
-                #if DEBUG
-                link(.smartBottle, "waterbottle.fill", SipColor.action, "Smart bottle")
-                #endif
             }
             Section {
                 link(.privacy, "lock.fill", SipColor.success, "Privacy and data")
@@ -62,6 +59,10 @@ struct SettingsView: View {
             } footer: {
                 ListNote("Sip \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
             }
+            #if DEBUG
+            // Debug only (D-08), last so it never sits half under the screen edge of the first page.
+            Section { link(.smartBottle, "waterbottle.fill", SipColor.action, "Smart bottle") }
+            #endif
         }
         .navigationTitle("Settings")
         .plainList()

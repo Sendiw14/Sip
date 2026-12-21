@@ -61,10 +61,14 @@ struct ComplicationView: View {
             Image(systemName: "drop.fill")
                 .widgetLabel { Gauge(value: entry.progress) { Text("Sip") } }
         default:
-            Gauge(value: entry.progress) { Image(systemName: "drop.fill") } currentValueLabel: {
-                Text("\(Int(entry.progress * 100))")
+            // 8.3: a circular level fill with the percent.
+            ZStack {
+                AccessoryWidgetBackground()
+                WaveFill(level: entry.progress, amplitude: 2).fill(Color.primary.opacity(0.6)).clipShape(.circle).widgetAccentable()
+                Text("\(Int(entry.progress * 100))").font(.system(size: 17, weight: .heavy, design: .rounded))
             }
-            .gaugeStyle(.accessoryCircularCapacity)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Water \(Int(entry.progress * 100)) percent of goal")
         }
     }
 }

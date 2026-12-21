@@ -369,8 +369,8 @@ struct RemindersView: View {
                     Text("Today \(model.fmt(model.countedToday)) of \(model.fmt(model.goalML)). \(model.fmt(model.nextNudge?.suggestedML ?? 250)) keeps you on pace.")
                         .font(SipFont.footnote)
                     HStack {
-                        Button("+ 250 ml") { model.log(.water, volumeML: 250, source: .notification) }
-                        Button("+ 500 ml") { model.log(.water, volumeML: 500, source: .notification) }
+                        Button("+250 ml") { model.log(.water, volumeML: 250, source: .notification) }
+                        Button("+500 ml") { model.log(.water, volumeML: 500, source: .notification) }
                         Button("Snooze") { model.nudges.snooze() }
                     }
                     .buttonStyle(.bordered).font(.caption)

@@ -1,3 +1,4 @@
+import WidgetKit
 import SipCore
 import SwiftUI
 
@@ -30,6 +31,7 @@ struct GalleryPage: View {
             case "type": ScrollView { TypePage().padding(SipSpace.margin) }.background(SipColor.plainBackground)
             case "glass": glass
             case "pinning": pinning
+            case "surfaces": ScrollView { SurfacesPage().padding(SipSpace.margin) }.background(Color(hex: 0xE9EEF5))
             case "budget": BudgetPage()
             case "budgetReef": BudgetPage(camera: .garden)
             default: Text("No Gallery page \(name)")
@@ -211,5 +213,40 @@ private struct TypePage: View {
                     .lineLimit(1).minimumScaleFactor(0.5)
             }
         }
+    }
+}
+
+/// TU6.01 and TU6.02 evidence: every surface outside the app at its 8.3 size, from the same views the
+/// widget extension draws. Tinted shows the single-tone water of the tinted and clear Home Screen styles.
+struct SurfacesPage: View {
+    private let s = LedgerSnapshot.placeholder
+    private let state = SipActivityAttributes.ContentState(countedML: 1_450, goalML: 2_500, nextSip: "6:10 PM", runDrunkML: 0,
+                                                           runTargetML: 0, minutesToRun: nil, phase: .day, unit: .ml)
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(spacing: 12) {
+                tile(170, 170) { SmallWaterSurface(s: s, style: SurfaceStyle(accented: false)) }
+                tile(170, 170) { SmallReefSurface(fish: 6, style: SurfaceStyle(accented: false)) }
+            }
+            tile(364, 170) { MediumSurface(s: s, style: SurfaceStyle(accented: false)) }
+            HStack(spacing: 12) {
+                tile(170, 170) { SmallWaterSurface(s: s, style: SurfaceStyle(accented: true)).background(Color(hex: 0x2A3346)).environment(\.colorScheme, .dark) }
+                tile(170, 170) { SmallReefSurface(fish: 6, missed: true, style: SurfaceStyle(accented: false)) }
+            }
+            HStack(spacing: 16) {
+                LockCircularSurface(s: s).frame(width: 72, height: 72)
+                LockRectangularSurface(s: s).frame(width: 170, height: 72)
+            }
+            .padding(14).background(Color(hex: 0x1B2133), in: .rect(cornerRadius: 26)).environment(\.colorScheme, .dark)
+            tile(364, 124) { LiveActivitySurface(state: state) }
+            IslandExpandedSurface(state: state).padding(18).frame(width: 364)
+                .background(.black, in: .rect(cornerRadius: 40))
+            tile(364, 170) { StandBySurface(s: s, style: SurfaceStyle(accented: false)) }
+        }
+    }
+
+    private func tile(_ w: CGFloat, _ h: CGFloat, @ViewBuilder _ content: () -> some View) -> some View {
+        content().frame(width: w, height: h).clipShape(.rect(cornerRadius: 22))
     }
 }

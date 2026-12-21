@@ -48,7 +48,9 @@ struct PauseRemindersControl: ControlWidget {
 struct PourControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "com.example.sip.pour") {
-            ControlWidgetButton(action: OpenPourIntent()) { Label("Pour", systemImage: "iphone.gen3.radiowaves.left.and.right") }
+            ControlWidgetButton(action: OpenPourIntent()) {
+                Label { Text("Pour"); Text("Tilt to log") } icon: { Image(systemName: "iphone") }
+            }
         }
         .displayName("Pour")
     }
@@ -77,69 +79,38 @@ struct DrinkCameraControl: ControlWidget {
 struct SipLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SipActivityAttributes.self) { context in
-            LockScreenActivity(state: context.state)
-                .padding(16)
-                .activityBackgroundTint(SipColor.surface.opacity(0.9))
+            LiveActivitySurface(state: context.state)
+                .activityBackgroundTint(Color(hex: 0x0B1220))
+                .activitySystemActionForegroundColor(.white)
                 .widgetURL(DeepLink.today.url)
         } dynamicIsland: { context in
             let s = context.state
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label("\(s.percent)%", systemImage: "drop.fill").font(.headline).foregroundStyle(SipColor.accentWater)
+                    Label(Units.amount(s.countedML, s.unit), systemImage: "drop.fill").font(.headline)
+                        .foregroundStyle(.white).padding(.leading, 6)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    if let m = s.minutesToRun, s.phase == .preRun { Text("Run in \(m) min").font(.caption) }
-                    else if let next = s.nextSip { Text("Next \(next)").font(.caption) }
-                }
-                DynamicIslandExpandedRegion(.center) {
-                    Text(s.phase == .preRun ? "Top up \(Units.amount(s.runRemainingML, s.unit))"
-                         : "\(Units.amount(s.countedML, s.unit)) of \(Units.amount(s.goalML, s.unit))")
-                        .font(.callout.weight(.semibold))
+                    Text("\(s.percent)%").font(.headline).foregroundStyle(SipColor.accentWater).padding(.trailing, 6)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack {
-                        Button(intent: QuickAddIntent(.water, 250)) { Label("250 ml", systemImage: "plus") }
-                            .buttonStyle(.borderedProminent).tint(SipColor.action)
-                        Button(intent: SnoozeNudgeIntent()) { Text("Snooze 15 min") }.buttonStyle(.bordered)
+                    VStack(spacing: 10) {
+                        if let m = s.minutesToRun, s.phase == .preRun {
+                            Text("Top up \(Units.amount(s.runRemainingML, s.unit)) · run in \(m) min").font(.caption).foregroundStyle(.white)
+                        }
+                        ProgressBar(value: Double(min(s.countedML, s.goalML)) / Double(max(s.goalML, 1)))
+                        IslandButtons(unit: s.unit)
                     }
+                    .padding(.horizontal, 6)
                 }
             } compactLeading: {
                 Image(systemName: "drop.fill").foregroundStyle(SipColor.accentWater)
             } compactTrailing: {
-                Text("\(s.percent)%").font(.caption.weight(.semibold))
+                Text("\(s.percent)%").font(.caption.weight(.semibold)).foregroundStyle(SipColor.accentWater)
             } minimal: {
                 Text("\(s.percent)").font(.caption2.weight(.bold)).foregroundStyle(SipColor.accentWater)
             }
             .widgetURL(DeepLink.today.url)
-        }
-    }
-}
-
-struct LockScreenActivity: View {
-    let state: SipActivityAttributes.ContentState
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Sip · \(Units.amount(state.countedML, state.unit)) of \(Units.amount(state.goalML, state.unit))")
-                    .font(.headline)
-                Spacer()
-                if let next = state.nextSip { Text("Next sip \(next)").font(.caption).foregroundStyle(SipColor.textSecondary) }
-            }
-            if state.phase == .preRun {
-                Text("Drink before your run").font(.subheadline.weight(.semibold))
-                if let m = state.minutesToRun {
-                    Text("\(Units.amount(state.runRemainingML, state.unit)) in the next \(m) min").font(.caption)
-                }
-                ProgressView(value: Double(min(state.runDrunkML, state.runTargetML)), total: Double(state.runTargetML)) {
-                    Text("\(state.runDrunkML) / \(state.runTargetML) ml").font(.caption)
-                }
-                .tint(SipColor.accentWater)
-            } else {
-                ProgressView(value: Double(min(state.countedML, state.goalML)), total: Double(max(state.goalML, 1))).tint(SipColor.accentWater)
-            }
-            Button(intent: QuickAddIntent(.water, 250)) { Label("250 ml", systemImage: "plus") }
-                .buttonStyle(.borderedProminent).tint(SipColor.action)
         }
     }
 }
