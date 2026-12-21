@@ -535,11 +535,16 @@ struct PlusPaywallView: View {
 /// 54 Welcome to Sip Plus: once per purchase; the night reef opens and the Moon Jelly arrives.
 struct PlusWelcomeView: View {
     @Environment(\.dismiss) private var dismiss
+    /// Its own world: the night reef with the Moon Jelly that Plus brings (TU3.06).
+    @State private var world = ReefWorld.fromLaunchArguments()
 
     var body: some View {
         ZStack {
-            ReefScene(fishCount: 6, corals: 4, foundIDs: ["moonJelly", "blueTang", "nightTetra"], night: true, theme: .night)
+            SceneView(camera: .garden, lighting: .night, corals: 4)
+                .environment(world)
                 .ignoresSafeArea()
+                .onAppear { world.sync(fishCount: 6, foundIDs: ["moonJelly", "blueTang", "nightTetra"]) }
+                .accessibilityHidden(true)
             VStack {
                 Spacer()
                 // A dark panel keeps the text readable over the reef art.
