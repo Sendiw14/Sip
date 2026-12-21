@@ -395,12 +395,16 @@ struct SheetScaffold<Content: View>: View {
 
 /// The second button on a scene page: white text on dark glass (S0405, S0406).
 struct GlassCapsuleButtonStyle: ButtonStyle {
+    /// Under dark glass on a bright scene, so white text keeps 4.5:1 (U-08, measured by the audit).
+    static let tint = Color(hex: 0x0B2A6B).opacity(0.8)
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .sipText(.button)
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: SipSize.primaryButtonHeight)
             .padding(.horizontal, SipSpace.l)
+            .background(Self.tint, in: .rect(cornerRadius: SipRadius.primaryButton))
             .sipGlass(.dark, in: .rect(cornerRadius: SipRadius.primaryButton))
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(SipMotion.tap, value: configuration.isPressed)
@@ -423,7 +427,7 @@ struct StoryBackdrop: View {
         ZStack {
             SceneView(camera: camera, lighting: .day, corals: 4)
             LinearGradient(stops: [.init(color: Color(hex: 0x0B2A6B).opacity(0.6), location: 0),
-                                   .init(color: Color(hex: 0x0B2A6B).opacity(0.2), location: 0.55),
+                                   .init(color: Color(hex: 0x0B2A6B).opacity(0.4), location: 0.55),
                                    .init(color: Color(hex: 0x0B2A6B).opacity(0.55), location: 1)],
                            startPoint: .top, endPoint: .bottom)
         }
@@ -442,12 +446,13 @@ struct GlassStat: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).sipText(.caption).opacity(0.9)
-            Text(value).sipText(.statValue).lineLimit(1).minimumScaleFactor(0.6)
+            Text(title).sipText(.caption)
+            Text(value).sipText(.statValue).fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(recipe == .dark ? Color.white : SipColor.ink)
         .padding(.horizontal, 14).padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(recipe == .dark ? GlassCapsuleButtonStyle.tint : .clear, in: .rect(cornerRadius: 18))
         .sipGlass(recipe, in: .rect(cornerRadius: 18))
         .accessibilityElement(children: .combine)
     }

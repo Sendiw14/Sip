@@ -63,3 +63,15 @@ Contrast probe (`docs/evidence/sip2/u2/contrast/probe.md`), still failing:
 - S0501 and S0502 reef texts: U3 scope.
 
 Still to do: TU2.09, decisions D-37 onward, a read-only review, `scripts/verify.sh full`, the merge into main with `--no-ff` (no push), and the Gate B phone test (rest, tap, pour of about 300 ml, cancel, dive, goal flood, then again with Reduce Motion on and in Low Power Mode). After that, U3 to U7.
+
+## U4: what to try on a phone (no gate; add to the Gate C session)
+
+These were built and checked on the simulator only. How they feel is Unverified until tried on a phone (U-10).
+
+1. Fresh install: the launch screen is the sky colour, then the splash drop lands with one light tap and the wordmark settles (M-15). Tap the splash to skip it.
+2. Onboarding: Get started, set a goal, Start sipping, Continue, Not now, Log your first glass. Back on the goal step goes back.
+3. Plus paywall: the price lines and the trial line read right for your App Store Connect products. Buying Plus shows the day sky turning to night with the Moon Jelly and one success tap (M-19).
+4. Duo: Send a splash shows a ripple (M-17). Pearls: drag the pearl, it keeps turning and settles with a tick (M-18).
+5. Tilt to pour: tip the phone and the water rises with the number on its surface; level it and the pour stops.
+6. Weekly recap, Your year, Year in the reef and the share card: the shared image shows your reef.
+7. Repeat 1, 3 and 4 with Reduce Motion on and in Low Power Mode: no drop, no ripple, the pearl does not spin, and the Plus welcome cross-fades.

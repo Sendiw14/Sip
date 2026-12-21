@@ -24,7 +24,7 @@ struct MomentRouter: ViewModifier {
         case .paywall: PlusPaywallView()
         case .safety: TooMuchWaterView()
         case .streakRisk: StreakRiskView()
-        case .splash: SplashReceivedView().presentationDetents([.medium, .large]).presentationBackground(SipColor.surface)
+        case .splash: SplashReceivedView().presentationDetents([.medium, .large])
         case .recap: NavigationStack { WeeklyRecapView(closes: true).sipRoutes() }
         case .energy: NavigationStack { EnergyCheckInView().sipRoutes() }
         case .connectHealth: ConnectHealthView()
@@ -70,6 +70,7 @@ struct StreakRiskView: View {
                     .sipText(.body).multilineTextAlignment(.center).foregroundStyle(SipColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            Spacer(minLength: 0)
             if needed > 0 {
                 Button("Log \(model.fmt(GoalEngine.round50(max(needed, 250)))) now") {
                     model.log(.water, volumeML: GoalEngine.round50(max(needed, 250)))
@@ -87,8 +88,7 @@ struct StreakRiskView: View {
         .padding(.horizontal, SipSpace.floatingMargin)
         .padding(.top, SipSpace.xl)
         .padding(.bottom, SipSpace.m)
-        .presentationDetents([.medium, .large])
-        // A part-height sheet is glass on iOS 26; the care sheets stay solid so text never sits on the scene (U-08).
+        // Solid, so text never sits on the scene (U-08).
         .presentationBackground(SipColor.surface)
         .accessibilityIdentifier("screen.24")
     }
@@ -135,7 +135,6 @@ struct TooMuchWaterView: View {
             .padding(SipSpace.xl)
         }
         .interactiveDismissDisabled()
-        .presentationDetents([.fraction(0.8), .large])
         .presentationBackground(SipColor.surface)
         .accessibilityIdentifier("screen.69")
     }
@@ -204,6 +203,7 @@ struct RunModeView: View {
                             Text("With Sip on Apple Watch, your wrist taps at each mark. Raise it and press +150.").sipText(.footnote)
                         }
                         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(GlassCapsuleButtonStyle.tint, in: .rect(cornerRadius: SipRadius.glassCard))
                         .sipGlass(.dark, in: .rect(cornerRadius: SipRadius.glassCard))
                         .accessibilityElement(children: .combine)
                     } else {

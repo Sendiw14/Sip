@@ -486,8 +486,7 @@ struct PlusPaywallView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, SipSpace.floatingMargin)
                 .padding(.top, SipSpace.s)
-            }
-            .scrollBounceBehavior(.basedOnSize)
+            // One scroll view: a pinned footer taller than the space left squeezed its text (audit, U4).
             VStack(spacing: SipSpace.m) {
                 if store.hasPlus {
                     owned(store)
@@ -498,7 +497,7 @@ struct PlusPaywallView: View {
                     stateLine.foregroundStyle(.white)
                     buy(store)
                     Text("Renews until cancelled in Settings › Apple Account › Subscriptions. Cancel at least 24 hours before the end of a period to avoid the next charge.")
-                        .sipText(.caption).foregroundStyle(.white.opacity(0.85))
+                        .sipText(.caption).foregroundStyle(.white)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -513,7 +512,10 @@ struct PlusPaywallView: View {
                 .foregroundStyle(.white)
             }
             .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.top, SipSpace.l)
             .padding(.bottom, SipSpace.s)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
         .background {
             ZStack {
@@ -522,7 +524,7 @@ struct PlusPaywallView: View {
                 // The veil keeps text legible over the reef (S0801).
                 LinearGradient(stops: [.init(color: Color(hex: 0x050B24).opacity(0.55), location: 0),
                                        .init(color: .clear, location: 0.35),
-                                       .init(color: Color(hex: 0x050B24).opacity(0.6), location: 0.55),
+                                       .init(color: Color(hex: 0x050B24).opacity(0.85), location: 0.5),
                                        .init(color: Color(hex: 0x050B24).opacity(0.92), location: 1)],
                                startPoint: .top, endPoint: .bottom)
             }
@@ -581,10 +583,11 @@ struct PlusPaywallView: View {
                 }
                 Text(product.displayPrice).sipText(.statValue).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.6)
-                if let line { Text(line).sipText(.caption).opacity(0.85) }
+                if let line { Text(line).sipText(.caption) }
             }
             .foregroundStyle(.white)
             .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+            .background(GlassCapsuleButtonStyle.tint, in: .rect(cornerRadius: 18))
             .sipGlass(.dark, in: .rect(cornerRadius: 18))
             .overlay(RoundedRectangle(cornerRadius: 18).stroke(.white.opacity(on ? 1 : 0.3), lineWidth: on ? 2 : 1))
             .contentShape(.rect)

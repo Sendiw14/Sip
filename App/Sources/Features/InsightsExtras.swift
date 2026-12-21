@@ -82,6 +82,7 @@ struct WeeklyRecapView: View {
     private func chip(_ symbol: String, _ text: String) -> some View {
         Label(text, systemImage: symbol).sipText(.caption).foregroundStyle(.white)
             .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(GlassCapsuleButtonStyle.tint, in: .capsule)
             .sipGlass(.dark, in: .capsule)
     }
 
