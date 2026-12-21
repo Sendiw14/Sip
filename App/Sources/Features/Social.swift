@@ -117,9 +117,12 @@ struct SpeciesRouteView: View {
 
 // MARK: - 28 Duo, 78 offline, 81 empty
 
+/// S0601, S0602, S0605: two water glasses at their own levels, a pearl between, one primary button.
 struct DuoView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var splashNote: String?
+    @State private var sent = 0
 
     var body: some View {
         let partners = model.duo.partners
@@ -129,7 +132,7 @@ struct DuoView: View {
                     GuidanceBanner(text: issue)
                 }
                 if let first = partners.first {
-                    if !model.duo.isOnline || model.isOffline { offline(first) } else { duo(first) }
+                    duo(first, online: model.duo.isOnline && !model.isOffline)
                     if partners.count > 1 {
                         SectionHeader(title: "Your circle")
                         ForEach(partners.dropFirst()) { p in
@@ -146,106 +149,225 @@ struct DuoView: View {
                     empty
                 }
             }
-            .padding(SipSpace.margin)
+            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.top, SipSpace.s)
+            .padding(.bottom, SipSpace.xl)
         }
-        .navigationTitle("Duo")
+        .background { SkyBackdrop() }
+        .glassBackBar()
+        .environment(\.colorScheme, .light)
         .refreshable { await model.duo.refresh() }
         .accessibilityIdentifier(partners.isEmpty ? "screen.81" : (model.duo.isOnline && !model.isOffline ? "screen.28" : "screen.78"))
     }
 
-    private func duo(_ p: Partner) -> some View {
+    private func duo(_ p: Partner, online: Bool) -> some View {
+        let name = p.snapshot.displayName
         let shared = PearlEngine.sharedStreak(mine: model.myPercents, theirs: p.history, todayKey: model.todayKey)
         let myML = model.countedToday
         let theirML = p.snapshot.percent * model.goalML / 100
-        return VStack(alignment: .leading, spacing: SipSpace.l) {
-            Text("You and \(p.snapshot.displayName)").font(SipFont.largeTitle)
-            Text("Shared streak · \(shared) days. Both hit goal and the reef gets a pearl.")
-                .font(SipFont.body).foregroundStyle(SipColor.textSecondary)
-            HStack(spacing: SipSpace.m) {
-                ring(name: "You", percent: model.percentToday, detail: "\(model.fmtLong(myML)) · \(model.percentToday)%")
-                ring(name: p.snapshot.displayName, percent: p.snapshot.percent, detail: "\(p.snapshot.percent)%")
-            }
-            if theirML != myML {
-                Text(theirML > myML ? "\(p.snapshot.displayName) is ahead by about \(model.fmt(theirML - myML))"
-                                    : "You are ahead by about \(model.fmt(myML - theirML))")
-                    .font(SipFont.headline)
-            }
-            SipCard {
-                HStack {
-                    Text("Send a splash, a gentle tap to drink together").font(SipFont.footnote)
-                    Spacer()
-                    Button("Splash") {
-                        Task {
-                            let ok = await model.duo.sendSplash(to: p)
-                            splashNote = ok ? "Splash sent." : "You have sent \(SplashLimit.perDay.value) splashes today. Try tomorrow."
-                        }
+        let featured = ChallengeEngine.all.first { $0.isDuo }
+        return VStack(alignment: .leading, spacing: SipSpace.m) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("You and \(name)").sipText(.largeTitle).foregroundStyle(SipColor.ink).accessibilityAddTraits(.isHeader)
+                if online {
+                    Label {
+                        Text("Shared streak · \(shared) days").foregroundStyle(SipColor.textOnSky)
+                    } icon: {
+                        Image(systemName: "flame.fill").foregroundStyle(SipColor.warmth)
                     }
-                    .buttonStyle(.borderedProminent).tint(SipColor.action)
+                    .sipText(.footnote)
+                        .accessibilityLabel("Shared streak, \(shared) days. Both hit goal and the reef gets a pearl.")
+                } else {
+                    Label("No connection. Your glasses will reach \(name) later.", systemImage: "wifi.slash")
+                        .sipText(.caption).foregroundStyle(SipColor.ink)
+                        .padding(.horizontal, 12).padding(.vertical, 6)
+                        .sipGlass(.lightSolid, in: .capsule)
                 }
             }
-            if let splashNote { Text(splashNote).font(SipFont.footnote).foregroundStyle(SipColor.textSecondary) }
+            HStack(spacing: SipSpace.m) {
+                DuoGlass(name: "You", percent: model.percentToday, detail: "\(model.fmtLong(myML)) today", fish: ["blue-tang", "clown-fish"])
+                DuoGlass(name: name, percent: p.snapshot.percent, detail: "\(model.fmtLong(theirML)) today", fish: ["golden-koi", "clown-fish"],
+                         dimmed: !online, lastSeen: online ? nil : "Last seen \(model.relative(p.snapshot.updatedAt))")
+            }
+            .overlay { if !reduceMotion { SplashRipple(trigger: sent) } }
             NavigationLink(value: Route.pearls) {
-                SipRow(symbol: "circle.hexagongrid.fill", title: "Pearls", subtitle: "\(model.pearlKeys.count) together") {
-                    Image(systemName: "chevron.right").foregroundStyle(SipColor.textSecondary)
+                VStack(spacing: 4) {
+                    PearlDot(size: 34)
+                    Text("\(model.pearlKeys.count) pearls together").sipText(.caption).foregroundStyle(SipColor.textOnSky)
                 }
+                .frame(maxWidth: .infinity)
             }
             .buttonStyle(.plain)
+            .padding(.top, -30)
+            .accessibilityLabel("Pearls, \(model.pearlKeys.count) together")
+            Group {
+                if !online {
+                    Text("Splashes wait until you are back online")
+                } else if theirML != myML {
+                    Text(theirML > myML ? "\(name) is ahead by about \(model.fmt(theirML - myML))"
+                                        : "You are ahead by about \(model.fmt(myML - theirML))")
+                }
+            }
+            .sipText(.rowTitle).foregroundStyle(SipColor.ink)
+            .frame(maxWidth: .infinity)
+            Button {
+                Task {
+                    let ok = await model.duo.sendSplash(to: p)
+                    if ok { sent += 1 }
+                    splashNote = ok ? "Splash sent." : "You have sent \(SplashLimit.perDay.value) splashes today. Try tomorrow."
+                }
+            } label: {
+                Label("Send a splash", systemImage: "drop.fill")
+            }
+            .buttonStyle(.sipPrimary)
+            .disabled(!online)
+            .accessibilityHint("A gentle tap to drink together")
+            if let splashNote { Text(splashNote).sipText(.footnote).foregroundStyle(SipColor.textOnSky).frame(maxWidth: .infinity) }
+            if !online {
+                Button("Try again") { Task { await model.duo.refresh() } }.buttonStyle(.sipSecondary)
+            }
             NavigationLink(value: Route.challenges) {
-                SipRow(symbol: "flag.fill", tint: SipColor.warmth, title: "Challenges", subtitle: "Resets Monday") {
-                    Image(systemName: "chevron.right").foregroundStyle(SipColor.textSecondary)
-                }
+                GlassCard(symbol: "flag.fill",
+                          title: featured.map { "This week: \($0.title)" } ?? "Challenges",
+                          subtitle: featured.map { "\(model.fmtLong(model.challengeProgress($0))) of \(model.fmtLong($0.target)) together" } ?? "Resets Monday",
+                          recipe: .lightSolid)
             }
             .buttonStyle(.plain)
-            Button("Stop sharing with \(p.snapshot.displayName)", role: .destructive) { Task { await model.duo.remove(p) } }
-                .font(SipFont.footnote).minTapTarget()
+            Text("\(name) sees your percent and streak, never your drinks.")
+                .sipText(.caption).foregroundStyle(SipColor.textOnSky)
+                .multilineTextAlignment(.center).frame(maxWidth: .infinity)
+            Button("Stop sharing with \(name)", role: .destructive) { Task { await model.duo.remove(p) } }
+                .sipText(.footnote).minTapTarget()
         }
-    }
-
-    private func ring(name: String, percent: Int, detail: String) -> some View {
-        VStack(spacing: SipSpace.s) {
-            ZStack {
-                ProgressRing(progress: Double(percent) / 100, lineWidth: 10)
-                Text(String(name.prefix(1))).font(SipFont.title).accessibilityHidden(true)
-            }
-            .frame(width: 96, height: 96)
-            Text(name).font(SipFont.headline)
-            Text(detail).font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func offline(_ p: Partner) -> some View {
-        VStack(alignment: .leading, spacing: SipSpace.m) {
-            Label("No connection", systemImage: "wifi.slash").font(SipFont.title)
-            Text("Your glasses are saved and will reach \(p.snapshot.displayName) later.").font(SipFont.body)
-            SipRow(symbol: "person.fill", title: "You \(model.percentToday)%")
-            SipRow(symbol: "person.fill", title: "\(p.snapshot.displayName) · last seen \(model.relative(p.snapshot.updatedAt))")
-            Text("Splashes wait until you are back online.").font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-            Button("Try again") { Task { await model.duo.refresh() } }.buttonStyle(.sipSecondary)
-        }
+        .sensoryFeedback(.impact(weight: .light), trigger: sent)
     }
 
     private var empty: some View {
         VStack(alignment: .leading, spacing: SipSpace.l) {
-            Text("Hydrate with someone").font(SipFont.largeTitle)
-            Text("Invite one friend. They see your ring and streak, never your drinks.").font(SipFont.body).foregroundStyle(SipColor.textSecondary)
-            NavigationLink("Invite a friend", value: Route.invite).buttonStyle(.sipPrimary)
+            VStack(alignment: .leading, spacing: SipSpace.s) {
+                Text("Hydrate with someone").sipText(.largeTitle).foregroundStyle(SipColor.ink).accessibilityAddTraits(.isHeader)
+                Text("Invite one friend. They see your percent and streak, never your drinks.")
+                    .sipText(.body).foregroundStyle(SipColor.textOnSky)
+            }
+            HStack(spacing: SipSpace.m) {
+                DuoGlass(name: "You", percent: model.percentToday, detail: "\(model.fmtLong(model.countedToday)) today", fish: ["blue-tang", "clown-fish"])
+                NavigationLink(value: Route.invite) {
+                    VStack(spacing: SipSpace.s) {
+                        Image(systemName: "plus").font(.title3.weight(.semibold))
+                            .frame(width: 44, height: 44).background(.white, in: .circle)
+                        Text("A friend's water").sipText(.footnote)
+                    }
+                    .foregroundStyle(SipColor.link)
+                    .frame(maxWidth: .infinity).frame(height: 250)
+                    .background(RoundedRectangle(cornerRadius: 26).strokeBorder(SipColor.link.opacity(0.5), style: StrokeStyle(lineWidth: 2, dash: [6, 5])))
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+            NavigationLink(value: Route.invite) { Label("Invite a friend", systemImage: "person.badge.plus") }
+                .buttonStyle(.sipPrimary)
         }
+    }
+}
+
+/// One Duo glass: a name chip, the percent on the sky part and still water whose level follows the percent.
+/// The water is drawn from 10 to 55 percent of the glass, so the text above it stays on the light part (U-08).
+private struct DuoGlass: View {
+    let name: String
+    let percent: Int
+    let detail: String
+    let fish: [String]
+    var dimmed = false
+    var lastSeen: String?
+
+    var body: some View {
+        MiniWater(level: 0.1 + 0.45 * min(1, Double(percent) / 100), fish: fish, corner: 26)
+            .background(.white.opacity(0.6), in: .rect(cornerRadius: 26))
+            .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(.white, lineWidth: 2))
+            .overlay(alignment: .topLeading) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(String(name.prefix(1))).sipText(.caption).foregroundStyle(SipColor.action)
+                            .frame(width: 24, height: 24).background(.white, in: .circle)
+                        Text(name).sipText(.tag).foregroundStyle(SipColor.ink).lineLimit(1)
+                    }
+                    Text("\(percent)%").sipText(SipTextStyle(size: 40, weight: .heavy, relativeTo: .largeTitle, tracking: -0.02))
+                        .foregroundStyle(SipColor.ink).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(detail).sipText(.caption).foregroundStyle(SipColor.textOnSky)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(12)
+            }
+            .overlay {
+                if let lastSeen {
+                    Text(lastSeen).sipText(.caption).foregroundStyle(SipColor.ink)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(.white, in: .capsule)
+                        .padding(.top, 60)
+                }
+            }
+            .opacity(dimmed ? 0.65 : 1)
+            .frame(maxWidth: .infinity).frame(height: 250)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel([name, "\(percent) percent", detail, lastSeen].compactMap { $0 }.joined(separator: ", "))
+    }
+}
+
+/// M-17: a ripple crosses from your glass to the other when you send a splash. Not drawn under Reduce Motion.
+private struct SplashRipple: View {
+    let trigger: Int
+
+    private struct Frame { var x = 0.25, scale = 0.5, opacity = 0.0 }
+
+    var body: some View {
+        GeometryReader { g in
+            Circle().stroke(.white, lineWidth: 3)
+                .frame(width: 44, height: 44)
+                .keyframeAnimator(initialValue: Frame(), trigger: trigger) { ring, f in
+                    ring.scaleEffect(f.scale).opacity(f.opacity)
+                        .position(x: g.size.width * f.x, y: g.size.height * 0.7)
+                } keyframes: { _ in
+                    KeyframeTrack(\.x) { CubicKeyframe(0.75, duration: 0.8) }
+                    KeyframeTrack(\.scale) { CubicKeyframe(2.4, duration: 0.8) }
+                    KeyframeTrack(\.opacity) {
+                        LinearKeyframe(0.9, duration: 0.12)
+                        LinearKeyframe(0, duration: 0.68)
+                    }
+                }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A pearl drawn with a soft highlight; `angle` moves the highlight as the pearl turns (M-18).
+struct PearlDot: View {
+    var size: CGFloat
+    var angle = 0.0
+
+    var body: some View {
+        let light = UnitPoint(x: 0.35 + 0.25 * sin(angle * .pi / 180), y: 0.3)
+        Circle()
+            .fill(RadialGradient(colors: [.white, Color(hex: 0xE8E2F5), Color(hex: 0xB9AEDB)], center: light,
+                                 startRadius: size * 0.02, endRadius: size * 0.75))
+            .frame(width: size, height: size)
+            .shadow(color: Color(hex: 0xB9AEDB).opacity(0.6), radius: size * 0.15)
+            .accessibilityHidden(true)
     }
 }
 
 private struct GuidanceBanner: View {
     let text: String
     var body: some View {
-        Label(text, systemImage: "icloud.slash").font(SipFont.footnote)
+        Label(text, systemImage: "icloud.slash").sipText(.footnote)
             .padding(SipSpace.m).frame(maxWidth: .infinity, alignment: .leading)
-            .background(SipColor.surfaceRaised, in: .rect(cornerRadius: 14))
+            .sipGlass(.lightSolid, in: .rect(cornerRadius: 14))
     }
 }
 
 // MARK: - 29 Invite
 
+/// S0603: the built pairing flow unchanged, on the sky.
 struct InviteView: View {
     @Environment(AppModel.self) private var model
     @State private var invite: Invite?
@@ -254,37 +376,51 @@ struct InviteView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: SipSpace.l) {
-                Text("Hydrate with someone").font(SipFont.largeTitle)
-                Text("Friends see your progress ring and can splash you a nudge. They never see what you drink.")
-                    .font(SipFont.body).foregroundStyle(SipColor.textSecondary)
+                VStack(alignment: .leading, spacing: SipSpace.s) {
+                    Text("Hydrate with someone").sipText(.largeTitle).foregroundStyle(SipColor.ink).accessibilityAddTraits(.isHeader)
+                    Text("Friends see your progress and streak and can splash you a nudge. They never see what you drink.")
+                        .sipText(.body).foregroundStyle(SipColor.textOnSky)
+                }
                 if let invite {
-                    SipCard {
-                        VStack(alignment: .leading, spacing: SipSpace.s) {
-                            Text("Your invite code").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
-                            HStack {
-                                Text(invite.phrase).font(.system(.title, design: .monospaced, weight: .bold))
-                                Spacer()
-                                Button("Copy") { UIPasteboard.general.string = invite.phrase }
-                            }
-                            Text("Expires \(model.relative(invite.expires)).").font(SipFont.footnote)
+                    VStack(alignment: .leading, spacing: SipSpace.xs) {
+                        Text("Your invite code").sipText(.caption).foregroundStyle(SipColor.textOnSky)
+                        HStack {
+                            Text(invite.phrase).font(.system(.title, design: .monospaced, weight: .bold)).foregroundStyle(SipColor.ink)
+                            Spacer()
+                            Button("Copy") { UIPasteboard.general.string = invite.phrase }.sipText(.chip).minTapTarget()
                         }
+                        Text("Expires \(model.relative(invite.expires)).").sipText(.caption).foregroundStyle(SipColor.textOnSky)
                     }
+                    .padding(SipSpace.l)
+                    .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
                     if let qr = Self.qr(invite.url.absoluteString) {
-                        Image(uiImage: qr).interpolation(.none).resizable().scaledToFit().frame(width: 180, height: 180)
+                        Image(uiImage: qr).interpolation(.none).resizable().scaledToFit().frame(width: 168, height: 168)
+                            .padding(SipSpace.l)
+                            .background(.white, in: .rect(cornerRadius: 28))
                             .frame(maxWidth: .infinity).accessibilityLabel("QR code for the invite link")
                     }
-                    ShareLink("Share invite link", item: invite.url, message: Text("Hydrate with me on Sip. Code \(invite.phrase)"))
-                        .buttonStyle(.sipPrimary)
                 } else if let error {
-                    Text(error).font(SipFont.footnote)
+                    Text(error).sipText(.footnote)
                     Button("Try again") { Task { await make() } }.buttonStyle(.sipSecondary)
                 } else {
                     ProgressView("Making your invite…")
                 }
             }
-            .padding(SipSpace.margin)
+            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.top, SipSpace.s)
         }
-        .navigationTitle("Invite")
+        .safeAreaInset(edge: .bottom) {
+            if let invite {
+                ShareLink(item: invite.url, message: Text("Hydrate with me on Sip. Code \(invite.phrase)")) {
+                    Label("Share invite link", systemImage: "square.and.arrow.up")
+                }
+                .buttonStyle(.sipPrimary)
+                .padding(.horizontal, SipSpace.floatingMargin).padding(.bottom, SipSpace.s)
+            }
+        }
+        .background { SkyBackdrop() }
+        .glassBackBar()
+        .environment(\.colorScheme, .light)
         .task { await make() }
         .accessibilityIdentifier("screen.29")
     }
@@ -309,6 +445,7 @@ struct InviteView: View {
 
 // MARK: - 30 Challenges
 
+/// S0604: a featured card on a banner gradient, then challenge rows with Join.
 struct ChallengesView: View {
     @Environment(AppModel.self) private var model
 
@@ -317,44 +454,65 @@ struct ChallengesView: View {
         let featured = ChallengeEngine.all.first { $0.isDuo }
         ScrollView {
             VStack(alignment: .leading, spacing: SipSpace.l) {
-                Text("Resets Monday").font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("This week").sipText(.largeTitle).foregroundStyle(SipColor.ink).accessibilityAddTraits(.isHeader)
+                    Text("Resets Monday").sipText(.footnote).foregroundStyle(SipColor.textOnSky)
+                }
                 if let featured, let partner = model.duo.partners.first {
                     let progress = model.challengeProgress(featured)
-                    SipCard {
-                        VStack(alignment: .leading, spacing: SipSpace.s) {
-                            Text("FEATURED · WITH \(partner.snapshot.displayName.uppercased())").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
-                            Text(featured.title).font(SipFont.title)
-                            Text(featured.detail).font(SipFont.footnote)
-                            ProgressView(value: Double(min(progress, featured.target)), total: Double(featured.target)).accessibilityHidden(true)  // the "x of y" line below reads the same progress
-                            Text("\(model.fmtLong(progress)) of \(model.fmtLong(featured.target))").font(SipFont.headline)
-                        }
+                    VStack(alignment: .leading, spacing: SipSpace.s) {
+                        Text("FEATURED · WITH \(partner.snapshot.displayName.uppercased())").sipText(.goalLabel)
+                        Text(featured.title).sipText(.sheetTitle)
+                        Text(featured.detail).sipText(.footnote)
+                        ProgressView(value: Double(min(progress, featured.target)), total: Double(featured.target))
+                            .tint(.white).accessibilityHidden(true)  // the "x of y" line below reads the same progress
+                        Text("\(model.fmtLong(progress)) of \(model.fmtLong(featured.target))").sipText(.rowTitle)
                     }
+                    .foregroundStyle(.white)
+                    .padding(SipSpace.l)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(LinearGradient(colors: [Color(hex: 0x1666D6), Color(hex: 0x0A45A8)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                                in: .rect(cornerRadius: SipRadius.glassCard))
+                    .accessibilityElement(children: .combine)
                 }
-                SectionHeader(title: "Pick up a challenge")
+                Text("Pick up a challenge").sipText(.rowTitle).foregroundStyle(SipColor.ink).accessibilityAddTraits(.isHeader)
                 ForEach(ChallengeEngine.all.filter { !$0.isDuo }) { c in
                     let progress = model.challengeProgress(c)
                     let isJoined = joined.contains(c.id)
-                    SipCard {
-                        VStack(alignment: .leading, spacing: SipSpace.s) {
-                            HStack {
-                                Text(c.title).font(SipFont.headline)
-                                Spacer()
-                                Button(isJoined ? "Joined" : "Join") { join(c.id) }
-                                    .buttonStyle(.bordered).disabled(isJoined)
+                    VStack(alignment: .leading, spacing: SipSpace.s) {
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(c.title).sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
+                                Text(c.detail + (c.prizeSpeciesID.flatMap { id in ReefCatalog.species.first { $0.id == id }?.name }.map { " Prize: \($0)." } ?? ""))
+                                    .sipText(.footnote).foregroundStyle(SipColor.textOnSky)
                             }
-                            Text(c.detail + (c.prizeSpeciesID.flatMap { id in ReefCatalog.species.first { $0.id == id }?.name }.map { " Prize: \($0)." } ?? ""))
-                                .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-                            if isJoined {
-                                ProgressView(value: Double(min(progress, c.target)), total: Double(c.target)).accessibilityHidden(true)  // the "x of y" line below reads the same progress
-                                Text("\(min(progress, c.target)) of \(c.target) \(c.unit)").font(SipFont.caption)
+                            Spacer(minLength: SipSpace.s)
+                            Button { join(c.id) } label: {
+                                Text(isJoined ? "Joined" : "Join").sipText(.chip)
+                                    .foregroundStyle(isJoined ? SipColor.textOnSky : SipColor.link)
+                                    .padding(.horizontal, 14).padding(.vertical, 7)
+                                    .background(SipColor.action.opacity(isJoined ? 0.06 : 0.12), in: .capsule)
                             }
+                            .buttonStyle(.plain)
+                            .disabled(isJoined)
+                            .minTapTarget()
+                        }
+                        if isJoined {
+                            ProgressView(value: Double(min(progress, c.target)), total: Double(c.target)).accessibilityHidden(true)  // the "x of y" line below reads the same progress
+                            Text("\(min(progress, c.target)) of \(c.target) \(c.unit)").sipText(.caption).foregroundStyle(SipColor.textOnSky)
                         }
                     }
+                    .padding(.horizontal, 14).padding(.vertical, 12)
+                    .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
                 }
             }
-            .padding(SipSpace.margin)
+            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.top, SipSpace.s)
+            .padding(.bottom, SipSpace.xl)
         }
-        .navigationTitle("This week")
+        .background { SkyBackdrop() }
+        .glassBackBar()
+        .environment(\.colorScheme, .light)
         .accessibilityIdentifier("screen.30")
     }
 
@@ -368,92 +526,141 @@ struct ChallengesView: View {
 
 // MARK: - 61 Pearls
 
+/// S0607: scene tier on a deep gradient; the newest pearl turns under a finger (M-18) above the season's grid.
 struct PearlsView: View {
     @Environment(AppModel.self) private var model
-    @State private var spin = 0.0
 
     var body: some View {
         let keys = model.pearlKeys
         let name = model.duo.partners.first?.snapshot.displayName ?? "your duo"
         // A season is the calendar month (61: "Three more this month").
         let season = keys.filter { $0.hasPrefix(String(model.todayKey.prefix(7))) }
+        let cells = max(PearlEngine.turtlePearls.value, season.count)
         ScrollView {
             VStack(alignment: .leading, spacing: SipSpace.l) {
-                Text("One for every day you and \(name) both hit goal. \(season.count) of \(PearlEngine.turtlePearls.value) this season.")
-                    .font(SipFont.body).foregroundStyle(SipColor.textSecondary)
+                VStack(alignment: .leading, spacing: SipSpace.s) {
+                    Text("Pearls").sipText(.largeTitle).accessibilityAddTraits(.isHeader)
+                    Text("One for every day you and \(name) both hit goal. \(season.count) of \(PearlEngine.turtlePearls.value) this season.")
+                        .sipText(.body)
+                }
                 if let newest = keys.last {
-                    SipCard {
-                        HStack(spacing: SipSpace.l) {
-                            Circle().fill(RadialGradient(colors: [.white, Color(hex: 0xE8E2F5), Color(hex: 0xB9AEDB)], center: .topLeading, startRadius: 2, endRadius: 60))
-                                .frame(width: 72, height: 72)
-                                .rotation3DEffect(.degrees(spin), axis: (x: 0, y: 1, z: 0))
-                                .gesture(DragGesture().onChanged { spin = $0.translation.width })
-                                .accessibilityLabel("Pearl")
-                            VStack(alignment: .leading) {
-                                Text("NEWEST").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
-                                Text("Pearl \(keys.count)").font(SipFont.headline)
-                                Text(label(newest)).font(SipFont.footnote)
-                                Text("Drag to turn it").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
+                    VStack(spacing: SipSpace.s) {
+                        TurningPearl()
+                        Text("Pearl \(keys.count) · \(label(newest, long: true))").sipText(.rowTitle)
+                        Text("Drag to turn it").sipText(.footnote)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, SipSpace.m)
+                }
+                Text("This season").sipText(.rowTitle).accessibilityAddTraits(.isHeader)
+                // A plain grid (not lazy): at most a dozen cells, and it re-lays out cleanly when text size changes.
+                Grid(horizontalSpacing: SipSpace.m, verticalSpacing: SipSpace.l) {
+                    ForEach(Array(stride(from: 0, to: cells, by: 4)), id: \.self) { row in
+                        GridRow {
+                            ForEach(row..<min(row + 4, cells), id: \.self) { i in
+                                VStack(spacing: 6) {
+                                    if i < season.count {
+                                        PearlDot(size: 46)
+                                    } else {
+                                        Circle().strokeBorder(.white.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                                            .frame(width: 46, height: 46)
+                                            .overlay { Image(systemName: "questionmark").font(.footnote.weight(.semibold)).opacity(0.7) }
+                                    }
+                                    if i < season.count {
+                                        Text(label(season[i])).sipText(.caption).fixedSize()
+                                    } else {
+                                        // Keeps locked cells as tall as earned ones without an empty text element.
+                                        Color.clear.frame(width: 1, height: 15)
+                                    }
+                                }
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(i < season.count ? "Pearl \(i + 1), \(label(season[i]))" : "Pearl \(i + 1), not earned yet")
+                                .frame(maxWidth: .infinity)
                             }
                         }
                     }
                 }
-                SectionHeader(title: "This season")
-                // A plain grid (not lazy): at most a dozen cells, and it re-lays out cleanly when text size changes.
-                Grid(horizontalSpacing: SipSpace.m, verticalSpacing: SipSpace.m) {
-                    ForEach(Array(stride(from: 0, to: max(PearlEngine.turtlePearls.value, season.count), by: 4)), id: \.self) { row in
-                    GridRow {
-                    ForEach(row..<min(row + 4, max(PearlEngine.turtlePearls.value, season.count)), id: \.self) { i in
-                        VStack {
-                            Circle().fill(i < season.count ? Color(hex: 0xE8E2F5) : SipColor.surfaceRaised).frame(width: 44, height: 44)
-                                .overlay { if i >= season.count { Image(systemName: "questionmark").foregroundStyle(SipColor.textSecondary) } }
-                            Text(i < season.count ? label(season[i]) : " ").font(SipFont.caption).fixedSize()
-                        }
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(i < season.count ? "Pearl \(i + 1), \(label(season[i]))" : "Pearl \(i + 1), not earned yet")
-                        .frame(maxWidth: .infinity)
-                    }
-                    }
-                    }
-                }
                 let left = PearlEngine.turtlePearls.value - season.count
-                if left > 0 {
-                    Text("\(left) more this month unlocks a sea turtle for both reefs.").font(SipFont.footnote)
-                } else {
-                    Text("A sea turtle joined both reefs.").font(SipFont.footnote)
-                }
+                Text(left > 0 ? "\(left) more this month unlocks a sea turtle for both reefs." : "A sea turtle joined both reefs.")
+                    .sipText(.footnote)
+                    .frame(maxWidth: .infinity)
             }
-            .padding(SipSpace.margin)
+            .foregroundStyle(.white)
+            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.top, SipSpace.s)
+            .padding(.bottom, SipSpace.xl)
         }
-        .navigationTitle("Pearls")
+        .background {
+            LinearGradient(colors: [Color(hex: 0x14469F), Color(hex: 0x0B2A6B), Color(hex: 0x050B24)], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+        }
+        .glassBackBar(.dark)
+        .environment(\.colorScheme, .dark)
         .accessibilityIdentifier("screen.61")
     }
 
-    private func label(_ key: String) -> String {
-        DayBucketing.date(for: key)?.formatted(.dateTime.day().month(.abbreviated)) ?? key
+    private func label(_ key: String, long: Bool = false) -> String {
+        guard let date = DayBucketing.date(for: key) else { return key }
+        return long ? date.formatted(.dateTime.day().month(.wide)) : date.formatted(.dateTime.day().month(.abbreviated))
+    }
+}
+
+/// M-18: the newest pearl turns under a finger with a moving highlight and keeps a little momentum; a soft tick
+/// when it settles. A tap (and Reduce Motion, and VoiceOver's adjust) steps the angle instead.
+private struct TurningPearl: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var angle = 0.0
+    @State private var base = 0.0
+    @State private var settled = 0
+
+    var body: some View {
+        PearlDot(size: 150, angle: angle)
+            .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.3)
+            .gesture(DragGesture()
+                .onChanged { angle = base + $0.translation.width }
+                .onEnded { v in
+                    let target = angle + (v.predictedEndTranslation.width - v.translation.width) * 0.4
+                    base = target
+                    withAnimation(.spring(duration: 0.9)) { angle = target } completion: { settled += 1 }
+                }, isEnabled: !reduceMotion)
+            .onTapGesture { step(30) }
+            .sensoryFeedback(.selection, trigger: settled)
+            .accessibilityElement()
+            .accessibilityLabel("Newest pearl")
+            .accessibilityAdjustableAction { step($0 == .increment ? 30 : -30) }
+    }
+
+    private func step(_ by: Double) {
+        base += by
+        if reduceMotion { angle = base; settled += 1 } else {
+            withAnimation(.spring(duration: 0.5)) { angle = base } completion: { settled += 1 }
+        }
     }
 }
 
 // MARK: - 60 Splash received
 
+/// S0606: the avatar, a title, one line and two buttons. A double tap of haptics on receive (M-17).
 struct SplashReceivedView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @State private var taps = 0
 
     var body: some View {
         let p = model.duo.partners.first
         let name = p?.snapshot.displayName ?? "Your duo"
         let ahead = max(0, (p?.snapshot.percent ?? 0) * model.goalML / 100 - model.countedToday)
-        VStack(spacing: SipSpace.l) {
+        VStack(spacing: SipSpace.m) {
             Spacer()
-            Text(String(name.prefix(1))).scaledFont(44, weight: .bold).foregroundStyle(.white)
-                .frame(width: 96, height: 96).background(SipColor.action, in: .circle)
+            Text(String(name.prefix(1))).scaledFont(28, weight: .bold).foregroundStyle(.white)
+                .frame(width: 64, height: 64).background(SipColor.action, in: .circle)
                 .accessibilityHidden(true)
-            Text("SPLASH").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
-            Text("\(name) splashed you").font(SipFont.largeTitle)
+            Text("SPLASH").sipText(.goalLabel).foregroundStyle(SipColor.textSecondary)
+            Text("\(name) splashed you").sipText(.pageTitle).foregroundStyle(SipColor.ink).multilineTextAlignment(.center)
             Text(ahead > 0 ? "\(name) is \(model.fmt(ahead)) ahead. One glass now keeps your shared streak going."
                            : "A glass now keeps your shared streak going.")
-                .font(SipFont.body).multilineTextAlignment(.center).foregroundStyle(SipColor.textSecondary)
+                .sipText(.body).multilineTextAlignment(.center).foregroundStyle(SipColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer()
             Button("Log a glass back") { model.log(.water, volumeML: model.profile.glassML); dismiss() }.buttonStyle(.sipPrimary)
             if let p {
@@ -461,6 +668,12 @@ struct SplashReceivedView: View {
             }
         }
         .padding(SipSpace.xl)
+        .sensoryFeedback(.impact(weight: .light), trigger: taps)
+        .task {
+            taps += 1
+            try? await Task.sleep(for: .milliseconds(140))
+            taps += 1
+        }
         .accessibilityIdentifier("screen.60")
     }
 }

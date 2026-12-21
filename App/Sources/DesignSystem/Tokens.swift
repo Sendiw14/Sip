@@ -8,6 +8,8 @@ enum SipColor {
     static let textPrimary = dynamic(0x0B1220, 0xF4F7FB)
     /// Kept at the first build's value: ink at 62 percent (#686C75) failed the audit on glass and grouped footers (U1).
     static let textSecondary = dynamic(0x5B6472, 0xA6B0C0)
+    /// Secondary text on the hybrid tier's sky, a step darker so it clears 4.5 to 1 over the light blue (U-08).
+    static let textOnSky = Color(hex: 0x46505E)
     static let surface = dynamic(0xFFFFFF, 0x050912)
     static let surfaceRaised = dynamic(0xF4F8FD, 0x171C29)
     static let divider = dynamic(0xE6EDF6, 0x2A3243)

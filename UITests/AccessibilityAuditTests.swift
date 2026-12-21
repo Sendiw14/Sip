@@ -91,7 +91,9 @@ final class AccessibilityAuditTests: XCTestCase {
     }
 
     private func back() {
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        // Scene and hybrid pages hide the system bar and show a glass Back button (D-47).
+        let bar = app.navigationBars.buttons.element(boundBy: 0)
+        if bar.exists { bar.tap() } else { app.buttons["Back"].firstMatch.tap() }
         sleep(2)
     }
 
@@ -149,7 +151,7 @@ final class AccessibilityAuditTests: XCTestCase {
         tab("You")
         guard tap("Duo") else { return }
         visit("Pearls", as: "61 Pearls")
-        visit("Challenges", as: "30 Challenges")
+        visit("This week", as: "30 Challenges")
         visit("+ Invite", as: "29 Invite")
     }
 
