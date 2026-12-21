@@ -20,7 +20,6 @@ struct ReefView: View {
     @State private var chromeHidden = false
     @State private var pressStart: Date?
     @State private var following = false
-    @AppStorage("SipReefSwimHints") private var swimHints = 0
     @Namespace private var zoom
     @State private var path: [Route] = []
 
@@ -67,10 +66,11 @@ struct ReefView: View {
                         .opacity(chromeHidden ? 0 : 1)
                         .allowsHitTesting(!chromeHidden)
                         .accessibilityHidden(chromeHidden)
-                    if chromeHidden, swimHints < 3 {
+                    // Every swim keeps the way back in sight, as S0503 draws it (D-90).
+                    if chromeHidden {
                         GlassChip(text: "Tap anywhere to bring controls back", symbol: "hand.tap.fill", recipe: .dark)
                             .frame(maxWidth: .infinity)
-                            .offset(y: size.height - 120 * k)
+                            .offset(y: size.height - 68 * k)
                             .allowsHitTesting(false)
                             .transition(.opacity)
                     }
@@ -164,7 +164,6 @@ struct ReefView: View {
                 }
                 if chromeHidden {
                     withAnimation(.easeInOut(duration: 0.3)) { chromeHidden = false }
-                    swimHints += 1
                     return
                 }
                 if !following { tap(at: value.location, size: size) }
@@ -272,7 +271,7 @@ struct ReefView: View {
             }
             .padding(.top, 60 * k)
             if model.entries.isEmpty {
-                firstDayCard
+                firstDayCard.padding(.top, SipSpace.m)
             } else if let line = arrivalLine(reef) {
                 GlassChip(text: line, symbol: "tortoise.fill", recipe: .dark)
                     .padding(.top, max(0, 266 * k - 60 * k - 44 - SipSpace.m))
@@ -325,7 +324,7 @@ struct ReefView: View {
         .foregroundStyle(SipColor.ink)
         .padding(SipSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
+        .sipGlass(.light, in: .rect(cornerRadius: SipRadius.glassCard))
         .environment(\.colorScheme, .light)
     }
 }

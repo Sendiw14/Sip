@@ -301,7 +301,7 @@ struct SceneView: View, @preconcurrency Animatable {
         if lighting.nightWash > 0 {
             let wash = depth > 0.5 ? Color(hex: 0x030824).opacity(0.5 * lighting.nightWash / 0.4) : Color(hex: 0x040A2B).opacity(lighting.nightWash)
             ctx.fill(Path(CGRect(x: 0, y: max(top, 0), width: size.width, height: size.height - max(top, 0))), with: .color(wash))
-            drawPlankton(&ctx, size, top: top, t: t)
+            drawPlankton(&ctx, size, top: top, t: t, depth: depth)
         }
         if let goalML, depth < 0.5 { drawScale(&ctx, size, goalML: goalML, top: top) }
     }
@@ -467,17 +467,22 @@ struct SceneView: View, @preconcurrency Animatable {
     }
 
     /// Glowing plankton at night, kept clear of the chrome.
-    private func drawPlankton(_ ctx: inout GraphicsContext, _ size: CGSize, top: CGFloat, t: Double) {
-        for i in 0..<18 {
+    /// In the garden (the Reef, S0502) the bioluminescence carries the light: more specks, cyan, brighter `[Figma2]`.
+    /// Today's surface camera keeps the first 18 white specks unchanged.
+    private func drawPlankton(_ ctx: inout GraphicsContext, _ size: CGSize, top: CGFloat, t: Double, depth: Double) {
+        let reef = depth > 0.5
+        for i in 0..<(reef ? 46 : 18) {
             var rng = SplitMix(seed: UInt64(9_000 + i))
             let x = rng.next() * size.width + CGFloat(sin(t * 0.3 + Double(i))) * 6
-            let y = max(top, 0) + 30 + rng.next() * (size.height * 0.8 - max(top, 0))
-            let r = rng.range(1.2, 2.4)
+            let floor = reef ? 110 * size.height / 874 : max(top, 0) + 30
+            let y = floor + rng.next() * (size.height * 0.8 - floor + (reef ? 0 : 30))
+            let r = rng.range(1.2, 2.4) * (reef ? 0.9 : 1)
             let rect = CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)
             guard clear(rect) else { continue }
             let pulse = 0.55 + 0.35 * sin(t * 1.1 + Double(i) * 1.7)
-            ctx.fill(Path(ellipseIn: rect.insetBy(dx: -r, dy: -r)), with: .color(Color(hex: 0xB9F3FF).opacity(0.25 * pulse)))
-            ctx.fill(Path(ellipseIn: rect), with: .color(Color(hex: 0xE6FBFF).opacity(pulse)))
+            let halo = reef ? Color(hex: 0x3FE3F2).opacity(0.3 * pulse) : Color(hex: 0xB9F3FF).opacity(0.25 * pulse)
+            ctx.fill(Path(ellipseIn: rect.insetBy(dx: -r, dy: -r)), with: .color(halo))
+            ctx.fill(Path(ellipseIn: rect), with: .color((reef ? Color(hex: 0x8FF4FF) : Color(hex: 0xE6FBFF)).opacity(reef ? min(1, pulse + 0.25) : pulse)))
         }
     }
 

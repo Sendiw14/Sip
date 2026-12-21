@@ -24,7 +24,51 @@ struct ReefBackdrop: View {
     var body: some View {
         LinearGradient(stops: zip(SceneLighting.day.reef, SceneLighting.reefStops).map { .init(color: Color($0), location: $1) },
                        startPoint: .top, endPoint: .bottom)
+            .overlay { Shafts() }
             .ignoresSafeArea()
+            .accessibilityHidden(true)
+    }
+
+    /// Soft light shafts slanting down from the upper right, fading by mid-screen, as S0505 to S0507 draw them `[derived]`.
+    private struct Shafts: View {
+        var body: some View {
+            Canvas { ctx, size in
+                let sx = size.width / 402, h = size.height * 0.62
+                ctx.addFilter(.blur(radius: 10))
+                for (x, w) in [(150.0, 46.0), (235, 70), (330, 54), (420, 80)] {
+                    var p = Path()
+                    p.move(to: CGPoint(x: x * sx, y: -20))
+                    p.addLine(to: CGPoint(x: (x + w) * sx, y: -20))
+                    p.addLine(to: CGPoint(x: (x + w - 260) * sx, y: h))
+                    p.addLine(to: CGPoint(x: (x - 230) * sx, y: h))
+                    p.closeSubpath()
+                    ctx.fill(p, with: .linearGradient(Gradient(colors: [.white.opacity(0.22), .white.opacity(0)]),
+                                                      startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
+                }
+            }
+            .allowsHitTesting(false)
+        }
+    }
+}
+
+/// A locked species: one large fish silhouette, the same shape for every species, as S0505 draws it.
+struct LockedSilhouette: View {
+    let width: CGFloat
+
+    var body: some View {
+        Canvas { ctx, size in
+            let c = Color(hex: 0x0B2A6E).opacity(0.62)
+            let midY = size.height / 2
+            var tail = Path()
+            tail.move(to: CGPoint(x: size.width * 0.24, y: midY))
+            tail.addLine(to: CGPoint(x: 0, y: midY - size.height * 0.42))
+            tail.addQuadCurve(to: CGPoint(x: 0, y: midY + size.height * 0.42), control: CGPoint(x: size.width * 0.1, y: midY))
+            tail.closeSubpath()
+            ctx.fill(tail, with: .color(c))
+            ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.16, y: 0, width: size.width * 0.84, height: size.height)), with: .color(c))
+        }
+        .frame(width: width, height: width * 0.48)
+        .accessibilityHidden(true)
     }
 }
 
@@ -86,7 +130,6 @@ struct ReefdexView: View {
                 }
             }
             .padding(.horizontal, SipSpace.floatingMargin)
-            .padding(.top, 8)
             .padding(.bottom, 110)
         }
         .background { ReefBackdrop() }
@@ -105,8 +148,14 @@ struct ReefdexView: View {
         let left = next.map { $0.target - $0.progress }
         return NavigationLink(value: Route.species(s.id)) {
             VStack(spacing: 6) {
-                SpeciesFigure(species: s, found: found, ghost: next != nil, width: 70)
-                    .frame(height: 54)
+                Group {
+                    if found || next != nil {
+                        SpeciesFigure(species: s, found: found, ghost: next != nil, width: 78)
+                    } else {
+                        LockedSilhouette(width: 76)
+                    }
+                }
+                .frame(height: 64)
                 Text(found || next != nil ? s.name : "?").sipText(.tag)
                     .foregroundStyle(found ? .white : .white.opacity(0.75))
                     .lineLimit(1).minimumScaleFactor(0.75)
@@ -115,7 +164,7 @@ struct ReefdexView: View {
                 }
             }
             .padding(.vertical, SipSpace.m)
-            .frame(maxWidth: .infinity, minHeight: 104)
+            .frame(maxWidth: .infinity, minHeight: 122)
             .background(.white.opacity(found ? 0.16 : 0.08), in: .rect(cornerRadius: 20))
             .overlay(RoundedRectangle(cornerRadius: 20).stroke(.white.opacity(0.22), lineWidth: 1))
             .reefZoomSource(s.id, zoom)
@@ -149,9 +198,10 @@ struct SpeciesDetail: View {
                     .accessibilityLabel("Share")
                 }
             }
-            SpeciesFigure(species: species, found: found, ghost: next != nil, width: 230)
-                .frame(height: 170)
-                .padding(.top, SipSpace.l)
+            // S0506 draws the portrait about 245 pt wide, centred near a third of the screen.
+            SpeciesFigure(species: species, found: found, ghost: next != nil, width: 300)
+                .frame(height: 200)
+                .padding(.top, 66)
             VStack(spacing: SipSpace.xs) {
                 Text(found || next != nil ? species.name : "Not found yet").sipText(.largeTitle).accessibilityAddTraits(.isHeader)
                 Text(found ? "In your reef" : "Not in your reef yet").sipText(.body).opacity(0.9)
@@ -176,8 +226,8 @@ struct SpeciesDetail: View {
             }
         }
         .padding(.horizontal, SipSpace.floatingMargin)
-        .padding(.bottom, SipSpace.l)
-        .background { ReefBackdrop() }
+        .padding(.bottom, 52)
+        .background { ReefBackdrop().overlay { Bubbles() } }
         .toolbar(.hidden, for: .navigationBar)
         .toolbarVisibility(.hidden, for: .tabBar)
         .accessibilityIdentifier("screen.G-05")
@@ -190,6 +240,25 @@ struct SpeciesDetail: View {
             Text(value).sipText(.rowTitleSmall).foregroundStyle(SipColor.textPrimary).multilineTextAlignment(.trailing)
         }
         .padding(.vertical, SipSpace.m)
+    }
+}
+
+/// A few still bubbles from the pack's bubble art around the portrait, where S0506 draws them.
+private struct Bubbles: View {
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        GeometryReader { proxy in
+            let sx = proxy.size.width / 402, sy = proxy.size.height / 874
+            ForEach(Array([(306.0, 126.0, 12.0), (67, 157, 13), (331, 211, 19), (98, 338, 15), (345, 345, 10)].enumerated()), id: \.offset) { _, b in
+                if let image = ArtStore.shared.image("bubble", width: b.2, scale: displayScale) {
+                    image.resizable().frame(width: b.2, height: b.2).position(x: b.0 * sx, y: b.1 * sy).opacity(0.8)
+                }
+            }
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
