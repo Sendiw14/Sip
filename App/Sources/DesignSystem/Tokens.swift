@@ -10,6 +10,8 @@ enum SipColor {
     static let textSecondary = dynamic(0x5B6472, 0xA6B0C0)
     /// Secondary text on the hybrid tier's sky, a step darker so it clears 4.5 to 1 over the light blue (U-08).
     static let textOnSky = Color(hex: 0x46505E)
+    /// 9.3: secondary text on a hybrid sky that follows the scheme; light keeps textOnSky for its contrast on the sky top.
+    static let textOnSkySecondary = dynamic(0x46505E, 0xA6B0C0)
     static let surface = dynamic(0xFFFFFF, 0x050912)
     static let surfaceRaised = dynamic(0xF4F8FD, 0x171C29)
     static let divider = dynamic(0xE6EDF6, 0x2A3243)

@@ -33,6 +33,10 @@ final class TokenContrastTests: XCTestCase {
         Pair(name: "white on danger (17 pt bold only)", text: .white, background: SipColor.danger, minimum: 3),
         Pair(name: "mint text on white", text: SipColor.mintText, background: .white),
         Pair(name: "white on abyss (dark glass, solid)", text: .white, background: SipColor.abyss),
+        Pair(name: "secondary text on raised list page (TU5.03)", text: SipColor.textSecondary, background: SipColor.surfaceRaised),
+        Pair(name: "sky secondary text on card (TU5.04)", text: SipColor.textOnSkySecondary, background: SipColor.card),
+        Pair(name: "sky secondary text on surface (TU5.04)", text: SipColor.textOnSkySecondary, background: SipColor.surface),
+        Pair(name: "ink on forecast chip (TU5.04)", text: SipColor.ink, background: Color(hex: 0xFFF1D6)),
     ]
 
     private let traits: [(String, UITraitCollection)] = [

@@ -8,6 +8,7 @@ import SwiftUI
 struct ReefThemesView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var preview: ReefTheme?
 
     var body: some View {
@@ -26,7 +27,7 @@ struct ReefThemesView: View {
                                 .padding(.horizontal, 10).padding(.vertical, 4)
                                 .background(.white, in: .capsule).padding(SipSpace.m)
                         }
-                        .animation(.easeInOut(duration: 0.4), value: shown)
+                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: shown)
                         .accessibilityElement()
                         .accessibilityLabel("Preview of \(shown.displayName)")
                         .accessibilityIdentifier("32.preview")
@@ -155,7 +156,6 @@ struct DuoView: View {
         }
         .background { SkyBackdrop() }
         .glassBackBar()
-        .environment(\.colorScheme, .light)
         .refreshable { await model.duo.refresh() }
         .accessibilityIdentifier(partners.isEmpty ? "screen.81" : (model.duo.isOnline && !model.isOffline ? "screen.28" : "screen.78"))
     }
@@ -168,10 +168,10 @@ struct DuoView: View {
         let featured = ChallengeEngine.all.first { $0.isDuo }
         return VStack(alignment: .leading, spacing: SipSpace.m) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("You and \(name)").sipText(.largeTitle).foregroundStyle(SipColor.ink).accessibilityAddTraits(.isHeader)
+                Text("You and \(name)").sipText(.largeTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
                 if online {
                     Label {
-                        Text("Shared streak · \(shared) days").foregroundStyle(SipColor.textOnSky)
+                        Text("Shared streak · \(shared) days").foregroundStyle(SipColor.textOnSkySecondary)
                     } icon: {
                         Image(systemName: "flame.fill").foregroundStyle(SipColor.warmth)
                     }
@@ -179,9 +179,9 @@ struct DuoView: View {
                         .accessibilityLabel("Shared streak, \(shared) days. Both hit goal and the reef gets a pearl.")
                 } else {
                     Label("No connection. Your glasses will reach \(name) later.", systemImage: "wifi.slash")
-                        .sipText(.caption).foregroundStyle(SipColor.ink)
+                        .sipText(.caption).foregroundStyle(SipColor.textPrimary)
                         .padding(.horizontal, 12).padding(.vertical, 6)
-                        .sipGlass(.lightSolid, in: .capsule)
+                        .hybridCard(in: .capsule)
                 }
             }
             HStack(spacing: SipSpace.m) {
@@ -193,7 +193,7 @@ struct DuoView: View {
             NavigationLink(value: Route.pearls) {
                 VStack(spacing: 4) {
                     PearlDot(size: 34)
-                    Text("\(model.pearlKeys.count) pearls together").sipText(.caption).foregroundStyle(SipColor.textOnSky)
+                    Text("\(model.pearlKeys.count) pearls together").sipText(.caption).foregroundStyle(SipColor.textOnSkySecondary)
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -208,7 +208,7 @@ struct DuoView: View {
                                         : "You are ahead by about \(model.fmt(myML - theirML))")
                 }
             }
-            .sipText(.rowTitle).foregroundStyle(SipColor.ink)
+            .sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
             .frame(maxWidth: .infinity)
             Button {
                 Task {
@@ -222,7 +222,7 @@ struct DuoView: View {
             .buttonStyle(.sipPrimary)
             .disabled(!online)
             .accessibilityHint("A gentle tap to drink together")
-            if let splashNote { Text(splashNote).sipText(.footnote).foregroundStyle(SipColor.textOnSky).frame(maxWidth: .infinity) }
+            if let splashNote { Text(splashNote).sipText(.footnote).foregroundStyle(SipColor.textOnSkySecondary).frame(maxWidth: .infinity) }
             if !online {
                 Button("Try again") { Task { await model.duo.refresh() } }.buttonStyle(.sipSecondary)
             }
@@ -234,7 +234,7 @@ struct DuoView: View {
             }
             .buttonStyle(.plain)
             Text("\(name) sees your percent and streak, never your drinks.")
-                .sipText(.caption).foregroundStyle(SipColor.textOnSky)
+                .sipText(.caption).foregroundStyle(SipColor.textOnSkySecondary)
                 .multilineTextAlignment(.center).frame(maxWidth: .infinity)
             Button("Stop sharing with \(name)", role: .destructive) { Task { await model.duo.remove(p) } }
                 .sipText(.footnote).minTapTarget()
@@ -245,16 +245,16 @@ struct DuoView: View {
     private var empty: some View {
         VStack(alignment: .leading, spacing: SipSpace.l) {
             VStack(alignment: .leading, spacing: SipSpace.s) {
-                Text("Hydrate with someone").sipText(.largeTitle).foregroundStyle(SipColor.ink).accessibilityAddTraits(.isHeader)
+                Text("Hydrate with someone").sipText(.largeTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
                 Text("Invite one friend. They see your percent and streak, never your drinks.")
-                    .sipText(.body).foregroundStyle(SipColor.textOnSky)
+                    .sipText(.body).foregroundStyle(SipColor.textOnSkySecondary)
             }
             HStack(spacing: SipSpace.m) {
                 DuoGlass(name: "You", percent: model.percentToday, detail: "\(model.fmtLong(model.countedToday)) today", fish: ["blue-tang", "clown-fish"])
                 NavigationLink(value: Route.invite) {
                     VStack(spacing: SipSpace.s) {
                         Image(systemName: "plus").font(.title3.weight(.semibold))
-                            .frame(width: 44, height: 44).background(.white, in: .circle)
+                            .frame(width: 44, height: 44).background(SipColor.card, in: .circle)
                         Text("A friend's water").sipText(.footnote)
                     }
                     .foregroundStyle(SipColor.link)
@@ -284,27 +284,27 @@ private struct DuoGlass: View {
         // Offline dims the water only; the text keeps its contrast (U-08).
         MiniWater(level: 0.1 + 0.45 * min(1, Double(percent) / 100), fish: fish, corner: 26)
             .opacity(dimmed ? 0.65 : 1)
-            .background(.white.opacity(0.6), in: .rect(cornerRadius: 26))
-            .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(.white, lineWidth: 2))
+            .background(SipColor.card.opacity(0.6), in: .rect(cornerRadius: 26))
+            .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(SipColor.card, lineWidth: 2))
             .overlay(alignment: .topLeading) {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
                         Text(String(name.prefix(1))).sipText(.caption).foregroundStyle(SipColor.action)
-                            .frame(width: 24, height: 24).background(.white, in: .circle)
-                        Text(name).sipText(.tag).foregroundStyle(SipColor.ink).lineLimit(1)
+                            .frame(width: 24, height: 24).background(SipColor.card, in: .circle)
+                        Text(name).sipText(.tag).foregroundStyle(SipColor.textPrimary).lineLimit(1)
                     }
                     Text("\(percent)%").sipText(SipTextStyle(size: 40, weight: .heavy, relativeTo: .largeTitle, tracking: -0.02))
-                        .foregroundStyle(SipColor.ink).lineLimit(1).minimumScaleFactor(0.6)
-                    Text(detail).sipText(.caption).foregroundStyle(SipColor.textOnSky)
+                        .foregroundStyle(SipColor.textPrimary).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(detail).sipText(.caption).foregroundStyle(SipColor.textOnSkySecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(12)
             }
             .overlay {
                 if let lastSeen {
-                    Text(lastSeen).sipText(.caption).foregroundStyle(SipColor.ink)
+                    Text(lastSeen).sipText(.caption).foregroundStyle(SipColor.textPrimary)
                         .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(.white, in: .capsule)
+                        .background(SipColor.card, in: .capsule)
                         .padding(.top, 60)
                 }
             }
@@ -362,7 +362,7 @@ private struct GuidanceBanner: View {
     var body: some View {
         Label(text, systemImage: "icloud.slash").sipText(.footnote)
             .padding(SipSpace.m).frame(maxWidth: .infinity, alignment: .leading)
-            .sipGlass(.lightSolid, in: .rect(cornerRadius: 14))
+            .hybridCard(in: .rect(cornerRadius: 14))
     }
 }
 
@@ -378,22 +378,22 @@ struct InviteView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: SipSpace.l) {
                 VStack(alignment: .leading, spacing: SipSpace.s) {
-                    Text("Hydrate with someone").sipText(.largeTitle).foregroundStyle(SipColor.ink).accessibilityAddTraits(.isHeader)
+                    Text("Hydrate with someone").sipText(.largeTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
                     Text("Friends see your progress and streak and can splash you a nudge. They never see what you drink.")
-                        .sipText(.body).foregroundStyle(SipColor.textOnSky)
+                        .sipText(.body).foregroundStyle(SipColor.textOnSkySecondary)
                 }
                 if let invite {
                     VStack(alignment: .leading, spacing: SipSpace.xs) {
-                        Text("Your invite code").sipText(.caption).foregroundStyle(SipColor.textOnSky)
+                        Text("Your invite code").sipText(.caption).foregroundStyle(SipColor.textOnSkySecondary)
                         HStack {
-                            Text(invite.phrase).font(.system(.title, design: .monospaced, weight: .bold)).foregroundStyle(SipColor.ink)
+                            Text(invite.phrase).font(.system(.title, design: .monospaced, weight: .bold)).foregroundStyle(SipColor.textPrimary)
                             Spacer()
                             Button("Copy") { UIPasteboard.general.string = invite.phrase }.sipText(.chip).minTapTarget()
                         }
-                        Text("Expires \(model.relative(invite.expires)).").sipText(.caption).foregroundStyle(SipColor.textOnSky)
+                        Text("Expires \(model.relative(invite.expires)).").sipText(.caption).foregroundStyle(SipColor.textOnSkySecondary)
                     }
                     .padding(SipSpace.l)
-                    .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
+                    .hybridCard(in: .rect(cornerRadius: SipRadius.glassCard))
                     if let qr = Self.qr(invite.url.absoluteString) {
                         Image(uiImage: qr).interpolation(.none).resizable().scaledToFit().frame(width: 168, height: 168)
                             .padding(SipSpace.l)
@@ -421,7 +421,6 @@ struct InviteView: View {
         }
         .background { SkyBackdrop() }
         .glassBackBar()
-        .environment(\.colorScheme, .light)
         .task { await make() }
         .accessibilityIdentifier("screen.29")
     }
@@ -456,8 +455,8 @@ struct ChallengesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: SipSpace.l) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("This week").sipText(.largeTitle).foregroundStyle(SipColor.ink).accessibilityAddTraits(.isHeader)
-                    Text("Resets Monday").sipText(.footnote).foregroundStyle(SipColor.textOnSky)
+                    Text("This week").sipText(.largeTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
+                    Text("Resets Monday").sipText(.footnote).foregroundStyle(SipColor.textOnSkySecondary)
                 }
                 if let featured, let partner = model.duo.partners.first {
                     let progress = model.challengeProgress(featured)
@@ -476,7 +475,7 @@ struct ChallengesView: View {
                                 in: .rect(cornerRadius: SipRadius.glassCard))
                     .accessibilityElement(children: .combine)
                 }
-                Text("Pick up a challenge").sipText(.rowTitle).foregroundStyle(SipColor.ink).accessibilityAddTraits(.isHeader)
+                Text("Pick up a challenge").sipText(.rowTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
                 ForEach(ChallengeEngine.all.filter { !$0.isDuo }) { c in
                     let progress = model.challengeProgress(c)
                     let isJoined = joined.contains(c.id)
@@ -485,12 +484,12 @@ struct ChallengesView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(c.title).sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
                                 Text(c.detail + (c.prizeSpeciesID.flatMap { id in ReefCatalog.species.first { $0.id == id }?.name }.map { " Prize: \($0)." } ?? ""))
-                                    .sipText(.footnote).foregroundStyle(SipColor.textOnSky)
+                                    .sipText(.footnote).foregroundStyle(SipColor.textOnSkySecondary)
                             }
                             Spacer(minLength: SipSpace.s)
                             Button { join(c.id) } label: {
                                 Text(isJoined ? "Joined" : "Join").sipText(.chip)
-                                    .foregroundStyle(isJoined ? SipColor.textOnSky : SipColor.link)
+                                    .foregroundStyle(isJoined ? SipColor.textOnSkySecondary : SipColor.link)
                                     .padding(.horizontal, 14).padding(.vertical, 7)
                                     .background(SipColor.action.opacity(isJoined ? 0.06 : 0.12), in: .capsule)
                             }
@@ -500,11 +499,11 @@ struct ChallengesView: View {
                         }
                         if isJoined {
                             ProgressView(value: Double(min(progress, c.target)), total: Double(c.target)).accessibilityHidden(true)  // the "x of y" line below reads the same progress
-                            Text("\(min(progress, c.target)) of \(c.target) \(c.unit)").sipText(.caption).foregroundStyle(SipColor.textOnSky)
+                            Text("\(min(progress, c.target)) of \(c.target) \(c.unit)").sipText(.caption).foregroundStyle(SipColor.textOnSkySecondary)
                         }
                     }
                     .padding(.horizontal, 14).padding(.vertical, 12)
-                    .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
+                    .hybridCard(in: .rect(cornerRadius: SipRadius.glassCard))
                 }
             }
             .padding(.horizontal, SipSpace.floatingMargin)
@@ -513,7 +512,6 @@ struct ChallengesView: View {
         }
         .background { SkyBackdrop() }
         .glassBackBar()
-        .environment(\.colorScheme, .light)
         .accessibilityIdentifier("screen.30")
     }
 
@@ -657,7 +655,7 @@ struct SplashReceivedView: View {
                 .frame(width: 64, height: 64).background(SipColor.action, in: .circle)
                 .accessibilityHidden(true)
             Text("SPLASH").sipText(.goalLabel).foregroundStyle(SipColor.textSecondary)
-            Text("\(name) splashed you").sipText(.pageTitle).foregroundStyle(SipColor.ink).multilineTextAlignment(.center)
+            Text("\(name) splashed you").sipText(.pageTitle).foregroundStyle(SipColor.textPrimary).multilineTextAlignment(.center)
             Text(ahead > 0 ? "\(name) is \(model.fmt(ahead)) ahead. One glass now keeps your shared streak going."
                            : "A glass now keeps your shared streak going.")
                 .sipText(.body).multilineTextAlignment(.center).foregroundStyle(SipColor.textSecondary)

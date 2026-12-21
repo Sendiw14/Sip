@@ -53,3 +53,21 @@ extension View {
         modifier(SipGlassModifier(recipe: recipe, shape: shape, interactive: interactive))
     }
 }
+
+/// 9.3: a card on a hybrid screen, solid light glass in light appearance and the dark card in dark.
+private struct HybridCard<S: Shape>: ViewModifier {
+    let shape: S
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        if scheme == .dark {
+            content.background(SipColor.card, in: shape)
+        } else {
+            content.sipGlass(.lightSolid, in: shape)
+        }
+    }
+}
+
+extension View {
+    func hybridCard<S: Shape>(in shape: S) -> some View { modifier(HybridCard(shape: shape)) }
+}

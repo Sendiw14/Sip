@@ -214,12 +214,14 @@ struct SipPreset: View {
 
 /// White list card, radius 22, holding `SipRow`s with dividers.
 struct ListCard<Content: View>: View {
+    /// White on grouped screens; card soft on the plain backdrop (S0403, S0408).
+    var fill: Color = SipColor.card
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(spacing: 0) { content }
             .padding(.horizontal, 14).padding(.vertical, 4)
-            .background(SipColor.card, in: .rect(cornerRadius: SipRadius.listCard))
+            .background(fill, in: .rect(cornerRadius: SipRadius.listCard))
     }
 }
 
@@ -457,4 +459,26 @@ struct GlassStat: View {
         .sipGlass(recipe, in: .rect(cornerRadius: 18))
         .accessibilityElement(children: .combine)
     }
+}
+
+/// M-16: a chart draws in from left to right once; Reduce Motion shows it whole.
+struct DrawIn: ViewModifier {
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .mask(alignment: .leading) {
+                // Taller than the chart so annotations above the plot ("Now", "Goal") are not cut.
+                GeometryReader { g in Rectangle().frame(width: shown ? g.size.width : 0, height: g.size.height + 80).offset(y: -40) }
+            }
+            .onAppear {
+                guard !shown else { return }
+                if reduceMotion { shown = true } else { withAnimation(.easeInOut(duration: 0.8)) { shown = true } }
+            }
+    }
+}
+
+extension View {
+    func drawIn() -> some View { modifier(DrawIn()) }
 }

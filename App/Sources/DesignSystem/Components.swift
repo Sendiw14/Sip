@@ -222,3 +222,33 @@ struct FitOrScroll<Content: View>: View {
         }
     }
 }
+
+/// TU5.03: a section title or note on a plain list, in token colours. The system grey measured "nearly passed".
+struct ListNote: View {
+    let text: String
+    var header = false
+
+    init(_ text: String, header: Bool = false) {
+        self.text = text
+        self.header = header
+    }
+
+    var body: some View {
+        Text(text).sipText(.footnote).fontWeight(header ? .semibold : .regular)
+            .foregroundStyle(SipColor.textSecondary).textCase(nil)
+    }
+}
+
+extension Section where Parent == ListNote, Footer == EmptyView, Content: View {
+    init(plain title: String, @ViewBuilder content: () -> Content) {
+        self.init(content: content, header: { ListNote(title, header: true) })
+    }
+}
+
+extension View {
+    /// TU5.03: the plain-tier list template, white cards on the raised page under a large title.
+    /// Flat, not the top wash: notes over the wash measured 5.4:1 by pixel but the audit read them as failing.
+    func plainList() -> some View {
+        scrollContentBackground(.hidden).background { SipColor.surfaceRaised.ignoresSafeArea() }.navigationBarTitleDisplayMode(.large)
+    }
+}

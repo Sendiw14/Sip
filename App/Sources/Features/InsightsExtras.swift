@@ -114,7 +114,7 @@ struct RhythmView: View {
                     .accessibilityElement(children: .combine)
                 }
             } header: {
-                Text("Nudges planned around your day, workouts and the weather")
+                ListNote("Nudges planned around your day, workouts and the weather", header: true)
             }
             Section {
                 Text("Quiet after \(clock(model.profile.reminders.quietFromMinutes)) for better sleep")
@@ -123,10 +123,11 @@ struct RhythmView: View {
                 Toggle("Adapt to heat and workouts", isOn: Binding(get: { model.profile.reminders.adaptToHeat },
                                                                     set: { v in model.updateProfile { $0.reminders.adaptToHeat = v } }))
             } footer: {
-                Text("Meetings are held quietly when Focus is on. Sip does not read your calendar.")
+                ListNote("Meetings are held quietly when Focus is on. Sip does not read your calendar.")
             }
         }
         .navigationTitle("Rhythm")
+        .plainList()
         .accessibilityIdentifier("screen.20")
     }
 }
@@ -141,35 +142,62 @@ struct ThirstForecastView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: SipSpace.l) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Thirst forecast").sipText(.pageTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
+                        Text("Your need, hour by hour").sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                    }
                     if let f = model.forecast {
-                        Text("Your need, hour by hour").font(SipFont.sectionHeader).foregroundStyle(SipColor.textSecondary)
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(model.fmt(f.goalML)).font(SipFont.largeTitle)
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(Units.number(f.goalML, model.unit)).sipText(.statHero).foregroundStyle(SipColor.textPrimary)
+                            Text(Units.suffix(model.unit)).sipText(.heroUnit).foregroundStyle(SipColor.textPrimary)
+                            Spacer(minLength: 0)
                             if f.deltaML != 0 {
-                                Text("\(f.deltaML > 0 ? "+" : "−")\(abs(f.deltaML)) today").font(SipFont.headline).foregroundStyle(SipColor.textPrimary)
+                                Label("\(f.deltaML > 0 ? "+" : "−")\(abs(f.deltaML)) today", systemImage: "sun.max.fill")
+                                    .sipText(.caption).foregroundStyle(SipColor.ink)
+                                    .padding(.horizontal, 10).padding(.vertical, 6)
+                                    .background(Color(hex: 0xFFF1D6), in: .capsule)
                             }
                         }
+                        .accessibilityElement(children: .combine)
                         Chart(f.hourlyML, id: \.hour) { h in
                             AreaMark(x: .value("Hour", h.hour), y: .value("ml", h.ml))
-                                .foregroundStyle(SipColor.accentWater.opacity(0.4)).interpolationMethod(.catmullRom)
+                                .foregroundStyle(LinearGradient(colors: [SipColor.accentWater.opacity(0.45), SipColor.warmth.opacity(0.35), SipColor.accentWater.opacity(0.25)],
+                                                                startPoint: .leading, endPoint: .trailing))
+                                .interpolationMethod(.catmullRom)
                             LineMark(x: .value("Hour", h.hour), y: .value("ml", h.ml))
-                                .foregroundStyle(SipColor.action).interpolationMethod(.catmullRom)
+                                .foregroundStyle(SipColor.action).lineStyle(StrokeStyle(lineWidth: 2.5)).interpolationMethod(.catmullRom)
                             if h.hour == model.minuteOfDay / 60 {
-                                RuleMark(x: .value("Now", h.hour)).foregroundStyle(SipColor.textSecondary)
-                                    .annotation(position: .top) { Text("Now").font(SipFont.caption) }
+                                RuleMark(x: .value("Now", h.hour)).foregroundStyle(SipColor.textSecondary.opacity(0.6))
+                                    .annotation(position: .top) { Text("Now").sipText(.caption).foregroundStyle(SipColor.textPrimary) }
+                                PointMark(x: .value("Now", h.hour), y: .value("ml", h.ml)).symbolSize(70).foregroundStyle(SipColor.action)
                             }
                         }
+                        .chartYAxis(.hidden)
+                        .chartXScale(domain: (f.hourlyML.first?.hour ?? 7)...(f.hourlyML.last?.hour ?? 22))
                         .chartXAxis {
                             AxisMarks(values: [7, 12, 17, 22]) { v in
                                 AxisValueLabel { Text(v.as(Int.self).map { clock($0 * 60) } ?? "") }
                             }
                         }
                         .frame(height: 180)
+                        .drawIn()
                         .accessibilityLabel("Hourly need peaking at \(clock(f.peakHour * 60))")
-                        SectionHeader(title: "What shaped it")
-                        ForEach(f.rows) { row in
-                            SipRow(symbol: "circle.fill", title: row.title, subtitle: row.detail) {
-                                if let d = row.deltaML { Text("+\(model.fmt(d))").font(SipFont.footnote) }
+                        Text("What shaped it").sipText(.rowTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
+                        ListCard(fill: SipColor.cardSoft) {
+                            ForEach(f.rows) { row in
+                                let icon = Self.icon(row.title)
+                                HStack(spacing: SipSpace.m) {
+                                    IconTile(symbol: icon.0, accent: icon.1)
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(row.title).sipText(.rowTitleSmall).foregroundStyle(SipColor.textPrimary)
+                                        Text(row.detail).sipText(.caption).foregroundStyle(SipColor.textSecondary)
+                                    }
+                                    Spacer(minLength: 0)
+                                    if let d = row.deltaML { Text("+\(model.fmt(d))").sipText(.rowTitleSmall).foregroundStyle(SipColor.textPrimary) }
+                                }
+                                .frame(minHeight: 54)
+                                .accessibilityElement(children: .combine)
+                                if row.id != f.rows.last?.id { Divider().padding(.leading, 48) }
                             }
                         }
                         WeatherAttribution()
@@ -185,14 +213,26 @@ struct ThirstForecastView: View {
                         }
                     }
                     Text("Uses weather and Apple Health on your iPhone. This is general guidance, not medical advice.")
-                        .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+                        .sipText(.footnote).foregroundStyle(SipColor.textSecondary)
                 }
-                .padding(SipSpace.margin)
+                .padding(.horizontal, SipSpace.margin)
             }
-            .navigationTitle("Thirst forecast")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .background { PlainBackdrop() }
+            .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .top, alignment: .leading) {
+                RoundGlassButton(symbol: "xmark", label: "Close", recipe: .light) { dismiss() }
+                    .padding(.horizontal, SipSpace.floatingMargin).padding(.top, SipSpace.s)
+            }
         }
         .accessibilityIdentifier("screen.21")
+    }
+
+    /// Real icons for the factor rows (F-04): heat, a run, coffee; anything else is water.
+    static func icon(_ title: String) -> (String, Color) {
+        if title == "Heat" { return ("sun.max.fill", SipColor.warmth) }
+        if title.hasPrefix("Run") { return ("figure.run", SipColor.coral) }
+        if title.contains("coffee") { return ("cup.and.saucer.fill", SipColor.brown) }
+        return ("drop.fill", SipColor.action)
     }
 }
 
@@ -277,8 +317,10 @@ struct YearInWaterView: View {
                 Text("SIP \(String(y.year))").sipText(.goalLabel)
                 Text("This year you drank").sipText(.rowTitle)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("\(y.totalML / 1_000)").sipText(.heroNumber).lineLimit(1).minimumScaleFactor(0.5)
-                    Text("litres").sipText(.heroUnit)
+                    // Follows the unit setting (4.4): "69.2 L", "2,333 oz", "292.3 cups".
+                    let total = model.fmtLong(y.totalML).split(separator: " ", maxSplits: 1).map(String.init)
+                    Text(total.first ?? "").sipText(.heroNumber).lineLimit(1).minimumScaleFactor(0.5)
+                    Text(total.count > 1 ? total[1] : "").sipText(.heroUnit)
                 }
                 .accessibilityElement(children: .combine)
                 Text(y.bathtubs >= 1 ? "That's about \(bathtubWords(y.bathtubs)), filled one sip at a time."
@@ -406,7 +448,7 @@ struct ShareCardView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: SipSpace.l) {
-                Text("Share your \(initial.title.lowercased())").sipText(.largeTitle).foregroundStyle(SipColor.ink)
+                Text("Share your \(initial.title.lowercased())").sipText(.largeTitle).foregroundStyle(SipColor.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
                 card.frame(width: 300, height: 400).clipShape(.rect(cornerRadius: 28)).shadow(radius: 12, y: 6)
@@ -429,7 +471,6 @@ struct ShareCardView: View {
         }
         .background { SkyBackdrop() }
         .glassBackBar()
-        .environment(\.colorScheme, .light)
         .accessibilityIdentifier("screen.34")
     }
 

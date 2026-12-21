@@ -525,11 +525,12 @@ struct DrinksAndCupsView: View {
                 }
                 .onMove { from, to in model.updateProfile { $0.presets.move(fromOffsets: from, toOffset: to) } }
             } footer: {
-                Text("Starred drinks show first when you log. Each cup moves like its drink.")
+                ListNote("Starred drinks show first when you log. Each cup moves like its drink.")
             }
         }
         .searchable(text: $search, prompt: "Search drinks")
         .navigationTitle("Drinks and cups")
+        .plainList()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink(value: Route.editPreset(nil)) { Label("New drink", systemImage: "plus") }
@@ -559,7 +560,7 @@ struct EditPresetView: View {
                     ForEach(DrinkKind.allCases) { Label($0.displayName, systemImage: $0.symbolName).tag($0) }
                 }
             }
-            Section("Colour") {
+            Section(plain: "Colour") {
                 HStack {
                     ForEach(Self.colors, id: \.self) { c in
                         Circle().fill(Color(hex: c)).frame(width: 32, height: 32)
@@ -570,7 +571,7 @@ struct EditPresetView: View {
                     }
                 }
             }
-            Section("Cup size") {
+            Section(plain: "Cup size") {
                 VolumeStepper(volume: $draft.sizeML, unit: model.unit)
             }
             Section {
@@ -578,7 +579,7 @@ struct EditPresetView: View {
                 Text("Counts as \(model.fmt(HydrationCatalog.counted(volumeML: draft.sizeML, factorPercent: draft.factorPercent)))")
                     .foregroundStyle(SipColor.textSecondary)
             } header: {
-                Text("Counts toward your goal")
+                ListNote("Counts toward your goal", header: true)
             }
             if presetID != nil {
                 Section {
@@ -590,6 +591,7 @@ struct EditPresetView: View {
             }
         }
         .navigationTitle(presetID == nil ? "New drink" : "Edit drink")
+        .plainList()
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") {
