@@ -64,9 +64,11 @@ struct TodayMixCard: View {
     var body: some View {
         let mix = InsightsEngine.mix(model.todayEntries)
         let total = max(1, mix.reduce(0) { $0 + $1.ml })
-        SipCard {
-            VStack(alignment: .leading, spacing: SipSpace.m) {
-                Text("Today's mix").font(SipFont.headline).foregroundStyle(SipColor.textPrimary)
+        // S0206: light glass over the dive, like the rows under it.
+        VStack(alignment: .leading, spacing: 10) {
+                Text("Today's mix").sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
+                    // The pack drops the visible footnote; VoiceOver still explains the counting.
+                    .accessibilityHint("Counted by how much water each drink holds.")
                 GeometryReader { geo in
                     HStack(spacing: 2) {
                         ForEach(mix, id: \.group) { item in
@@ -78,18 +80,22 @@ struct TodayMixCard: View {
                 }
                 .frame(height: 12)
                 .accessibilityHidden(true)
+                VStack(spacing: SipSpace.s) {
                 ForEach(mix, id: \.group) { item in
                     HStack {
-                        Circle().fill(mixColor(item.group)).frame(width: 10, height: 10)
-                        Text(item.group).font(SipFont.row)
+                        Circle().fill(mixColor(item.group)).frame(width: 8, height: 8)
+                        Text(item.group).sipText(.body).foregroundStyle(SipColor.textPrimary)
                         Spacer()
-                        Text(model.fmt(item.ml)).font(SipFont.row.monospacedDigit())
+                        Text(model.fmt(item.ml)).sipText(.rowTitleSmall).monospacedDigit().foregroundStyle(SipColor.textPrimary)
                     }
                     .accessibilityElement(children: .combine)
                 }
-                Text("Counted by how much water each drink holds.").font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-            }
+                }
         }
+        .padding(.horizontal, SipSpace.l).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .sipGlass(.light, in: .rect(cornerRadius: SipRadius.glassCard))
+        .environment(\.colorScheme, .light)
         .accessibilityIdentifier("screen.57")
     }
 
@@ -160,11 +166,28 @@ struct WeatherAttribution: View {
     }
 }
 
-/// 75: the morning after a light day. Never guilt.
+/// 75: the morning after a light day. Never guilt. S0209 draws one compact card; a tap opens the full card with
+/// the dismiss button, the freezes left and "Start today with a glass", so nothing it offered is lost (D-78).
 struct LightDayCard: View {
     @Environment(AppModel.self) private var model
+    @State private var expanded = false
+
     var body: some View {
         let frozen = model.history.dropLast().last?.frozen ?? false
+        if expanded {
+            full(frozen: frozen)
+        } else {
+            Button { withAnimation(SipMotion.tap) { expanded = true } } label: {
+                GlassCard(symbol: frozen ? "snowflake" : "leaf.fill", title: "Yesterday was a light day",
+                          subtitle: frozen ? "A streak freeze kept your \(model.streakYesterday)-day streak" : "Today is a fresh start")
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Shows more")
+            .accessibilityIdentifier("screen.75")
+        }
+    }
+
+    private func full(frozen: Bool) -> some View {
         VStack(alignment: .leading) {
             VStack(alignment: .leading, spacing: SipSpace.s) {
                 HStack {

@@ -284,6 +284,13 @@ struct SceneView: View, @preconcurrency Animatable {
             s.clip(to: Path(CGRect(x: 0, y: start, width: size.width, height: size.height - start)))
             s.draw(shafts, in: CGRect(x: 0, y: start, width: size.width, height: size.height * (0.46 + 0.34 * depth)))
         }
+        if lighting.nightWash > 0, depth <= 0.5 {
+            // S0207 draws the night water near navy (about #14265F at mid depth); the token's 40 percent wash alone left
+            // it teal. This extra wash sits under the creatures, so the fish keep the token's dimming only. Garden unchanged.
+            let y = max(top, 0)
+            ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: size.height - y)),
+                     with: .color(Color(hex: 0x040A2B).opacity(lighting.nightWash * 1.25)))
+        }
         if let seabed = layers?.seabed { ctx.draw(seabed, in: CGRect(origin: .zero, size: size)) }
         drawKelp(&ctx, size, t: t, depth: depth)
         if let coral = layers?.coral { ctx.draw(coral, in: CGRect(origin: .zero, size: size)) }

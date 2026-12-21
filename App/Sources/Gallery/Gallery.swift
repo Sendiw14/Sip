@@ -30,6 +30,9 @@ struct GalleryEntry {
     var clock: String?
     var offline = false
     var plus: Bool?
+    /// The pour hint as the pack draws it: true shows it, false hides it; nil keeps the real rule (hidden after
+    /// three pours, 7.2), which depends on what earlier runs poured on this simulator.
+    var pourHint: Bool?
     let show: Show
     /// Set while the state the id draws does not exist yet; the entry shows the nearest built state.
     var pending: String?
@@ -38,6 +41,8 @@ struct GalleryEntry {
 @MainActor
 enum Gallery {
     static let night = "2026-12-13T21:30:00"
+    /// S0207 draws quiet hours ("Quiet until 7 AM"), which start at 22:00.
+    static let quietNight = "2026-12-13T22:30:00"
 
     /// One entry per id of `design/sip2/screens.json`; `GalleryCatalogTests` fails if one is missing.
     static let entries: [String: GalleryEntry] = [
@@ -48,16 +53,16 @@ enum Gallery {
         "S0105": .init(show: .moment(.connectHealth)),
         "S0106": .init(fixture: "fresh", show: .onboarding(5)),
         "S0107": .init(fixture: "fresh", show: .onboarding(4)),
-        "S0201": .init(fixture: "newUser", clock: "2026-12-13T07:10:00", show: .tab(.today)),
-        "S0202": .init(show: .tab(.today)),
+        "S0201": .init(fixture: "newUser", clock: "2026-12-14T07:10:00", pourHint: true, show: .tab(.today)),
+        "S0202": .init(pourHint: true, show: .tab(.today)),
         "S0203": .init(show: .todayStill(.pour)),
-        "S0204": .init(show: .toast),
+        "S0204": .init(pourHint: false, show: .toast),
         "S0205": .init(show: .celebration),
         "S0206": .init(show: .todayStill(.dive)),
-        "S0207": .init(clock: night, show: .tab(.today)),
-        "S0208": .init(fixture: "heatDay", show: .tab(.today)),
-        "S0209": .init(fixture: "lightDay", show: .tab(.today)),
-        "S0210": .init(offline: true, show: .tab(.today)),
+        "S0207": .init(clock: quietNight, pourHint: true, show: .tab(.today)),
+        "S0208": .init(fixture: "heatDay", pourHint: false, show: .tab(.today)),
+        "S0209": .init(fixture: "lightDay", pourHint: true, show: .tab(.today)),
+        "S0210": .init(offline: true, pourHint: true, show: .tab(.today)),
         "S0301": .init(show: .moment(.log)),
         "S0302": .init(show: .todayStill(.edit)),
         "S0303": .init(show: .moment(.pour)),
@@ -127,6 +132,12 @@ enum Gallery {
         return nil
     }
 
+    /// S0204 holds the undo toast for its still instead of letting it go after 10 s.
+    static var holdsToast: Bool {
+        if case .toast = launch?.show { return true }
+        return false
+    }
+
     static var todayStill: GalleryEntry.TodayStill? {
         if case .todayStill(let still) = launch?.show { return still }
         return nil
@@ -142,7 +153,8 @@ enum Gallery {
         case .tab(let tab): model.selectedTab = tab
         case .moment(let moment): model.moment = moment
         case .onboarding(let step): model.updateProfile { $0.onboardingStep = step }
-        case .toast: model.toast = Toast(message: "250 ml water logged", entryID: model.todayEntries.last?.id)
+        // S0204: a real 250 ml log, so the level, the number and the toast are the ones a tap leaves.
+        case .toast: model.selectedTab = .today; model.log(.water, volumeML: 250)
         case .celebration: model.celebration = Celebration(reachedAt: model.now, countedML: model.goalML, streak: 12)
         case .search: model.selectedTab = .insights; model.searchActive = true
         case .todayStill: model.selectedTab = .today
