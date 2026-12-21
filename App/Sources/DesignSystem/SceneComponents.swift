@@ -30,11 +30,16 @@ struct HeroNumber: View {
     /// Ink above the water, white once the water covers the middle of the number (6.3).
     var onWater = false
     var shadowOpacity: Double = 1
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) { number; unitText }
-            VStack(alignment: .leading, spacing: 0) { number; unitText }
+        // The number shrinks to fit beside its unit; at accessibility sizes the unit moves under it.
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 0) { number; unitText }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 6) { number.layoutPriority(1); unitText.fixedSize() }
+            }
         }
         .foregroundStyle(onWater ? Color.white : SipColor.ink)
         .background(alignment: .bottom) {

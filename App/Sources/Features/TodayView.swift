@@ -31,7 +31,6 @@ struct TodayView: View {
                     ScrollView {
                         VStack(spacing: 0) {
                             TodayScenePage(size: size, lighting: lighting, diving: dive > 0.05, previewML: $previewML)
-                                .frame(height: size.height)
                             TodayDive(editing: $editing)
                                 .id("dive")
                                 .padding(.horizontal, SipSpace.floatingMargin)
@@ -130,6 +129,7 @@ private struct TodayScenePage: View {
     var body: some View {
         Group {
             if typeSize.isAccessibilitySize {
+                // Grows past one screen and scrolls, so nothing truncates or hides under the tab bar.
                 VStack(alignment: .leading, spacing: SipSpace.l) {
                     header
                     heroBlock
@@ -137,8 +137,8 @@ private struct TodayScenePage: View {
                     bottom
                 }
                 .padding(.top, 62 * size.height / 874)
-                .padding(.horizontal, SipSpace.floatingMargin)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .padding(.bottom, 110)
+                .frame(maxWidth: .infinity, minHeight: size.height, alignment: .top)
             } else {
                 ScenePageLayout(scene: layout, hero: hero, bottomTop: bottomTop) {
                     header.layoutValue(key: Slot.self, value: .header)
@@ -149,6 +149,7 @@ private struct TodayScenePage: View {
                     middle.layoutValue(key: Slot.self, value: .middle)
                     bottom.layoutValue(key: Slot.self, value: .bottom)
                 }
+                .frame(height: size.height)
             }
         }
         .background(alignment: .top) { water }
@@ -164,13 +165,15 @@ private struct TodayScenePage: View {
     // MARK: Chrome
 
     private var header: some View {
-        HStack(alignment: .top) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: SipSpace.s))
+            : AnyLayout(HStackLayout(alignment: .top))
+        return layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Today").sipText(.largeTitle).foregroundStyle(chromeInk).accessibilityAddTraits(.isHeader)
                 Text(model.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
                     .sipText(.body).foregroundStyle(chromeInk.opacity(onDark ? 0.8 : 0.62))
             }
-            Spacer(minLength: SipSpace.s)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: SipSpace.s) }
             HStack(spacing: 0) {
                 Button { model.moment = .askSip } label: {
                     Image(systemName: "sparkles").font(.body.weight(.semibold)).frame(width: 44, height: 40)
@@ -188,11 +191,13 @@ private struct TodayScenePage: View {
     private var heroBlock: some View {
         let counted = shownCounted, goal = model.goalML
         let white = hero.onWater || onDark
+        let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: SipSpace.s))
+            : AnyLayout(HStackLayout(alignment: .center))
         return VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .center) {
+            row {
                 HeroLabel(percent: goal > 0 ? min(999, counted * 100 / goal) : 0, remaining: model.fmt(max(0, goal - counted)),
                           goal: model.fmt(goal), onWater: white)
-                Spacer(minLength: SipSpace.s)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: SipSpace.s) }
                 if let label = model.pace.label(in: model.unit) {
                     PaceChip(text: label).accessibilityIdentifier("04.pace")
                 } else if model.goal.hotDayML > 0 {
@@ -470,8 +475,9 @@ private struct ScenePageLayout: Layout {
                 if belowBottom - belowTop >= h {
                     put(v, belowBottom - h)
                 } else {
-                    // Above the hero, 72 pt under the date line, as S0201 draws the greeting.
-                    put(v, headerBottom + 72 * k)
+                    // Above the hero: 72 pt under the date line as S0201 draws the greeting, moving up toward the
+                    // header (never closer than 16 pt) on short screens so it clears the hero label.
+                    put(v, max(headerBottom + 16, min(headerBottom + 72 * k, heroTop - 12 - h)))
                 }
             }
         }
