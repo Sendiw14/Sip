@@ -42,6 +42,26 @@ final class ReefMotionTests: XCTestCase {
         XCTAssert(app.staticTexts["Blue Tang"].waitForExistence(timeout: 5), "species screen did not open")
     }
 
+    /// TU3.04: Reef, Reefdex, a tile zooms into the species screen, and "Find it in your reef" returns to the reef.
+    func testReefdexTileOpensSpeciesAndFindsItInTheReef() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-SipFixture", "S0202"]
+        app.launch()
+        XCTAssert(app.tabBars.buttons["Reef"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["Reef"].tap()
+        let dex = app.buttons["Reefdex"]
+        XCTAssert(dex.waitForExistence(timeout: 5))
+        dex.tap()
+        let tile = app.buttons["Blue Tang"]
+        XCTAssert(tile.waitForExistence(timeout: 5))
+        tile.tap()
+        XCTAssert(app.staticTexts["In your reef"].waitForExistence(timeout: 5), "species screen did not open")
+        app.buttons["Find it in your reef"].tap()
+        XCTAssert(app.descendants(matching: .any)["08.scene"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["In your reef"].exists)
+        XCTAssertFalse(app.staticTexts["Reefdex"].exists)
+    }
+
     func testReefSceneStaysInsideTheDrawBudget() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-SipFixture", "figmaDay", "-SipGallery", "budgetReef"]

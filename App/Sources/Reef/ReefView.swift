@@ -21,6 +21,8 @@ struct ReefView: View {
     @State private var pressStart: Date?
     @State private var following = false
     @AppStorage("SipReefSwimHints") private var swimHints = 0
+    @Namespace private var zoom
+    @State private var path: [Route] = []
 
     struct FishTag: Equatable {
         let id: Int
@@ -34,7 +36,7 @@ struct ReefView: View {
 
     var body: some View {
         let reef = model.reef
-        NavigationStack {
+        NavigationStack(path: $path) {
             GeometryReader { proxy in
                 let size = proxy.size
                 let k = size.height / 874
@@ -80,6 +82,8 @@ struct ReefView: View {
             .toolbarVisibility(chromeHidden ? .hidden : .visible, for: .tabBar)
             .sipRoutes()
         }
+        .environment(\.reefZoom, zoom)
+        .environment(\.popToReef) { path.removeAll() }
         .onAppear { diveIn() }
         .onDisappear { leave() }
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.5), trigger: arrivals)
@@ -197,7 +201,7 @@ struct ReefView: View {
     }
 
     private func tagView(_ tag: FishTag, size: CGSize) -> some View {
-        // The tag grows into the species screen (TU3.04 adds the zoom).
+        // The tag grows into the species screen with the zoom transition (M-10).
         NavigationLink(value: Route.species(tag.speciesID)) {
             HStack(spacing: 6) {
                 Circle().fill(SipColor.link).frame(width: 8, height: 8).accessibilityHidden(true)
@@ -208,6 +212,7 @@ struct ReefView: View {
             .sipGlass(.light, in: .capsule)
             .environment(\.colorScheme, .light)
             .fixedSize()
+            .reefZoomSource(tag.speciesID, zoom)
         }
         .buttonStyle(.plain)
         .position(x: min(max(tag.point.x, 110), size.width - 110), y: max(tag.point.y - 44, 120))
@@ -446,79 +451,6 @@ struct ReefScene: View {
 }
 
 /// 31 Reefdex: found species show art, unfound show a silhouette.
-struct ReefdexView: View {
-    @Environment(AppModel.self) private var model
-    @State private var selected: Species?
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: SipSpace.m), count: 3)
-
-    var body: some View {
-        let reef = model.reef
-        ScrollView {
-            VStack(alignment: .leading, spacing: SipSpace.xl) {
-                Text("\(reef.foundIDs.count) of \(ReefCatalog.species.count) found. Rare fish visit on streak days.")
-                    .font(SipFont.body).foregroundStyle(SipColor.textSecondary)
-                LazyVGrid(columns: columns, spacing: SipSpace.m) {
-                    ForEach(ReefCatalog.species) { s in
-                        let found = reef.foundIDs.contains(s.id)
-                        Button { selected = s } label: {
-                            VStack(spacing: SipSpace.xs) {
-                                SpeciesPortrait(species: s, found: found).frame(height: 64)
-                                Text(found ? s.name : "?").font(SipFont.caption).foregroundStyle(SipColor.textPrimary)
-                                    .lineLimit(1).minimumScaleFactor(0.8)
-                            }
-                            .padding(SipSpace.s)
-                            .frame(maxWidth: .infinity)
-                            .background(SipColor.surfaceRaised, in: .rect(cornerRadius: 16))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(found ? s.name : "Not found yet")
-                    }
-                }
-                if let next = reef.nextVisitor {
-                    SipCard {
-                        VStack(alignment: .leading, spacing: SipSpace.s) {
-                            Text("Next likely visitor").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
-                            Text(next.species.name).font(SipFont.headline).foregroundStyle(SipColor.textPrimary)
-                            Text(next.species.rule.description).font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-                            ProgressView(value: Double(next.progress), total: Double(next.target)) {
-                                EmptyView()
-                            } currentValueLabel: {
-                                Text("\(next.progress)/\(next.target)")
-                            }
-                        }
-                    }
-                }
-            }
-            .padding(.horizontal, SipSpace.margin)
-            .padding(.bottom, 100)
-        }
-        .background(SipColor.surface)
-        .navigationTitle("Reefdex")
-        .sheet(item: $selected) { s in
-            SpeciesDetail(species: s, found: reef.foundIDs.contains(s.id))
-        }
-        .accessibilityIdentifier("screen.31")
-    }
-}
-
-/// G-05 species detail.
-struct SpeciesDetail: View {
-    let species: Species
-    let found: Bool
-
-    var body: some View {
-        VStack(spacing: SipSpace.l) {
-            SpeciesPortrait(species: species, found: found).frame(height: 160)
-            Text(found ? species.name : "Not found yet").font(SipFont.title).foregroundStyle(SipColor.textPrimary)
-            Text(found ? "Found: \(species.rule.description.lowercased())" : species.rule.description)
-                .font(SipFont.body).foregroundStyle(SipColor.textSecondary).multilineTextAlignment(.center)
-        }
-        .padding(SipSpace.xl)
-        .presentationDetents([.medium])
-        .accessibilityIdentifier("screen.G-05")
-    }
-}
-
 /// M-11: the next visitor glides on a slow path at 26 percent opacity with a 1.5 pt blur, sharper with each
 /// goal day toward arrival. Reduce Motion holds it still.
 private struct GhostVisitor: View {

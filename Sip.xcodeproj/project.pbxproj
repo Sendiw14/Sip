@@ -24,6 +24,7 @@
 		38FC7A5D9848D1C414276628 /* SipActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11FE2D9A860C44E8E0D6AF43 /* SipActivity.swift */; };
 		41CC4E266E5503FC61393539 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F6FEB87C3CE0BD1A20271D9 /* Settings.swift */; };
 		48B2881D7537DCBDA0612D77 /* YouView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D8805897B83B9F7C0B9011E /* YouView.swift */; };
+		4D432C7F28529399701CD8EE /* Reefdex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 342843B355F3E4B328148E11 /* Reefdex.swift */; };
 		4F7D9385B1CCC7787EB0BD30 /* InsightsExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DC4E66A13C600BACB220827 /* InsightsExtras.swift */; };
 		4FF969BBC9411B74E33EC23A /* ArtRegistryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59DF2AC41DFD26BEFC4E40F0 /* ArtRegistryTests.swift */; };
 		53917691DD6DD98090029DE7 /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF5C7BE5D0EC1F610D2D107 /* WeatherService.swift */; };
@@ -200,6 +201,7 @@
 		318E27AAC9D9C04E69402504 /* SearchResults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchResults.swift; sourceTree = "<group>"; };
 		31A189A7323905BD8118D772 /* Fixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fixtures.swift; sourceTree = "<group>"; };
 		33E177788AE9DC331EB5007A /* TodayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayTests.swift; sourceTree = "<group>"; };
+		342843B355F3E4B328148E11 /* Reefdex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reefdex.swift; sourceTree = "<group>"; };
 		35DE67CD290C7F0169345530 /* Logging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logging.swift; sourceTree = "<group>"; };
 		35E7186BD4C4ED43514F2026 /* GoalReachedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoalReachedView.swift; sourceTree = "<group>"; };
 		3834161DFCE48055937127E4 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
@@ -371,6 +373,7 @@
 			children = (
 				35E7186BD4C4ED43514F2026 /* GoalReachedView.swift */,
 				9D8B6A11B24DB67264E05ED8 /* ReefArt.swift */,
+				342843B355F3E4B328148E11 /* Reefdex.swift */,
 				4A0AAF37E43986CD3F207C82 /* ReefView.swift */,
 				845CC1155437226347E89CF0 /* Scene */,
 			);
@@ -868,6 +871,7 @@
 				B6F9E8CA74DA5BF06C4079DC /* ReefArt.swift in Sources */,
 				72328278299317CFD64EB9FA /* ReefView.swift in Sources */,
 				F4F290E52130AAC1482FDC2A /* ReefWorld.swift in Sources */,
+				4D432C7F28529399701CD8EE /* Reefdex.swift in Sources */,
 				EEA4F3D2A7E90C748CF9AB7E /* RootView.swift in Sources */,
 				859449117C55672D80B8108F /* Routes.swift in Sources */,
 				FC7CF4835758171F5BBC5EFE /* SceneComponents.swift in Sources */,

@@ -60,10 +60,12 @@ struct ReefThemesView: View {
 
 struct SpeciesRouteView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.reefZoom) private var zoom
     let id: String
     var body: some View {
         if let s = ReefCatalog.species.first(where: { $0.id == id }) {
             SpeciesDetail(species: s, found: model.reef.foundIDs.contains(id))
+                .reefZoomDestination(id, zoom)
         } else {
             ContentUnavailableView("Species not found", systemImage: "fish")
         }
