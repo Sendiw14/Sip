@@ -579,7 +579,7 @@ struct EditPresetView: View {
                 Group {
                     HStack(spacing: SipSpace.s) {
                         SettingLabel(title: "Name")
-                        TextField("Name", text: $draft.name).multilineTextAlignment(.trailing).sipText(.body)
+                        TextField("Name", text: $draft.name).multilineTextAlignment(.trailing).font(.settingValue)
                             .foregroundStyle(SipColor.textSecondary)
                     }
                     SettingPicker(title: "Kind", value: draft.kind.displayName, selection: $draft.kind) {
@@ -621,7 +621,7 @@ struct EditPresetView: View {
                     Button(role: .destructive) {
                         model.updateProfile { $0.presets.removeAll { $0.id == presetID } }
                         dismiss()
-                    } label: { Text("Delete drink").sipText(.rowTitle) }
+                    } label: { Text("Delete drink").font(.settingTitle) }
                     .settingRow()
                 }
             }

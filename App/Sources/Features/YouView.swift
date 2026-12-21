@@ -216,7 +216,7 @@ struct GoalBodyView: View {
                         .contentTransition(.numericText(value: Double(model.goalML)))
                         .minimumScaleFactor(0.5).lineLimit(1)
                     Text("\(Units.suffix(model.unit)) a day, \(profile.customGoalML == nil ? "from you and your day" : "set by you")")
-                        .sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                        .font(.settingDetail).foregroundStyle(SipColor.textSecondary)
                 }
                 .animation(SipMotion.tap, value: model.goalML)
                 .accessibilityElement(children: .combine)
@@ -324,7 +324,7 @@ private struct OwnGoalSheet: View {
                     Button("Use the computed goal") { model.updateProfile { $0.customGoalML = nil }; dismiss() }
                         .buttonStyle(.sipSecondary)
                 }
-                Button("Cancel") { dismiss() }.sipText(.rowTitle).frame(maxWidth: .infinity).minTapTarget()
+                Button("Cancel") { dismiss() }.font(.settingTitle).frame(maxWidth: .infinity).minTapTarget()
                 GuidanceNote()
             }
             .padding(SipSpace.xl)
@@ -543,7 +543,7 @@ struct TimeRow: View {
                 HStack {
                     SettingLabel(title: title)
                     Spacer(minLength: SipSpace.s)
-                    Text(date.formatted(date: .omitted, time: .shortened)).sipText(.body)
+                    Text(date.formatted(date: .omitted, time: .shortened)).font(.settingValue)
                         .foregroundStyle(open ? SipColor.link : SipColor.textSecondary)
                 }
                 .frame(minHeight: 26)
@@ -575,9 +575,9 @@ struct NudgeLimitsView: View {
         Form {
             Section {
                 Group {
-                    Text("Today: \(model.nudgesSentToday) of \(r.maxPerDay) nudges sent").sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
+                    Text("Today: \(model.nudgesSentToday) of \(r.maxPerDay) nudges sent").font(.settingTitle).foregroundStyle(SipColor.textPrimary)
                     Button { model.pauseNudgesToday(!model.nudgesPaused) } label: {
-                        Text(model.nudgesPaused ? "Resume nudges today" : "Stop for today").sipText(.rowTitle).foregroundStyle(SipColor.link)
+                        Text(model.nudgesPaused ? "Resume nudges today" : "Stop for today").font(.settingTitle).foregroundStyle(SipColor.link)
                     }
                 }
                 .settingRow()

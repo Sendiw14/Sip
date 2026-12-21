@@ -91,6 +91,14 @@ struct SettingsView: View {
 
 // MARK: - The pack's settings row (TU7c.G), shared by the 07 sub-screens
 
+extension Font {
+    /// The row title: the rowTitle role (16 semibold rounded) on the callout text style, so it follows Dynamic Type
+    /// as a system style (the audit flags `sipText` sizes as partially supported).
+    static let settingTitle = Font.system(.callout, design: .rounded, weight: .semibold)
+    static let settingDetail = Font.system(.footnote, design: .rounded, weight: .medium)
+    static let settingValue = Font.system(.subheadline, design: .rounded, weight: .medium)
+}
+
 /// A row label: an optional tinted icon tile, the semibold title and an optional grey subline.
 struct SettingLabel: View {
     var symbol: String?
@@ -104,9 +112,11 @@ struct SettingLabel: View {
             // The decorative icon gives its width to the text at accessibility sizes, as in `SipRow`.
             if let symbol, !typeSize.isAccessibilitySize { IconTile(symbol: symbol, accent: tint) }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
-                if let subtitle { Text(subtitle).sipText(.footnote).foregroundStyle(SipColor.textSecondary) }
+                Text(title).font(.settingTitle).foregroundStyle(SipColor.textPrimary)
+                if let subtitle { Text(subtitle).font(.settingDetail).foregroundStyle(SipColor.textSecondary) }
             }
+            // Wraps beside a switch or value at large text instead of being cut off.
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -117,7 +127,7 @@ struct SettingValue: View {
     init(_ text: String) { self.text = text }
 
     var body: some View {
-        Text(text).sipText(.body).foregroundStyle(SipColor.textSecondary).multilineTextAlignment(.trailing)
+        Text(text).font(.settingValue).foregroundStyle(SipColor.textSecondary).multilineTextAlignment(.trailing)
     }
 }
 
@@ -235,7 +245,7 @@ struct UnitsView: View {
         Form {
             Section(plain: "Volume") {
                 Picker("Volume", selection: Binding(get: { model.unit }, set: { v in model.updateProfile { $0.volumeUnit = v } })) {
-                    ForEach(VolumeUnit.allCases) { Text($0.displayName).sipText(.rowTitle).tag($0) }
+                    ForEach(VolumeUnit.allCases) { Text($0.displayName).font(.settingTitle).tag($0) }
                 }
                 .pickerStyle(.inline)
                 .labelsHidden()
@@ -330,14 +340,14 @@ struct PrivacyDataView: View {
                 Group {
                     LabeledContent { SettingValue(model.entries.count.formatted()) } label: { SettingLabel(title: "Drinks") }
                     LabeledContent { SettingValue(model.storeSizeText) } label: { SettingLabel(title: "Storage used") }
-                    Button { exportURL = model.exportCSV() } label: { Text("Export everything (CSV)").sipText(.rowTitle).foregroundStyle(SipColor.link) }
-                    if let exportURL { ShareLink(item: exportURL) { Text("Share export").sipText(.rowTitle).foregroundStyle(SipColor.link) } }
+                    Button { exportURL = model.exportCSV() } label: { Text("Export everything (CSV)").font(.settingTitle).foregroundStyle(SipColor.link) }
+                    if let exportURL { ShareLink(item: exportURL) { Text("Share export").font(.settingTitle).foregroundStyle(SipColor.link) } }
                     NavigationLink(value: Route.privacyGlance) { SettingLabel(title: "Privacy at a glance") }
                 }
                 .settingRow()
             }
             Section {
-                Button(role: .destructive) { showDelete = true } label: { Text("Delete all my data").sipText(.rowTitle) }.settingRow()
+                Button(role: .destructive) { showDelete = true } label: { Text("Delete all my data").font(.settingTitle) }.settingRow()
             }
         }
         .navigationTitle("Privacy and data")
@@ -431,7 +441,7 @@ struct HelpView: View {
     }
 
     private func linkText(_ title: String) -> some View {
-        Text(title).sipText(.rowTitle).foregroundStyle(SipColor.link).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+        Text(title).font(.settingTitle).foregroundStyle(SipColor.link).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
     }
 
     private func faq(_ q: String, _ a: String) -> some View {
@@ -450,7 +460,7 @@ private struct HelpDisclosureStyle: DisclosureGroupStyle {
         VStack(alignment: .leading, spacing: SipSpace.s) {
             Button { withAnimation(SipMotion.tap) { configuration.isExpanded.toggle() } } label: {
                 HStack {
-                    configuration.label.sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
+                    configuration.label.font(.settingTitle).foregroundStyle(SipColor.textPrimary)
                     Spacer(minLength: SipSpace.s)
                     SettingChevron().rotationEffect(.degrees(configuration.isExpanded ? 90 : 0))
                 }
@@ -533,7 +543,7 @@ struct PrivacyGlanceView: View {
             Section {
                 Group {
                     NavigationLink(value: Route.privacy) { SettingLabel(title: "See all my data") }
-                    Link(destination: URL(string: "https://example.com/sip/privacy")!) { Text("Privacy policy").sipText(.rowTitle).foregroundStyle(SipColor.link) }
+                    Link(destination: URL(string: "https://example.com/sip/privacy")!) { Text("Privacy policy").font(.settingTitle).foregroundStyle(SipColor.link) }
                 }
                 .settingRow()
             } footer: {
