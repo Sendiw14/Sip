@@ -572,34 +572,53 @@ struct PlusWelcomeView: View {
 /// 14 Sync choice (D-04): iCloud sync, not an account.
 struct SyncChoiceView: View {
     @Environment(AppModel.self) private var model
+    var onBack: (() -> Void)?
     let next: () -> Void
     @State private var accountText: String?
 
     var body: some View {
-        FitOrScroll {
-        VStack(alignment: .leading, spacing: SipSpace.l) {
-            Spacer()
-            Image(systemName: "icloud.fill").scaledFont(44).foregroundStyle(SipColor.accentWater).accessibilityHidden(true)
-            Group {
-                Text("Keep your drinks on all your devices").font(SipFont.largeTitle)
-                Text("iCloud sync copies your drinks, reef and settings to your private iCloud. Only you can read it.")
-                    .font(SipFont.body).foregroundStyle(SipColor.textSecondary)
-                if let accountText { Text(accountText).font(SipFont.footnote).foregroundStyle(SipColor.textSecondary) }
+        VStack(spacing: 0) {
+            OnboardingTopBar(onBack: onBack, index: 2)
+            ScrollView {
+                VStack(alignment: .leading, spacing: SipSpace.l) {
+                    Image(systemName: "icloud.fill").font(.system(size: 30)).foregroundStyle(SipColor.action)
+                        .frame(width: 60, height: 60)
+                        .background(.white, in: .rect(cornerRadius: 16))
+                        .accessibilityHidden(true)
+                    OnboardingHeading(title: "Keep your reef on all your devices",
+                                      detail: "iCloud sync copies your drinks, reef and settings to your private iCloud. Only you can read it.")
+                    if let accountText {
+                        Text(accountText).sipText(.footnote).foregroundStyle(SipColor.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(.horizontal, SipSpace.floatingMargin)
+                .padding(.top, SipSpace.l)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer()
-            Button("Turn on iCloud sync") {
-                model.updateProfile { $0.iCloudSync = true }
-                next()
+            .scrollBounceBehavior(.basedOnSize)
+            // When iCloud cannot be used, the line above says why and "Not now" is the only way on,
+            // instead of a faded button nobody can press.
+            let unavailable = accountText != nil && accountText?.hasPrefix("Signed") == false
+            VStack(spacing: SipSpace.s) {
+                if unavailable {
+                    Button("Not now") { next() }.buttonStyle(.sipOnScene)
+                } else {
+                    Button("Turn on iCloud sync") {
+                        model.updateProfile { $0.iCloudSync = true }
+                        next()
+                    }
+                    .buttonStyle(.sipOnScene)
+                    Button { next() } label: {
+                        Text("Not now").sipText(.button).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                }
+                Text("No account needed. Sip works fully on your phone.").sipText(.caption).foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .buttonStyle(.sipPrimary)
-            .disabled(accountText != nil && accountText?.hasPrefix("Signed") == false)
-            Button("Not now") { next() }.frame(maxWidth: .infinity)
-            Text("No account needed. Sip works fully on your phone.").font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
-        }
-        .padding(SipSpace.xl)
+            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.bottom, SipSpace.m)
+            .onboardingScrim()
         }
         .task { accountText = await CloudStatus.describe() }
         .accessibilityIdentifier("screen.14")

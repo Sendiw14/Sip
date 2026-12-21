@@ -357,7 +357,7 @@ private struct GhostVisitor: View {
 
 /// S0504: the egg that hatches the first fish at a quarter of the goal. Drawn as a shape: the pack has no egg
 /// art and it is not a species (D-44). It wobbles on a tap; under Reduce Motion it only ticks.
-private struct Egg: View {
+struct Egg: View {
     let width: CGFloat
     @State private var wobbles = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
