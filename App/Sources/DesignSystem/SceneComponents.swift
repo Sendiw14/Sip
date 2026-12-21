@@ -233,11 +233,20 @@ struct ListCard<Content: View>: View {
 struct WaterColumn: View {
     let level: Double
     var corner: CGFloat = 12
+    /// The colour at the bottom of the water; S0401 draws today's unfinished column lighter.
+    var bottom: Color = SipColor.deep
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            SipColor.textPrimary.opacity(0.05)
-            WaveFill(level: level, amplitude: 2).fill(WaterFill.gradient)
+        // S0401: the gradient runs over the water, aqua at its surface to deep at the floor, whatever the level.
+        GeometryReader { g in
+            ZStack(alignment: .bottom) {
+                SipColor.textPrimary.opacity(0.05)
+                // Hidden at zero, so an empty column has no sliver of wave at its foot (S0402).
+                WaveFill(level: 1, amplitude: 2)
+                    .fill(LinearGradient(colors: [SipColor.surfaceAqua, bottom], startPoint: .top, endPoint: .bottom))
+                    .frame(height: g.size.height * min(max(level, 0), 1))
+                    .opacity(level > 0 ? 1 : 0)
+            }
         }
         .clipShape(.rect(cornerRadius: corner))
         .accessibilityHidden(true)
@@ -368,15 +377,18 @@ extension ButtonStyle where Self == GlassCapsuleButtonStyle {
 /// bottom so the text stays legible (U-08). Uses its own world with up to three of the person's found species.
 struct StoryBackdrop: View {
     @Environment(AppModel.self) private var model
-    var camera: SceneCamera = .dive(0.7)
+    /// Near the garden: the reef at the foot, open water with shafts above, no surface band (S0405, S0406).
+    var camera: SceneCamera = .dive(0.92)
     @State private var world = ReefWorld.fromLaunchArguments()
 
     var body: some View {
         ZStack {
             SceneView(camera: camera, lighting: .day, corals: 4)
-            LinearGradient(stops: [.init(color: Color(hex: 0x0B2A6B).opacity(0.6), location: 0),
-                                   .init(color: Color(hex: 0x0B2A6B).opacity(0.4), location: 0.55),
-                                   .init(color: Color(hex: 0x0B2A6B).opacity(0.55), location: 1)],
+            // A sapphire veil (the reef's own #0E47AC) keeps the water blue, not grey, while white text over it
+            // measures about 4.9:1 at the brightest shaft (U-08); lighter at the foot so the reef shows.
+            LinearGradient(stops: [.init(color: Color(hex: 0x0E47AC).opacity(0.7), location: 0),
+                                   .init(color: Color(hex: 0x0E47AC).opacity(0.5), location: 0.55),
+                                   .init(color: Color(hex: 0x0E47AC).opacity(0.25), location: 1)],
                            startPoint: .top, endPoint: .bottom)
         }
         .environment(world)

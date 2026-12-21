@@ -4,17 +4,57 @@ import SwiftUI
 /// 04, 04b, 56, 16, 17, 57, 58, 59, 24 and 75: one view, rendered from state.
 struct EntryRow: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     let entry: DrinkEntry
     var showDate = false
+    var style: Style = .standard
+
+    /// `compact`: the Day list (S0403), small sub-line and a bold amount. `search`: the search list (S0410),
+    /// icon tiles tinted by drink and a quiet amount.
+    enum Style { case standard, compact, search }
 
     var body: some View {
-        SipRow(symbol: entry.kind.symbolName, title: entry.kind.displayName, subtitle: subtitle) {
-            Text(model.fmt(entry.volumeML)).font(.subheadline.weight(.semibold).monospacedDigit())
-                .foregroundStyle(SipColor.textPrimary)
+        Group {
+            if style == .standard {
+                SipRow(symbol: entry.kind.symbolName, title: entry.kind.displayName, subtitle: subtitle) {
+                    Text(model.fmt(entry.volumeML)).font(.subheadline.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(SipColor.textPrimary)
+                }
+            } else {
+                HStack(spacing: SipSpace.m) {
+                    // The decorative icon gives its width to the text at accessibility sizes.
+                    if !typeSize.isAccessibilitySize {
+                        IconTile(symbol: entry.kind.symbolName, accent: style == .search ? Self.accent(entry.kind) : SipColor.action,
+                                 size: style == .search ? SipSize.iconTile : SipSize.iconTileSmall + 2)
+                    }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(entry.kind.displayName).sipText(.rowTitleSmall).foregroundStyle(SipColor.textPrimary)
+                        Text(subtitle).sipText(.caption).foregroundStyle(SipColor.textSecondary)
+                    }
+                    Spacer(minLength: SipSpace.s)
+                    Text(model.fmt(entry.volumeML)).sipText(style == .search ? .body : .rowTitleSmall).monospacedDigit()
+                        .foregroundStyle(style == .search ? SipColor.textSecondary : SipColor.textPrimary)
+                }
+                .frame(minHeight: style == .search ? 59 : 52)
+                .contentShape(.rect)
+            }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(entry.kind.displayName), \(entry.volumeML) millilitres, \(entry.loggedAt.formatted(date: .omitted, time: .shortened)), counts as \(entry.countedML)")
         .accessibilityHint("Double tap to edit")
+    }
+
+    /// S0410 tints each drink: water blue, sparkling teal, tea sun, coffee brown (5.1 accents).
+    static func accent(_ kind: DrinkKind) -> Color {
+        switch kind {
+        case .water: SipColor.action
+        case .sparkling: SipColor.teal
+        case .coconutWater: SipColor.success
+        case .tea, .juice: SipColor.warmth
+        case .coffee: SipColor.brown
+        case .softDrink: SipColor.coral
+        case .milk, .alcohol: SipColor.violet
+        }
     }
 
     private var subtitle: String {

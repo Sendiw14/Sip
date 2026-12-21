@@ -30,8 +30,11 @@ struct SearchResults: View {
                         Text(query.isEmpty ? "Nothing logged yet." : "No drinks match \"\(query)\".")
                             .foregroundStyle(SipColor.textSecondary)
                     }
+                    // S0410: rows tinted by drink, no dividers, 59 pt apart.
                     ForEach(results.prefix(100)) { e in
-                        Button { editing = e } label: { EntryRow(entry: e, showDate: true) }.buttonStyle(.plain)
+                        Button { editing = e } label: { EntryRow(entry: e, showDate: true, style: .search) }.buttonStyle(.plain)
+                            .listRowSeparator(.hidden)
+                            .listRowInsets(EdgeInsets(top: 0, leading: 14, bottom: 0, trailing: 14))
                     }
                 }
             }

@@ -153,7 +153,13 @@ enum Gallery {
             model.updateProfile { $0.onboardingStep = step; if step == 3 { $0.healthWrite = true } }
         case .toast: model.toast = Toast(message: "250 ml water logged", entryID: model.todayEntries.last?.id)
         case .celebration: model.celebration = Celebration(reachedAt: model.now, countedML: model.goalML, streak: 12)
-        case .search: model.selectedTab = .insights; model.searchActive = true
+        case .search:
+            model.selectedTab = .insights; model.searchActive = true
+            // S0410 draws the results without the keyboard: search stays active, the keyboard is put away.
+            Task {
+                try? await Task.sleep(for: .seconds(2))
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            }
         case .todayStill: model.selectedTab = .today
         case .reefStill: model.selectedTab = .reef
         case .route, .today: break
