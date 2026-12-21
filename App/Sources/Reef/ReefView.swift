@@ -239,12 +239,7 @@ struct ReefView: View {
         if let fixed = world.fixedLighting { return fixed }
         let clock = LightingClock.lighting(minute: model.minuteOfDay, appearance: model.profile.appearance, hotDay: false)
         if asleep { return .night }
-        return switch model.profile.reefTheme {
-        case .coral: clock
-        case .kelp: .kelpForest
-        case .lagoon: .lagoon
-        case .night: .night
-        }
+        return model.profile.reefTheme == .coral ? clock : model.profile.reefTheme.sceneLighting
     }
 
     /// Night keeps the old rule: after quiet hours or a late finished day the reef sleeps (08b).

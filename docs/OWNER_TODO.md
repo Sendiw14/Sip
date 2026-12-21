@@ -44,7 +44,7 @@ What to try, and what to tell me about how it feels (haptics, tilt and smoothnes
 `[derived]` rules shown so far, for your approval:
 - ND-01 pinning rule: the hero sits on the waterline and pins to the screen top or bottom when the water is too low or high (`Scene.swift`).
 - ND-02 twilight colours: the midpoint of dawn and dusk, #5A6BB8 to #FFD9B8 at the horizon.
-- ND-06 reef themes: the same art with hue and light shafts shifted.
+- ND-06 reef themes: the same art with hue and light shafts shifted. Kelp forest and Lagoon are the two derived themes; see `docs/evidence/sip2/u3/S0507-kelp.png` and `S0507-lagoon.png`. Only the water changes colour; the far ridges and sand keep the coral reef colours.
 - Layout on screens without a Figma frame: the goal line 46 pt below the date line, the empty line 90 pt above the tab bar.
 - D-33: the seabed is drawn at 80 percent size on Today.
 - D-37: where the morning, night and first-glass cards sit.

@@ -4,6 +4,7 @@ import SwiftUI
 
 // MARK: - 32 Reef themes
 
+/// 32 Reef themes (S0507): a live preview on the shared world above the list; free and Plus as before.
 struct ReefThemesView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -12,48 +13,90 @@ struct ReefThemesView: View {
     var body: some View {
         let shown = preview ?? model.profile.reefTheme
         let allowed = Entitlements.themeAllowed(shown, hasPlus: model.hasPlus)
-        ScrollView {
-            VStack(alignment: .leading, spacing: SipSpace.l) {
-                ReefScene(fishCount: 6, corals: 4, foundIDs: model.reef.foundIDs, night: false, theme: shown)
-                    .frame(height: 260).clipShape(.rect(cornerRadius: SipRadius.bigCard))
-                    .overlay(alignment: .topLeading) {
-                        Text("Preview").font(SipFont.caption).foregroundStyle(.white).padding(8)
-                            .background(.black.opacity(0.35), in: .capsule).padding(SipSpace.m)
-                    }
-                Text(shown.displayName).font(SipFont.title)
-                Text(blurb(shown)).font(SipFont.body).foregroundStyle(SipColor.textSecondary)
-                ForEach(ReefTheme.allCases) { theme in
-                    Button { preview = theme } label: {
-                        HStack {
-                            Text(theme.displayName).font(SipFont.row)
-                            Spacer()
-                            Text(theme == .coral ? "Free" : "Plus").font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-                            Image(systemName: shown == theme ? "checkmark.circle.fill" : "circle").foregroundStyle(SipColor.link)
+        VStack(alignment: .leading, spacing: SipSpace.l) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: SipSpace.l) {
+                    Text("Reef themes").sipText(.largeTitle).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
+                    SceneView(camera: .garden, lighting: shown.sceneLighting, corals: 4)
+                        .frame(height: 260)
+                        .clipShape(.rect(cornerRadius: 24))
+                        .overlay(RoundedRectangle(cornerRadius: 24).stroke(.white.opacity(0.5), lineWidth: 1.5))
+                        .overlay(alignment: .topLeading) {
+                            Text("Preview").sipText(.tag).foregroundStyle(SipColor.ink)
+                                .padding(.horizontal, 10).padding(.vertical, 4)
+                                .background(.white, in: .capsule).padding(SipSpace.m)
                         }
-                        .padding(SipSpace.m)
-                        .background(SipColor.surfaceRaised, in: .rect(cornerRadius: SipRadius.card))
+                        .animation(.easeInOut(duration: 0.4), value: shown)
+                        .accessibilityElement()
+                        .accessibilityLabel("Preview of \(shown.displayName)")
+                        .accessibilityIdentifier("32.preview")
+                    ListCard {
+                        ForEach(Array(ReefTheme.allCases.enumerated()), id: \.element) { i, theme in
+                            if i > 0 { Divider() }
+                            row(theme, selected: shown == theme)
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(shown == theme ? .isSelected : [])
+                    .environment(\.colorScheme, .light)
                 }
-                Button(allowed ? "Use \(shown.displayName)" : "Unlock with Sip Plus") {
-                    if allowed { model.updateProfile { $0.reefTheme = shown }; dismiss() } else { model.moment = .paywall }
-                }
-                .buttonStyle(.sipPrimary)
+                .padding(.horizontal, SipSpace.floatingMargin)
+                .padding(.top, 8)
             }
-            .padding(SipSpace.margin)
+            Button(allowed ? "Use \(shown.displayName)" : "Unlock with Sip Plus") {
+                if allowed { model.updateProfile { $0.reefTheme = shown }; dismiss() } else { model.moment = .paywall }
+            }
+            .buttonStyle(.sipOnScene)
+            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.bottom, SipSpace.l)
         }
-        .navigationTitle("Reef themes")
-        .navigationBarTitleDisplayMode(.inline)
+        .background { ReefBackdrop() }
+        .toolbar(.hidden, for: .navigationBar)
+        .safeAreaInset(edge: .top, alignment: .leading) {
+            RoundGlassButton(symbol: "chevron.left", label: "Back") { dismiss() }
+                .padding(.horizontal, SipSpace.floatingMargin)
+        }
         .accessibilityIdentifier("screen.32")
     }
 
+    private func row(_ theme: ReefTheme, selected: Bool) -> some View {
+        Button { preview = theme } label: {
+            HStack(spacing: SipSpace.m) {
+                Circle().fill(Color(theme.sceneLighting.reef[0])).frame(width: 28, height: 28).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(theme.displayName).sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
+                    Text(blurb(theme)).sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                }
+                Spacer()
+                Text(theme == .coral ? "Free" : "Plus").sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.title3).foregroundStyle(selected ? SipColor.link : SipColor.textSecondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 10)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// S0507's lines.
     private func blurb(_ t: ReefTheme) -> String {
         switch t {
-        case .coral: "Warm water, bright fish."
-        case .kelp: "Tall green kelp and cool currents."
-        case .lagoon: "Shallow turquoise water over white sand."
-        case .night: "Deep blue water and glowing visitors."
+        case .coral: "Warm water, bright fish"
+        case .kelp: "Tall green light"
+        case .lagoon: "Shallow and sunlit"
+        case .night: "Glow in the dark"
+        }
+    }
+}
+
+extension ReefTheme {
+    /// The scene lighting each theme draws with: kelp and lagoon are the derived themes (ND-06).
+    var sceneLighting: SceneLighting {
+        switch self {
+        case .coral: .day
+        case .kelp: .kelpForest
+        case .lagoon: .lagoon
+        case .night: .night
         }
     }
 }
