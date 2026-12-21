@@ -172,14 +172,14 @@ struct PlanSummaryView: View {
                 .padding(.horizontal, SipSpace.floatingMargin)
                 .padding(.top, 10)
                 Spacer(minLength: SipSpace.xxl)
-                VStack(spacing: 40) {
+                VStack(spacing: 33) {
                     Egg(width: 44)
                     Text("Your first fish hatches at \(firstFishML.formatted()) ml").sipText(.caption).foregroundStyle(SipColor.ink)
                         .padding(.horizontal, 12).padding(.vertical, 6)
                         .sipGlass(.light, in: .capsule)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.bottom, 64)
+                .padding(.bottom, 71)
             }
             OnboardingFooter(title: "Log my first glass", id: "15.done", note: "General guidance, not medical advice.", action: onDone)
         }

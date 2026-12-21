@@ -280,9 +280,13 @@ struct WelcomeView: View {
             Text("Every glass grows a reef.").sipText(.largeTitle).foregroundStyle(SipColor.ink)
                 .frame(maxWidth: 260, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
+            // S0102 sets the promise with open leading.
             Text("Sip learns your day, nudges at the right moment, and turns each drink into something alive.")
-                .sipText(.body).foregroundStyle(SipColor.textSecondary)
+                .sipText(.body)
+                .lineSpacing(5)
+                .foregroundStyle(SipColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
             Spacer(minLength: 0)
             HStack(spacing: 8) {
                 Circle().fill(SipColor.action).frame(width: 8, height: 8).accessibilityHidden(true)
