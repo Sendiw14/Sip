@@ -197,7 +197,7 @@ struct SipPreset: View {
                 .foregroundStyle(selected ? SipColor.link : SipColor.textPrimary)
                 .padding(.horizontal, SipSpace.l)
                 .frame(minHeight: max(SipSize.presetHeight, 44))
-                .background(selected ? SipColor.selectedTint : SipColor.textPrimary.opacity(0.06), in: .rect(cornerRadius: SipRadius.preset))
+                .background(selected ? SipColor.selectedTint : SipColor.surfaceRaised, in: .rect(cornerRadius: SipRadius.preset))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])

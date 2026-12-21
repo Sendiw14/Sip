@@ -24,8 +24,9 @@ struct LogDrinkSheet: View {
                     if let key = model.logDayKey, key != model.todayKey {
                         Label("Adding to \(DayBucketing.date(for: key)?.formatted(.dateTime.weekday(.wide).day().month()) ?? key)",
                               systemImage: "calendar")
-                            .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+                            .sipText(.footnote).foregroundStyle(SipColor.textSecondary)
                     }
+                    // Kinds: the starred presets first (S0301).
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: SipSpace.s) {
                             ForEach(presets) { p in
@@ -37,15 +38,29 @@ struct LogDrinkSheet: View {
                         }
                     }
                     .scrollClipDisabled()
-                    VolumeStepper(volume: $volume, unit: model.unit)
-                    LazyVGrid(columns: columns, spacing: SipSpace.s) {
-                        ForEach(SipConfig.sheetSizes.value, id: \.self) { ml in
-                            SipChip(title: model.fmt(ml), selected: volume == ml, fill: true) { volume = ml }
+                    // The glass fills live as the dial turns.
+                    HStack(alignment: .center, spacing: SipSpace.l) {
+                        LiveGlass(fraction: min(1, Double(volume) / 750)).frame(width: 76, height: 104)
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Text(Units.number(volume, model.unit)).sipText(.dialNumber).monospacedDigit()
+                                    .contentTransition(.numericText(value: Double(volume)))
+                                Text(Units.suffix(model.unit)).sipText(.heroUnit)
+                            }
+                            .foregroundStyle(SipColor.textPrimary)
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                            .accessibilityHidden(true)
+                            Text(countsAs(counted, preset))
+                                .sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                                .accessibilityIdentifier("05.countsAs")
                         }
                     }
-                    Text(countsAs(counted, preset))
-                        .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-                        .accessibilityIdentifier("05.countsAs")
+                    VolumeDial(volume: $volume, range: 10...2_000)
+                    LazyVGrid(columns: columns, spacing: SipSpace.s) {
+                        ForEach(SipConfig.sheetSizes.value, id: \.self) { ml in
+                            SipPreset(title: model.fmt(ml), selected: volume == ml) { volume = ml }
+                        }
+                    }
                     Button("Add \(model.fmt(volume)) of \(preset.name.lowercased())") {
                         withAnimation(SipMotion.rise) {
                             _ = model.log(preset.kind, volumeML: volume, at: dateForLog, factorPercent: preset.factorPercent)
@@ -55,14 +70,14 @@ struct LogDrinkSheet: View {
                     }
                     .buttonStyle(.sipPrimary)
                     .accessibilityIdentifier("05.commit")
-                    SectionHeader(title: "Other ways")
+                    Text("Other ways").sipText(.footnote).foregroundStyle(SipColor.textSecondary).accessibilityAddTraits(.isHeader)
                     LazyVGrid(columns: columns, spacing: SipSpace.s) {
                         tool("Pour", "iphone.gen3.radiowaves.left.and.right", .pour)
                         tool("Scan", "camera.viewfinder", .scan)
                         tool("Camera", "camera.fill", .camera)
                         tool("Ask Sip", "sparkles", .askSip)
                     }
-                    NavigationLink("Drinks and cups", value: Route.drinks).font(.headline)
+                    NavigationLink("Drinks and cups", value: Route.drinks).sipText(.button)
                 }
                 .padding(.horizontal, SipSpace.margin)
                 .padding(.bottom, SipSpace.l)
@@ -97,8 +112,8 @@ struct LogDrinkSheet: View {
                 Image(systemName: symbol).font(.title3)
                 Text(title).font(SipFont.caption)
             }
-            .frame(maxWidth: .infinity, minHeight: 64)
-            .background(SipColor.surfaceRaised, in: .rect(cornerRadius: SipRadius.card))
+            .frame(maxWidth: .infinity, minHeight: 60)
+            .background(SipColor.surfaceRaised, in: .rect(cornerRadius: 20))
         }
         .buttonStyle(.plain)
         .foregroundStyle(SipColor.textPrimary)
@@ -170,8 +185,15 @@ struct EditEntrySheet: View {
                     }
                 }
                 Section("Amount") {
-                    VolumeStepper(volume: $entry.volumeML, unit: model.unit)
-                        .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
+                    // S0302: the glass and the number follow the dial.
+                    HStack(spacing: SipSpace.l) {
+                        LiveGlass(fraction: min(1, Double(entry.volumeML) / 750)).frame(width: 56, height: 76)
+                        Text(model.fmt(entry.volumeML)).sipText(.statHero).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+                            .contentTransition(.numericText(value: Double(entry.volumeML)))
+                            .foregroundStyle(SipColor.textPrimary)
+                            .accessibilityHidden(true)
+                    }
+                    VolumeDial(volume: $entry.volumeML, range: 10...2_000)
                     DatePicker("Time", selection: $entry.loggedAt, displayedComponents: [.date, .hourAndMinute])
                 }
                 Section {
@@ -202,7 +224,8 @@ struct EditEntrySheet: View {
                 }
             }
         }
-        .presentationDetents([.large])
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
         .accessibilityIdentifier("screen.74")
     }
 

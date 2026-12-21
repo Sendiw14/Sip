@@ -43,7 +43,6 @@ struct RootView: View {
         }
         .onChange(of: scenePhase, initial: true) { world.pause(.background, scenePhase != .active) }
         .onChange(of: model.selectedTab, initial: true) { world.pause(.hiddenTab, ![.today, .reef].contains(model.selectedTab)) }
-        .onChange(of: model.celebration == nil, initial: true) { world.pause(.cover, model.celebration != nil) }
         .onChange(of: scenePhase) {
             if scenePhase == .active {
                 model.tick()
@@ -85,9 +84,17 @@ struct MainTabs: View {
             Tab("You", systemImage: "person.fill", value: AppTab.you) { YouView() }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
-        .sensoryFeedback(.impact(weight: .light), trigger: model.logCount)
-        .fullScreenCover(item: $model.celebration) { GoalReachedView(celebration: $0) }
+        // M-02: one soft thud, heavier for bigger drinks (7.4).
+        .sensoryFeedback(trigger: model.logCount) { _, _ in
+            .impact(flexibility: .soft, intensity: logHapticIntensity(ml: model.todayEntries.last?.volumeML ?? 250))
+        }
         .overlay(alignment: .bottom) { ToastHost() }
+        // M-07: the flood rises from Today's own water, so it is an overlay with no presentation slide (7.3).
+        .overlay {
+            if let celebration = model.celebration {
+                GoalReachedView(celebration: celebration).transition(.identity)
+            }
+        }
         .overlay(alignment: .top) {
             if model.storageIsTemporary {
                 Text("Storage did not open. Drinks you log now are not kept after Sip closes.")

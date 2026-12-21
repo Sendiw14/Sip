@@ -14,6 +14,8 @@ struct TodayView: View {
     /// 0 at the surface, 1 once the first page has scrolled away.
     @State private var dive = 0.0
     @State private var tilt = TiltSensor()
+    /// While pouring, what the water shows on top of today's total (7.2: a preview, never data).
+    @State private var previewML = 0
 
     var body: some View {
         NavigationStack {
@@ -21,14 +23,17 @@ struct TodayView: View {
             GeometryReader { proxy in
                 let size = proxy.size
                 ZStack(alignment: .top) {
-                    SceneView(camera: .dive(reduceMotion ? 0 : dive * 0.75), progress: model.progressToday, lighting: lighting,
+                    SceneView(camera: .dive(reduceMotion ? 0 : dive * 0.75),
+                              progress: model.goalML > 0 ? Double(model.countedToday + previewML) / Double(model.goalML) : 0, lighting: lighting,
                               corals: model.reef.corals, goalML: model.goalML)
                         .ignoresSafeArea()
+                    ScrollViewReader { reader in
                     ScrollView {
                         VStack(spacing: 0) {
-                            TodayScenePage(size: size, lighting: lighting, diving: dive > 0.05)
+                            TodayScenePage(size: size, lighting: lighting, diving: dive > 0.05, previewML: $previewML)
                                 .frame(height: size.height)
                             TodayDive(editing: $editing)
+                                .id("dive")
                                 .padding(.horizontal, SipSpace.floatingMargin)
                                 .padding(.bottom, 120)
                         }
@@ -36,16 +41,27 @@ struct TodayView: View {
                     }
                     .scrollIndicators(.hidden)
                     .ignoresSafeArea()
+                    .task {
+                        // Gallery stills of states only a gesture reaches (S0206, S0302).
+                        switch Gallery.todayStill {
+                        case .dive:
+                            try? await Task.sleep(for: .milliseconds(300))
+                            reader.scrollTo("dive", anchor: .top)
+                        case .edit: editing = model.todayEntries.last
+                        default: break
+                        }
+                    }
+                    }
                     .onScrollGeometryChange(for: Double.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, y in
                         let next = size.height > 0 && y.isFinite ? min(max(y / (size.height * 0.6), 0), 1) : 0
                         if (next > 0.5) != (dive > 0.5) { withAnimation(SipMotion.collapse) { dive = next } } else { dive = next }
                     }
-                    CollapsedHeader(lighting: lighting)
-                        .padding(.horizontal, SipSpace.floatingMargin)
-                        .padding(.top, 58 * size.height / 874)
-                        .opacity(dive > 0.5 ? 1 : 0)
-                        .allowsHitTesting(dive > 0.5)
-                        .accessibilityHidden(dive <= 0.5)
+                    if dive > 0.5 {
+                        CollapsedHeader(lighting: lighting)
+                            .padding(.horizontal, SipSpace.floatingMargin)
+                            .padding(.top, 58 * size.height / 874)
+                            .transition(.opacity)
+                    }
                 }
             }
             .ignoresSafeArea()
@@ -86,6 +102,7 @@ private struct TodayScenePage: View {
     let size: CGSize
     let lighting: SceneLighting
     let diving: Bool
+    @Binding var previewML: Int
     @Environment(AppModel.self) private var model
     @Environment(ReefWorld.self) private var world
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -140,7 +157,8 @@ private struct TodayScenePage: View {
         .sensoryFeedback(trigger: haptic) { _, h in h.feedback }
         .onChange(of: scenePhase) { if scenePhase != .active { cancelPour() } }
         .onChange(of: diving) { if diving { cancelPour() } }
-        .onAppear { applyPreviewArgument() }
+        .onChange(of: size.height, initial: true) { applyPreviewArgument() }
+        .onChange(of: pour?.previewML ?? 0) { _, ml in previewML = ml }
     }
 
     // MARK: Chrome
@@ -401,10 +419,10 @@ private struct TodayScenePage: View {
         withAnimation(reduceMotion ? nil : SipMotion.rise) { pour = nil }
     }
 
-    /// `-SipPourPreview <seconds>`: holds a pour for the Gallery still of S0203.
+    /// The Gallery still of S0203 (or `-SipPourPreview <seconds>`): a pour held mid-way.
     private func applyPreviewArgument() {
-        let held = UserDefaults.standard.double(forKey: "SipPourPreview")
-        guard held > 0, pour == nil else { return }
+        let held = Gallery.todayStill == .pour ? 2.6 : UserDefaults.standard.double(forKey: "SipPourPreview")
+        guard held > 0, pour == nil, size.height > 0 else { return }
         var s = PourSession()
         _ = s.advance(by: held)
         pour = s

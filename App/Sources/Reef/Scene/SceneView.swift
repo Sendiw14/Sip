@@ -128,6 +128,9 @@ struct SceneView: View, @preconcurrency Animatable {
         Placed(name: "starfish", box: CGRect(x: 168, y: 742, width: 31, height: 31), surfaceOpacity: 0.85),
     ]
 
+    /// The colony that grows on goal day `n` (1-based), for the flood.
+    static func colonyName(day n: Int) -> String { colonies[max(0, n - 1) % colonies.count].name }
+
     // MARK: Static layers
 
     private func render(_ key: SceneCache.Key) -> SceneCache.Layers {

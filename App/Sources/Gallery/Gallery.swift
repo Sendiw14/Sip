@@ -17,7 +17,11 @@ struct GalleryEntry {
         case today
         /// Insights with search active.
         case search
+        /// Today held in a state only a gesture reaches.
+        case todayStill(TodayStill)
     }
+
+    enum TodayStill { case pour, dive, edit }
 
     var fixture = "figmaDay"
     var clock: String?
@@ -43,16 +47,16 @@ enum Gallery {
         "S0107": .init(fixture: "fresh", show: .onboarding(4)),
         "S0201": .init(fixture: "newUser", clock: "2026-12-13T07:10:00", show: .tab(.today)),
         "S0202": .init(show: .tab(.today)),
-        "S0203": .init(show: .tab(.today), pending: "hold to pour (U2)"),
+        "S0203": .init(show: .todayStill(.pour)),
         "S0204": .init(show: .toast),
         "S0205": .init(show: .celebration),
-        "S0206": .init(show: .tab(.today), pending: "dive on scroll (U2)"),
+        "S0206": .init(show: .todayStill(.dive)),
         "S0207": .init(clock: night, show: .tab(.today)),
         "S0208": .init(fixture: "heatDay", show: .tab(.today)),
         "S0209": .init(fixture: "lightDay", show: .tab(.today)),
         "S0210": .init(offline: true, show: .tab(.today)),
         "S0301": .init(show: .moment(.log)),
-        "S0302": .init(show: .today, pending: "edit sheet opens from the Day row"),
+        "S0302": .init(show: .todayStill(.edit)),
         "S0303": .init(show: .moment(.pour)),
         "S0304": .init(show: .moment(.scan)),
         "S0305": .init(show: .moment(.camera)),
@@ -110,6 +114,11 @@ enum Gallery {
     /// `-SipGallery <page>`.
     static let page: String? = UserDefaults.standard.string(forKey: "SipGallery")
 
+    static var todayStill: GalleryEntry.TodayStill? {
+        if case .todayStill(let still) = launch?.show { return still }
+        return nil
+    }
+
     static var launchRoute: Route? {
         if case .route(let route) = launch?.show { return route }
         return nil
@@ -123,6 +132,7 @@ enum Gallery {
         case .toast: model.toast = Toast(message: "250 ml water logged", entryID: model.todayEntries.last?.id)
         case .celebration: model.celebration = Celebration(reachedAt: model.now, countedML: model.goalML, streak: 12)
         case .search: model.selectedTab = .insights; model.searchActive = true
+        case .todayStill: model.selectedTab = .today
         case .route, .today: break
         }
     }
