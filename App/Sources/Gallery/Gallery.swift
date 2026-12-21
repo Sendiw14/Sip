@@ -87,7 +87,7 @@ enum Gallery {
         "S0603": .init(show: .route(.invite)),
         "S0604": .init(show: .route(.challenges)),
         "S0605": .init(offline: true, show: .route(.duo)),
-        "S0606": .init(show: .route(.duo), pending: "splash sheet (U5)"),
+        "S0606": .init(show: .moment(.splash)),
         "S0607": .init(show: .route(.pearls)),
         "S0701": .init(show: .tab(.you)),
         "S0702": .init(show: .route(.settings)),
