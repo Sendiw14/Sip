@@ -432,140 +432,294 @@ struct LedgerConflictSheet: View {
     }
 }
 
-/// 12 Sip Plus: StoreKit 2 with live prices, intro eligibility, restore and every purchase state (G-06).
+/// 4.10: paywall wording comes from the product's introductory offer, so the paywall never shows a trial
+/// the product does not have.
+enum PaywallWording {
+    /// "1 week", "3 days".
+    static func length(value: Int, unit: Product.SubscriptionPeriod.Unit) -> String {
+        let name = switch unit {
+        case .day: "day"
+        case .week: "week"
+        case .month: "month"
+        case .year: "year"
+        @unknown default: "period"
+        }
+        return "\(value) \(name)\(value == 1 ? "" : "s")"
+    }
+
+    /// The line under the yearly price: only when there is a free trial.
+    static func line(trial: String?) -> String? { trial.map { "\($0) free first" } }
+
+    static func button(price: String, yearly: Bool, trial: String?) -> String {
+        if trial != nil { return "Try free, then \(price) a year" }
+        return "Subscribe for \(price) a \(yearly ? "year" : "month")"
+    }
+}
+
+/// 12 Sip Plus (S0801): StoreKit 2 with live prices, intro eligibility, restore and every purchase state (G-06),
+/// on the night reef with a veil under the text.
 struct PlusPaywallView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var selected = "sip.plus.yearly"
+    @State private var world = ReefWorld.fromLaunchArguments()
 
     var body: some View {
         let store = model.store
-        NavigationStack {
+        VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: SipSpace.l) {
-                    Text("Sip Plus").font(SipFont.largeTitle)
-                    Text("Logging, reminders and the coral reef stay free.").font(SipFont.body).foregroundStyle(SipColor.textSecondary)
+                    VStack(alignment: .leading, spacing: SipSpace.s) {
+                        Text("SIP PLUS").sipText(.goalLabel).tracking(1).opacity(0.85)
+                        Text("The night reef opens.").sipText(.largeTitle).accessibilityAddTraits(.isHeader)
+                    }
                     VStack(alignment: .leading, spacing: SipSpace.m) {
-                        benefit("sun.max.fill", "Thirst forecast", "Hour by hour, with the weather.")
-                        benefit("figure.run", "Run mode", "Top up before, recover after.")
-                        benefit("paintpalette.fill", "Reef themes", "Kelp forest, Lagoon and Night reef.")
-                        benefit("person.3.fill", "A circle of five", "Hydrate with more friends.")
-                        benefit("applewatch", "Watch and widgets", "Log from your wrist and Home Screen.")
+                        benefit("sun.max.fill", "Thirst forecast", "Hour by hour, with the weather")
+                        benefit("figure.run", "Run mode", "Top up before, recover after")
+                        benefit("paintpalette.fill", "Reef themes", "Kelp forest, lagoon and night reef")
+                        benefit("person.3.fill", "A circle of five", "Hydrate with more friends")
+                        benefit("applewatch", "Watch and widgets", "Log from your wrist and Home Screen")
                     }
-                    if store.hasPlus {
-                        Label { Text("You have Sip Plus").foregroundStyle(SipColor.textPrimary) } icon: { Image(systemName: "checkmark.seal.fill").foregroundStyle(SipColor.success) }.font(SipFont.headline)
-                        if let note = store.renewalNote { Text(note).font(SipFont.footnote) }
-                        Button("Manage subscription") {
-                            Task {
-                                if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
-                                    try? await AppStore.showManageSubscriptions(in: scene)
-                                }
-                            }
-                        }
-                    } else if store.products.isEmpty {
-                        if case .failed(let why) = store.state { Text(why).font(SipFont.footnote) } else { ProgressView() }
-                        Button("Try again") { Task { await store.load() } }
-                    } else {
-                        ForEach(store.products, id: \.id) { product in
-                            Button { selected = product.id } label: {
-                                HStack {
-                                    VStack(alignment: .leading) {
-                                        Text(product.displayName).font(SipFont.headline)
-                                        Text("\(product.displayPrice) per \(product.subscription?.subscriptionPeriod.unit == .year ? "year" : "month")")
-                                            .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-                                    }
-                                    Spacer()
-                                    Image(systemName: selected == product.id ? "checkmark.circle.fill" : "circle").foregroundStyle(SipColor.link)
-                                }
-                                .padding(SipSpace.l)
-                                .background(SipColor.surfaceRaised, in: .rect(cornerRadius: SipRadius.card))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        stateLine
-                        if let product = store.products.first(where: { $0.id == selected }) {
-                            let trial = store.introEligible && product.subscription?.introductoryOffer != nil && product.id == "sip.plus.yearly"
-                            Button(trial ? "Try free, then \(product.displayPrice) a year" : (product.id == "sip.plus.yearly" ? "Start yearly plan" : "Start monthly plan")) {
-                                Task { await store.purchase(product) }
-                            }
-                            .buttonStyle(.sipPrimary)
-                            .disabled(store.state == .purchasing)
-                        }
-                    }
-                    Button("Restore purchases") { Task { await store.restore() } }.frame(maxWidth: .infinity)
-                    Text("Plans renew automatically until cancelled in Settings › Apple Account › Subscriptions. Cancel at least 24 hours before the end of a period to avoid the next charge.")
-                        .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-                    HStack {
-                        Link("Terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!).minTapTarget()
-                        Link("Privacy", destination: URL(string: "https://example.com/sip/privacy")!).minTapTarget()
-                    }
-                    .font(SipFont.footnote)
                 }
-                .padding(SipSpace.xl)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, SipSpace.floatingMargin)
+                .padding(.top, SipSpace.s)
             }
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .scrollBounceBehavior(.basedOnSize)
+            VStack(spacing: SipSpace.m) {
+                if store.hasPlus {
+                    owned(store)
+                } else {
+                    Text("Logging, reminders and the coral reef stay free.").sipText(.footnote).foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                    plans(store)
+                    stateLine.foregroundStyle(.white)
+                    buy(store)
+                    Text("Renews until cancelled in Settings › Apple Account › Subscriptions. Cancel at least 24 hours before the end of a period to avoid the next charge.")
+                        .sipText(.caption).foregroundStyle(.white.opacity(0.85))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                HStack(spacing: SipSpace.s) {
+                    Button("Restore purchases") { Task { await store.restore() } }.minTapTarget()
+                    Text("·").accessibilityHidden(true)
+                    Link("Terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!).minTapTarget()
+                    Text("·").accessibilityHidden(true)
+                    Link("Privacy", destination: URL(string: "https://example.com/sip/privacy")!).minTapTarget()
+                }
+                .sipText(.caption)
+                .foregroundStyle(.white)
+            }
+            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.bottom, SipSpace.s)
         }
+        .background {
+            ZStack {
+                SceneView(camera: .garden, lighting: .night, corals: 4)
+                    .onAppear { world.sync(fishCount: 2, foundIDs: ["moonJelly", "blueTang"]) }
+                // The veil keeps text legible over the reef (S0801).
+                LinearGradient(stops: [.init(color: Color(hex: 0x050B24).opacity(0.55), location: 0),
+                                       .init(color: .clear, location: 0.35),
+                                       .init(color: Color(hex: 0x050B24).opacity(0.6), location: 0.55),
+                                       .init(color: Color(hex: 0x050B24).opacity(0.92), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .environment(world)
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
+        }
+        .safeAreaInset(edge: .top, alignment: .leading) {
+            RoundGlassButton(symbol: "xmark", label: "Close") { dismiss() }
+                .padding(.horizontal, SipSpace.floatingMargin)
+        }
+        .environment(\.colorScheme, .dark)
         .onChange(of: store.state) { _, state in
             if state == .purchased { dismiss() }
         }
         .accessibilityIdentifier("screen.12")
     }
 
+    /// The free trial on the yearly plan, when this person can still have it.
+    private func trial(_ product: Product) -> String? {
+        guard product.id == "sip.plus.yearly", model.store.introEligible,
+              let offer = product.subscription?.introductoryOffer, offer.paymentMode == .freeTrial else { return nil }
+        return PaywallWording.length(value: offer.period.value, unit: offer.period.unit)
+    }
+
+    @ViewBuilder private func plans(_ store: StoreService) -> some View {
+        HStack(spacing: SipSpace.s) {
+            if let yearly = store.yearly, let monthly = store.monthly {
+                planCard(yearly, title: "Yearly", line: PaywallWording.line(trial: trial(yearly)))
+                planCard(monthly, title: "Monthly", line: "Billed monthly")
+            } else {
+                // Prices not loaded yet: skeleton cards (4.10).
+                ForEach(["Yearly", "Monthly"], id: \.self) { title in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).sipText(.footnote)
+                        Text("$00.00").sipText(.statValue).redacted(reason: .placeholder)
+                    }
+                    .foregroundStyle(.white)
+                    .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                    .sipGlass(.dark, in: .rect(cornerRadius: 18))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(title), price loading")
+                }
+            }
+        }
+    }
+
+    private func planCard(_ product: Product, title: String, line: String?) -> some View {
+        let on = selected == product.id
+        return Button { selected = product.id } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack {
+                    Text(title).sipText(.footnote)
+                    Spacer(minLength: 0)
+                    Image(systemName: on ? "checkmark.circle.fill" : "circle").accessibilityHidden(true)
+                }
+                Text(product.displayPrice).sipText(.statValue).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                if let line { Text(line).sipText(.caption).opacity(0.85) }
+            }
+            .foregroundStyle(.white)
+            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+            .sipGlass(.dark, in: .rect(cornerRadius: 18))
+            .overlay(RoundedRectangle(cornerRadius: 18).stroke(.white.opacity(on ? 1 : 0.3), lineWidth: on ? 2 : 1))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([title, product.displayPrice, line].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+
+    @ViewBuilder private func buy(_ store: StoreService) -> some View {
+        if let product = store.products.first(where: { $0.id == selected }) {
+            Button(PaywallWording.button(price: product.displayPrice, yearly: product.id == "sip.plus.yearly", trial: trial(product))) {
+                Task { await store.purchase(product) }
+            }
+            .buttonStyle(.sipOnScene)
+            .disabled(store.state == .purchasing)
+        } else {
+            if store.state == .loading { ProgressView().tint(.white) }
+            Button("Try again") { Task { await store.load() } }
+                .buttonStyle(.sipOnScene)
+        }
+    }
+
+    @ViewBuilder private func owned(_ store: StoreService) -> some View {
+        Label("You have Sip Plus", systemImage: "checkmark.seal.fill").sipText(.rowTitle).foregroundStyle(.white)
+        if let note = store.renewalNote { Text(note).sipText(.footnote).foregroundStyle(.white) }
+        Button("Manage subscription") {
+            Task {
+                if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
+                    try? await AppStore.showManageSubscriptions(in: scene)
+                }
+            }
+        }
+        .buttonStyle(.sipOnScene)
+    }
+
     @ViewBuilder private var stateLine: some View {
         switch model.store.state {
-        case .pending: Text("Waiting for approval. Plus turns on as soon as it is approved.").font(SipFont.footnote)
-        case .cancelled: Text("Purchase cancelled. You were not charged.").font(SipFont.footnote)
-        case .failed(let why): Text(why).font(SipFont.footnote)
-        case .restoring: ProgressView("Restoring…")
+        case .pending: Text("Waiting for approval. Plus turns on as soon as it is approved.").sipText(.footnote)
+        case .cancelled: Text("Purchase cancelled. You were not charged.").sipText(.footnote)
+        case .failed(let why): Text(why).sipText(.footnote)
+        case .restoring: ProgressView("Restoring…").tint(.white)
         default: EmptyView()
         }
     }
 
     private func benefit(_ symbol: String, _ title: String, _ detail: String) -> some View {
-        HStack(alignment: .top, spacing: SipSpace.m) {
-            Image(systemName: symbol).foregroundStyle(SipColor.link).frame(width: 28)
-            VStack(alignment: .leading) {
-                Text(title).font(SipFont.headline)
-                Text(detail).font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+        HStack(alignment: .center, spacing: SipSpace.m) {
+            Image(systemName: symbol).font(.body.weight(.semibold)).frame(width: 28).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).sipText(.rowTitle)
+                Text(detail).sipText(.footnote).opacity(0.85)
             }
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// 54 Welcome to Sip Plus: once per purchase; the night reef opens and the Moon Jelly arrives.
+/// 54 Welcome to Sip Plus (S0802): once per purchase. M-19: the lighting drops from day to night while the
+/// Moon Jelly drifts in, then one success haptic. Reduce Motion and Low Power cross-fade to night; stills hold night.
 struct PlusWelcomeView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Its own world: the night reef with the Moon Jelly that Plus brings (TU3.06).
     @State private var world = ReefWorld.fromLaunchArguments()
+    /// 0 is day, 1 is night.
+    @State private var night = 0.0
+    @State private var done = 0
+
+    private var crossFade: Bool { reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled }
 
     var body: some View {
         ZStack {
-            SceneView(camera: .garden, lighting: .night, corals: 4)
-                .environment(world)
+            Group {
+                if crossFade {
+                    ZStack {
+                        SceneView(camera: .garden, lighting: .day, corals: 4)
+                        SceneView(camera: .garden, lighting: .night, corals: 4).opacity(night)
+                    }
+                } else {
+                    SceneView(camera: .garden, lighting: .lerp(.day, .night, night), corals: 4)
+                }
+            }
+            .environment(world)
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
+            LinearGradient(stops: [.init(color: .clear, location: 0.35),
+                                   .init(color: Color(hex: 0x050B24).opacity(0.85), location: 0.75),
+                                   .init(color: Color(hex: 0x050B24).opacity(0.95), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
-                .onAppear { world.sync(fishCount: 6, foundIDs: ["moonJelly", "blueTang", "nightTetra"]) }
+                .opacity(0.4 + 0.6 * night)
                 .accessibilityHidden(true)
-            VStack {
+            VStack(alignment: .leading, spacing: SipSpace.l) {
                 Spacer()
-                // A dark panel keeps the text readable over the reef art.
-                VStack(alignment: .leading, spacing: SipSpace.l) {
-                Text("Welcome to Sip Plus").font(SipFont.largeTitle).foregroundStyle(.white)
-                Text("The night reef is open, and a Moon Jelly joined your reef.").font(SipFont.body).foregroundStyle(.white)
+                Text("Welcome to Sip Plus").sipText(.largeTitle).accessibilityAddTraits(.isHeader)
+                Text("The night reef is open, and a Moon Jelly joined your reef.").sipText(.body)
                 VStack(alignment: .leading, spacing: SipSpace.s) {
                     Label("Thirst forecast", systemImage: "sun.max.fill")
                     Label("Run mode", systemImage: "figure.run")
                     Label("Reef themes", systemImage: "paintpalette.fill")
                     Label("Widgets and Watch", systemImage: "applewatch")
                 }
-                .foregroundStyle(.white)
-                Button("Dive in") { dismiss() }.buttonStyle(.sipPrimary)
-                }
-                .padding(SipSpace.xl)
-                .background(Color.black.opacity(0.85), in: .rect(cornerRadius: 32))
+                .sipText(.rowTitleSmall)
+                Button("Dive in") { dismiss() }.buttonStyle(.sipOnScene)
             }
-            .padding(SipSpace.margin)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.bottom, SipSpace.m)
         }
+        .sensoryFeedback(.success, trigger: done)
         .accessibilityIdentifier("screen.54")
+        .task {
+            let day: Set<String> = ["blueTang", "nightTetra"], all = day.union(["moonJelly"])
+            if world.fixedTime != nil {
+                night = 1
+                world.sync(fishCount: 3, foundIDs: all)
+                return
+            }
+            world.sync(fishCount: 2, foundIDs: day)
+            try? await Task.sleep(for: .milliseconds(300))
+            if crossFade {
+                withAnimation(.easeInOut(duration: 0.8)) { night = 1 }
+                try? await Task.sleep(for: .milliseconds(800))
+            } else {
+                // Lighting is not animatable data: step it, each step re-renders the cached layers once.
+                for step in 1...12 {
+                    try? await Task.sleep(for: .milliseconds(110))
+                    night = Double(step) / 12
+                }
+            }
+            world.sync(fishCount: 3, foundIDs: all)
+            done += 1
+        }
     }
 }
 
