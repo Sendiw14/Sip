@@ -153,7 +153,7 @@ struct ThirstForecastView: View {
                             Spacer(minLength: 0)
                             if f.deltaML != 0 {
                                 Label("\(f.deltaML > 0 ? "+" : "−")\(abs(f.deltaML)) today", systemImage: "sun.max.fill")
-                                    .sipText(.caption).foregroundStyle(SipColor.textPrimary)
+                                    .sipText(.caption).foregroundStyle(SipColor.ink)
                                     .padding(.horizontal, 10).padding(.vertical, 6)
                                     .background(Color(hex: 0xFFF1D6), in: .capsule)
                             }
@@ -446,7 +446,7 @@ struct ShareCardView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: SipSpace.l) {
-                Text("Share your \(initial.title.lowercased())").sipText(.largeTitle).foregroundStyle(SipColor.ink)
+                Text("Share your \(initial.title.lowercased())").sipText(.largeTitle).foregroundStyle(SipColor.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
                 card.frame(width: 300, height: 400).clipShape(.rect(cornerRadius: 28)).shadow(radius: 12, y: 6)
@@ -469,7 +469,6 @@ struct ShareCardView: View {
         }
         .background { SkyBackdrop() }
         .glassBackBar()
-        .environment(\.colorScheme, .light)
         .accessibilityIdentifier("screen.34")
     }
 

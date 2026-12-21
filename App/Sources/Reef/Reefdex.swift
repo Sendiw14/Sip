@@ -232,9 +232,15 @@ extension View {
 
 /// The hybrid tier's sky behind Duo, Invite and Challenges (S0601 to S0605).
 struct SkyBackdrop: View {
+    @Environment(\.colorScheme) private var scheme
+
     var body: some View {
-        LinearGradient(stops: [.init(color: Color(hex: 0xBDE3FF), location: 0), .init(color: Color(hex: 0xE6F3FF), location: 0.3),
-                               .init(color: Color(hex: 0xF7FAFF), location: 0.6)],
+        // 9.3: hybrid screens follow the scheme; dark is a night sky down to the page colour [derived].
+        LinearGradient(stops: scheme == .dark
+                       ? [.init(color: Color(hex: 0x14305E), location: 0), .init(color: Color(hex: 0x0E1A33), location: 0.3),
+                          .init(color: Color(hex: 0x0B1220), location: 0.6)]
+                       : [.init(color: Color(hex: 0xBDE3FF), location: 0), .init(color: Color(hex: 0xE6F3FF), location: 0.3),
+                          .init(color: Color(hex: 0xF7FAFF), location: 0.6)],
                        startPoint: .top, endPoint: .bottom)
             .ignoresSafeArea()
     }

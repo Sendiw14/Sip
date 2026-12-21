@@ -53,7 +53,7 @@ struct SettingsView: View {
             Section(plain: "Connected") {
                 link(.connectHealth, "heart.fill", SipColor.danger, "Apple Health", healthText)
                 #if DEBUG
-                NavigationLink("Smart bottle", value: Route.smartBottle)
+                link(.smartBottle, "waterbottle.fill", SipColor.action, "Smart bottle")
                 #endif
             }
             Section {
@@ -330,6 +330,7 @@ struct SmartBottleView: View {
             }
         }
         .navigationTitle("Smart bottle")
+        .plainList()
         .accessibilityIdentifier("screen.41")
     }
 }
@@ -443,6 +444,7 @@ struct LedgerConflictSheet: View {
                 }
             }
             .navigationTitle("Watch and iPhone differ")
+            .plainList()
         }
         .accessibilityIdentifier("screen.77")
     }
