@@ -225,7 +225,7 @@ struct SplashIntroView: View {
         let k = reduceMotion ? min(1, t / 0.4) : min(1, max(0, (t - 0.7) / 0.4))
         let settle = 1 - pow(1 - k, 3)
         return Text("sip")
-            .sipText(SipTextStyle(size: 118, weight: .heavy, relativeTo: .largeTitle, tracking: -0.02))
+            .sipText(SipTextStyle(size: 112, weight: .heavy, relativeTo: .largeTitle, tracking: -0.02))
             .foregroundStyle(SipColor.action)
             .opacity(k)
             .scaleEffect(reduceMotion ? 1 : 1.06 - 0.06 * settle)
