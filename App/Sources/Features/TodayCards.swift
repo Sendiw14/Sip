@@ -103,7 +103,7 @@ struct TodayMixCard: View {
     }
 }
 
-/// 59: hot day. Shimmer loops for 3 s; Reduce Motion hides it.
+/// 59: hot day. Shimmer loops for 3 s; Reduce Motion and Low Power hide it (M-12).
 struct HeatDayCard: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -123,7 +123,7 @@ struct HeatDayCard: View {
             }
             // The shimmer sits behind the text (inside the card's own padding) so it never lowers text contrast.
             .background {
-                if !reduceMotion {
+                if !reduceMotion, ReefWorld.frameInterval == nil {
                     TimelineView(.animation(minimumInterval: 1 / 30)) { context in
                         let phase = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3) / 3
                         LinearGradient(colors: [.clear, SipColor.warmth.opacity(0.18), .clear],
