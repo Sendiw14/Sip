@@ -97,3 +97,5 @@ Not in U1, by the exit rule: the old vessel and reef renderer still drive Today 
 | U5 | Plain tier S0401–S0410, S0701–S0715, old 41 and 77, dark appearance | **Gate C** |
 | U6 | Widgets, Live Activity, controls, Watch | none |
 | U7 | Fallbacks, performance, accessibility, cleanup, security, review | **Gate D** |
+
+U2 Today verify full: passed 2026-12-21 (audit 121, limit lowered to 121). Evidence in docs/evidence/sip2/u2/. Gate B (phone feel) is open in OWNER_TODO.md.
