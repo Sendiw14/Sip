@@ -35,6 +35,7 @@ targets:
       - App/Sources
       - App/Resources
       - Shared
+      - path: Widgets/SurfaceViews.swift
       - path: App/Products.storekit
         buildPhase: none
     dependencies:
@@ -120,6 +121,7 @@ targets:
       - Watch
       - Shared/Records.swift
       - Shared/SharedStore.swift
+      - Shared/Water.swift
       - Shared/WatchLink.swift
     dependencies:
       - package: SipCore
@@ -145,6 +147,7 @@ targets:
       - WatchWidgets
       - Shared/Records.swift
       - Shared/SharedStore.swift
+      - Shared/Water.swift
     dependencies:
       - package: SipCore
       - sdk: WidgetKit.framework

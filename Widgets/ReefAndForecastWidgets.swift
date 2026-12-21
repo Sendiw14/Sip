@@ -31,11 +31,10 @@ struct SipReefWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "SipReef", intent: ReefWidgetConfig.self, provider: ReefProvider()) { entry in
             ReefWidgetView(entry: entry)
-                .containerBackground(for: .widget) {
-                    LinearGradient(colors: [Color(hex: 0x7CC0FF), Color(hex: 0x0B57D0)], startPoint: .top, endPoint: .bottom)
-                }
+                .containerBackground(for: .widget) { WaterFill.gradient }
                 .widgetURL(DeepLink.reef.url)
         }
+        .contentMarginsDisabled()
         .configurationDisplayName("Reef")
         .description("Fish for today and your reef.")
         .supportedFamilies([.systemSmall, .systemMedium])
@@ -44,30 +43,14 @@ struct SipReefWidget: Widget {
 
 struct ReefWidgetView: View {
     let entry: ReefEntry
+    @Environment(\.widgetRenderingMode) private var mode
     var missed: Bool { entry.showMissedDay && entry.snapshot.countedML == 0 }
 
     var body: some View {
         if !entry.snapshot.hasPlus {
             LockedWidget()
         } else {
-            ZStack(alignment: .topLeading) {
-                Canvas { ctx, size in
-                    var c = ctx
-                    for i in 0..<max(1, min(entry.snapshot.fish, 8)) {
-                        var rng = SeededRandom(seed: UInt64(i * 31 + 7))
-                        let species = ReefCatalog.species[i % ReefCatalog.species.count]
-                        ReefArt.drawFish(species, in: &c, at: CGPoint(x: rng.range(0.15, 0.85) * size.width, y: rng.range(0.45, 0.85) * size.height),
-                                         length: 26, facingRight: i % 2 == 0, wag: 0, silhouette: entry.snapshot.fish == 0)
-                    }
-                    ReefArt.drawCoral(seed: 3, in: &c, base: CGPoint(x: size.width * 0.8, y: size.height),
-                                      height: size.height * 0.45, sway: 0, colorHex: 0xFF7A8C)
-                }
-                .saturation(missed ? 0 : 1)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(missed ? "One glass brings the colour back" : "\(entry.snapshot.fish) fish today")
-                        .font(.caption.weight(.semibold)).foregroundStyle(.white)
-                }
-            }
+            SmallReefSurface(fish: entry.snapshot.fish, missed: missed, style: SurfaceStyle(mode))
         }
     }
 }

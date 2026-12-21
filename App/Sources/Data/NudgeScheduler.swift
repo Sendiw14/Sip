@@ -3,7 +3,7 @@ import SipCore
 import UserNotifications
 
 /// Local reminders from `ReminderPlanner` (section 11.6): a rolling window of today and tomorrow,
-/// replanned after every log. Actions "+ 250 ml", "+ 500 ml" and "Snooze" run without opening the app.
+/// replanned after every log. Actions "+250 ml", "+500 ml" and "Snooze" run without opening the app.
 /// Identifiers are `nudge.<dayKey>.<slot>`; nothing is time-sensitive.
 @MainActor
 final class NudgeScheduler {
@@ -19,8 +19,8 @@ final class NudgeScheduler {
 
     func registerCategories() {
         let actions = [
-            UNNotificationAction(identifier: Self.add250, title: "+ 250 ml"),
-            UNNotificationAction(identifier: Self.add500, title: "+ 500 ml"),
+            UNNotificationAction(identifier: Self.add250, title: "+250 ml"),
+            UNNotificationAction(identifier: Self.add500, title: "+500 ml"),
             UNNotificationAction(identifier: Self.snooze, title: "Snooze"),
         ]
         center.setNotificationCategories([

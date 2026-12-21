@@ -47,6 +47,8 @@ struct SipTodayWidget: Widget {
             TodayWidgetView(entry: entry)
                 .containerBackground(for: .widget) { WidgetBackground() }
         }
+        // The water surfaces run edge to edge (8.3); text views pad themselves.
+        .contentMarginsDisabled()
         .configurationDisplayName("Sip")
         .description("Today's water, next sip and quick add.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
@@ -69,71 +71,23 @@ struct TodayWidgetView: View {
     let entry: LedgerEntry
     @Environment(\.widgetFamily) private var family
     @Environment(\.showsWidgetContainerBackground) private var hasBackground
+    @Environment(\.widgetRenderingMode) private var mode
 
     var s: LedgerSnapshot { entry.snapshot }
 
     var body: some View {
         if !s.hasPlus, family != .accessoryInline {
-            LockedWidget()
+            LockedWidget().padding()
         } else {
             switch family {
-            case .accessoryCircular: circular
-            case .accessoryRectangular: rectangular
+            case .accessoryCircular: LockCircularSurface(s: s).widgetURL(DeepLink.today.url)
+            case .accessoryRectangular: LockRectangularSurface(s: s)
             case .accessoryInline: Text("Sip · \(s.percent)% · \(Units.amount(s.leftML, s.unit)) left")
-            case .systemMedium: medium
-            case .systemLarge: large
-            default: hasBackground ? AnyView(small) : AnyView(standBy)
+            case .systemMedium: MediumSurface(s: s, style: SurfaceStyle(mode))
+            case .systemLarge: large.padding()
+            default: hasBackground ? AnyView(SmallWaterSurface(s: s, style: SurfaceStyle(mode))) : AnyView(StandBySurface(s: s, style: SurfaceStyle(mode)))
             }
         }
-    }
-
-    private var circular: some View {
-        Gauge(value: s.progress) { Image(systemName: "drop.fill") } currentValueLabel: { Text("\(s.percent)") }
-            .gaugeStyle(.accessoryCircularCapacity)
-            .widgetAccentable()
-            .privacySensitive()
-            .widgetURL(DeepLink.today.url)
-    }
-
-    private var rectangular: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("\(Units.amount(s.countedML, s.unit)) of \(Units.amount(s.goalML, s.unit))").font(.headline).privacySensitive()
-            ProgressView(value: s.progress).widgetAccentable()
-            if let next = s.nextSipText { Text("Next sip \(next)").font(.caption) }
-        }
-    }
-
-    private var small: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("Today").font(.caption.weight(.semibold)).foregroundStyle(SipColor.textSecondary)
-                Spacer()
-                Text("\(s.percent)%").font(.caption.weight(.bold)).foregroundStyle(SipColor.link)
-            }
-            Text(Units.number(s.countedML, s.unit)).font(.system(size: 34, weight: .bold, design: .rounded))
-                .minimumScaleFactor(0.6).privacySensitive().contentTransition(.numericText())
-            Text("of \(Units.amount(s.goalML, s.unit))").font(.caption).foregroundStyle(SipColor.textSecondary)
-            Spacer(minLength: 0)
-            Button(intent: QuickAddIntent(.water, 250)) {
-                Label("250 ml", systemImage: "plus").font(.caption.weight(.semibold)).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent).tint(SipColor.action)
-        }
-    }
-
-    /// StandBy (47): big, glanceable, tap adds 250. Night mode tints red through the rendering mode.
-    private var standBy: some View {
-        Button(intent: QuickAddIntent(.water, 250)) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(Units.long(s.countedML, s.unit)).font(.system(size: 44, weight: .bold, design: .rounded)).privacySensitive()
-                Text("of \(Units.long(s.goalML, s.unit))").font(.title3)
-                if let next = s.nextSipText { Text("Next sip \(next)").font(.callout) }
-                Text("Tap to add 250").font(.caption).opacity(0.7)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .buttonStyle(.plain)
-        .widgetAccentable()
     }
 
     private var medium: some View {
