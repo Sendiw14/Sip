@@ -43,6 +43,17 @@ final class ReefWorld {
 
     @ObservationIgnored var stats = Stats()
 
+    /// M-01: the surface lean in radians, set by the tilt sensor while Today shows (0 under Reduce Motion or Low Power).
+    @ObservationIgnored var tilt: Double = 0
+    /// M-02: rings on the surface, as a fraction of the width and when they started. Old ones are dropped on add.
+    struct Ripple { let x: Double; let start: Date }
+    @ObservationIgnored private(set) var ripples: [Ripple] = []
+
+    func ripple(atFraction x: Double) {
+        let now = Date.now
+        ripples = ripples.filter { now.timeIntervalSince($0.start) < 1 } + [Ripple(x: x, start: now)]
+    }
+
     @ObservationIgnored private var built: (fish: Int, found: Set<String>)
     @ObservationIgnored private var lastFrame: Date?
 
@@ -72,13 +83,18 @@ final class ReefWorld {
     }
 
     /// Rebuilds the creatures only when the reef engine's state changed.
-    func sync(fishCount: Int, foundIDs: Set<String>) {
+    func sync(fishCount: Int, foundIDs: Set<String>, reduceMotion: Bool = false) {
         guard built.fish != fishCount || built.found != foundIDs else { return }
         built = (fishCount, foundIDs)
-        flock = ReefFlock(seed: Self.seed, fishCount: fishCount, foundIDs: foundIDs, cap: SipConfig.fishDrawCap.value)
+        var next = ReefFlock(seed: Self.seed, fishCount: fishCount, foundIDs: foundIDs, cap: SipConfig.fishDrawCap.value)
+        if let fixedTime {
+            next.advance(byTotal: fixedTime)
+        } else if generation > 0 {
+            next.continuing(from: flock, arriveInPlace: reduceMotion)
+        }
+        flock = next
         lastFrame = nil
         generation += 1
-        if let fixedTime { flock.advance(byTotal: fixedTime) }
     }
 
     /// Called once per drawn frame. Under Reduce Motion creatures hold a still pose.

@@ -11,7 +11,7 @@ enum SceneCamera: Equatable, Hashable {
         switch self {
         case .surface: 0
         case .garden: 1
-        case .dive(let t): min(max(t, 0), 1)
+        case .dive(let t): t.isFinite ? min(max(t, 0), 1) : 0
         }
     }
 }
@@ -23,10 +23,12 @@ extension Color {
 /// Draws every water and reef view (upgrade prompt 6). Static layers are cached as images per size,
 /// lighting and camera; water, shafts, kelp, creatures and particles are drawn each frame.
 /// Boxes come from the 402 by 874 Figma frame (`design/sip2/layers/S0202-today.txt`, `S0501-reef.txt`), scaled.
-struct SceneView: View {
+struct SceneView: View, @preconcurrency Animatable {
     var camera: SceneCamera
-    /// Today's progress toward the goal, 0 to 1.
+    /// Today's progress toward the goal, 0 to 1. Animated: a log springs the level with the hero (M-01).
     var progress: Double = 0
+    /// The goal flood (7.3): 0 leaves the water at its level, 1 has it over the top of the screen.
+    var flood: Double = 0
     var lighting: SceneLighting
     /// Colonies shown, in the order they grow (at most eight).
     var corals = 8
@@ -40,12 +42,27 @@ struct SceneView: View {
     @Environment(\.displayScale) private var displayScale
     @State private var cache = SceneCache()
 
+    var animatableData: AnimatablePair<AnimatablePair<Double, Double>, Double> {
+        get { AnimatablePair(AnimatablePair(progress, camera.depth), flood) }
+        set {
+            progress = newValue.first.first
+            if newValue.first.second != camera.depth { camera = .dive(newValue.first.second) }
+            flood = newValue.second
+        }
+    }
+
+    /// The layout every screen shares with its chrome: date line ending at 124 and the tab bar 84 from the bottom, scaled.
+    static func layout(_ size: CGSize) -> SceneLayout {
+        SceneLayout(dateLineBottom: 124 * size.height / 874, tabBarTop: size.height - 84)
+    }
+
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
             let key = SceneCache.Key(size: size, camera: (camera.depth * 20).rounded() / 20, lighting: lighting, corals: corals, keepClear: keepClear)
             // Read here so the Canvas redraws when the cache fills (state read only inside Canvas is not tracked).
-            let layers = cache.key == key ? cache.layers : nil
+            // While a new camera step renders, the last layers stay up, so a dive never blinks.
+            let layers = cache.layers
             let generation = world.generation
             let fixed = world.fixedTime
             TimelineView(.animation(minimumInterval: ReefWorld.frameInterval, paused: reduceMotion || !world.isRunning)) { timeline in
@@ -69,14 +86,13 @@ struct SceneView: View {
 
     // MARK: Geometry
 
-    private func layout(_ size: CGSize) -> SceneLayout {
-        SceneLayout(dateLineBottom: 124 * size.height / 874, tabBarTop: size.height - 84)
-    }
+    private func layout(_ size: CGSize) -> SceneLayout { Self.layout(size) }
 
-    /// The water's top for this camera: the waterline at the surface, above the screen in the garden.
+    /// The water's top for this camera: the waterline at the surface, above the screen in the garden or a flood.
     private func waterTop(_ size: CGSize) -> CGFloat {
         let surface = layout(size).waterline(progress: progress)
-        return CGFloat(surface + (-40 - surface) * camera.depth)
+        let top = surface + (-40 - surface) * camera.depth
+        return CGFloat(top + (-40 - top) * min(max(flood, 0), 1))
     }
 
     /// Maps a garden box (reference frame) to this camera: Today sees the seabed smaller, at the bottom `[derived]`.
@@ -303,6 +319,13 @@ struct SceneView: View {
         }
         var c = ctx
         c.opacity = 1 - depth
+        // M-01 tilt: the surface leans with the phone, up to 4 degrees, about the middle.
+        let lean = CGFloat(tan(world.tilt))
+        if lean != 0 {
+            c.translateBy(x: size.width / 2, y: top)
+            c.concatenate(CGAffineTransform(a: 1, b: lean, c: 0, d: 1, tx: 0, ty: 0))
+            c.translateBy(x: -size.width / 2, y: -top)
+        }
         c.fill(wave(top - 10, amp: 5, phase: t * 0.9 + 1.4, length: 1.1), with: .color(Color(hex: 0x9FE2FF).opacity(0.7)))
         c.fill(wave(top, amp: 4, phase: t * 1.3, length: 1.4),
                with: .linearGradient(WaterFill.stops, startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: size.height)))
@@ -312,6 +335,25 @@ struct SceneView: View {
         crest.fill(Path(CGRect(x: 0, y: top + 8, width: size.width, height: 68)),
                    with: .linearGradient(Gradient(colors: [.white.opacity(0.45), .white.opacity(0)]),
                                          startPoint: CGPoint(x: 0, y: top + 8), endPoint: CGPoint(x: 0, y: top + 76)))
+        guard !reduceMotion, ReefWorld.frameInterval == nil else { return }
+        // M-12 heat shimmer: a slow band of light runs along the surface on hot days, 3 s loop.
+        if lighting.heat > 0.5 {
+            let x = CGFloat((t / 3).truncatingRemainder(dividingBy: 1)) * (size.width + 240) - 120
+            var h = crest
+            h.fill(Path(CGRect(x: x - 120, y: top - 8, width: 240, height: 34)),
+                   with: .linearGradient(Gradient(colors: [.white.opacity(0), .white.opacity(0.35), .white.opacity(0)]),
+                                         startPoint: CGPoint(x: x - 120, y: 0), endPoint: CGPoint(x: x + 120, y: 0)))
+        }
+        // M-02 ripple: rings spread on the surface from where a log came from.
+        let now = Date.now
+        for r in world.ripples {
+            let age = now.timeIntervalSince(r.start)
+            guard age >= 0, age < 0.9 else { continue }
+            let k = age / 0.9
+            let w = 40 + 260 * k, hgt = 10 + 30 * k
+            c.stroke(Path(ellipseIn: CGRect(x: r.x * size.width - w / 2, y: top - hgt / 2 + 4, width: w, height: hgt)),
+                     with: .color(.white.opacity(0.75 * (1 - k))), lineWidth: 2.5)
+        }
     }
 
     /// Kelp sways from the base, up to 5 degrees at the tip, period 5 to 7 s, out of phase (6.6).

@@ -25,6 +25,8 @@ struct IconTile: View {
 struct HeroNumber: View {
     let value: Int
     let unit: String
+    /// The shown number when it is not `value` in millilitres (ounces, glasses left).
+    var text: String?
     /// Ink above the water, white once the water covers the middle of the number (6.3).
     var onWater = false
     var shadowOpacity: Double = 1
@@ -43,7 +45,7 @@ struct HeroNumber: View {
     }
 
     private var number: some View {
-        Text(value.formatted())
+        Text(text ?? value.formatted())
             .sipText(.heroNumber)
             .monospacedDigit()
             .contentTransition(.numericText(value: Double(value)))

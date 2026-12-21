@@ -72,6 +72,28 @@ public struct ReefFlock: Sendable, Equatable {
         self.rng = rng
     }
 
+    /// Carries positions over from the world before a rebuild, so a new fish does not reset the others (M-04).
+    /// Creatures of the same kind and index keep their place; a new fish starts just past the edge nearer its
+    /// home and swims in, unless `arriveInPlace` (Reduce Motion: it appears where it will stay).
+    public mutating func continuing(from old: ReefFlock, arriveInPlace: Bool = false) {
+        let previous = Dictionary(old.creatures.map { ("\($0.kind)-\($0.kind == .jelly ? 0 : $0.id)", $0) }, uniquingKeysWith: { a, _ in a })
+        for i in creatures.indices {
+            let c = creatures[i]
+            if let o = previous["\(c.kind)-\(c.kind == .jelly ? 0 : c.id)"] {
+                creatures[i].x = o.x
+                creatures[i].depth = o.depth
+                creatures[i].vx = o.vx
+                creatures[i].vy = o.vy
+                creatures[i].phase = o.phase
+            } else if c.kind == .fish, !arriveInPlace {
+                let fromLeft = c.x < 0.5
+                creatures[i].x = fromLeft ? -0.08 : 1.08
+                creatures[i].vx = (fromLeft ? 1 : -1) * max(abs(c.vx), 0.08)
+            }
+        }
+        time = old.time
+    }
+
     /// Advances the world by `dt` seconds in fixed steps. Returns the number of steps taken.
     @discardableResult
     public mutating func advance(by dt: Double) -> Int {
