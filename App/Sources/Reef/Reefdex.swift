@@ -239,3 +239,20 @@ struct SkyBackdrop: View {
             .ignoresSafeArea()
     }
 }
+
+/// Plain screens (S0401 to S0410): a pale sky wash at the top in light appearance, the plain surface in dark.
+struct PlainBackdrop: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            SipColor.surface
+            if scheme == .light {
+                LinearGradient(colors: [Color(hex: 0xDCEEFF), SipColor.surface], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 320)
+            }
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+}

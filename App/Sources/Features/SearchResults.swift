@@ -36,6 +36,12 @@ struct SearchResults: View {
                 }
             }
             .scrollEdgeEffectStyle(.soft, for: .bottom)
+            // S0410: white rows on the plain backdrop, radius 22 like ListCard.
+            .scrollContentBackground(.hidden)
+            .listRowBackground(SipColor.card)
+            .listSectionSpacing(SipSpace.l)
+            .environment(\.defaultMinListRowHeight, 54)
+            .background { PlainBackdrop() }
             .sheet(item: $editing) { EditEntrySheet(entry: $0) }
         }
         .accessibilityIdentifier("screen.35")

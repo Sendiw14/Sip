@@ -214,12 +214,14 @@ struct SipPreset: View {
 
 /// White list card, radius 22, holding `SipRow`s with dividers.
 struct ListCard<Content: View>: View {
+    /// White on grouped screens; card soft on the plain backdrop (S0403, S0408).
+    var fill: Color = SipColor.card
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(spacing: 0) { content }
             .padding(.horizontal, 14).padding(.vertical, 4)
-            .background(SipColor.card, in: .rect(cornerRadius: SipRadius.listCard))
+            .background(fill, in: .rect(cornerRadius: SipRadius.listCard))
     }
 }
 
