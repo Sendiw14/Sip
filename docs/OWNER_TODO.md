@@ -21,6 +21,35 @@ Kelp Pipefish (ten), and the found Sea Turtle (eleventh) (only its not-yet-found
 
 - Scene draw time: p95 0.98 ms over 30 s, Debug build (`docs/evidence/sip2/u1/scene-budget.txt`). Frame pacing at 60 and 120 Hz on a phone is Unverified.
 
+## Gate B: try Today on your phone (U2)
+
+The build is on `main` after the U2 merge. Install it:
+
+1. Connect the iPhone by cable and unlock it.
+2. Open `Sip.xcodeproj` in Xcode, pick your iPhone as the run destination, and press Run.
+3. If iOS says the developer is not trusted: Settings > General > VPN & Device Management, trust your Apple ID, then open Sip again.
+
+What to try, and what to tell me about how it feels (haptics, tilt and smoothness are only testable on a phone):
+
+1. The surface at rest: water level, fish, the slight lean when you tilt the phone.
+2. One tap on the water: a ripple and a soft thud; a glass is logged.
+3. A pour of about 300 ml: hold on the water, watch the stream and the rising water, feel the ticks, let go.
+4. Cancel a pour: start one, drag above the waterline, let go. Nothing should be logged.
+5. Scroll down to dive into today's sips, then back up.
+6. Reach the goal: the flood, three beats of haptics, the coral bloom.
+7. Steps 1 to 6 again with Settings > Accessibility > Motion > Reduce Motion on.
+8. Steps 1 to 6 once in Low Power Mode.
+9. With VoiceOver on, open the goal flood and check VoiceOver stays inside it (D-41).
+
+`[derived]` rules shown so far, for your approval:
+- ND-01 pinning rule: the hero sits on the waterline and pins to the screen top or bottom when the water is too low or high (`Scene.swift`).
+- ND-02 twilight colours: the midpoint of dawn and dusk, #5A6BB8 to #FFD9B8 at the horizon.
+- ND-06 reef themes: the same art with hue and light shafts shifted.
+- Layout on screens without a Figma frame: the goal line 46 pt below the date line, the empty line 90 pt above the tab bar.
+- D-33: the seabed is drawn at 80 percent size on Today.
+- D-37: where the morning, night and first-glass cards sit.
+- D-40: white or ink text picked by measuring the sky; a light capsule where neither is readable.
+
 ## U2 status (2026-12-21, paused at the usage limit)
 
 Branch `milestone/U2-today`, not merged. TU2.01 to TU2.08 are committed; TU2.09 and the merge are open.

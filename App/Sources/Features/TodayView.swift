@@ -349,6 +349,7 @@ private struct TodayScenePage: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { log(model.profile.glassML, at: 0.5) }
             .accessibilityAction(named: "Pour") { model.moment = .log }
+            // The id keeps its first-build name so existing tests and the screen map still find the water (U-03).
             .accessibilityIdentifier("04.vessel")
     }
 

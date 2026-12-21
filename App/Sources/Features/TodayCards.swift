@@ -28,10 +28,6 @@ struct EntryRow: View {
     }
 }
 
-/// Hero vessel with the count, the goal line and the pace pill. Tapping the water logs a glass (58).
-/// 58: a ring spreads from the touch point and a label floats up.
-/// 16: first open after wake time before any log.
-/// 17: after quiet hours start, or once the goal is done late in the day.
 /// The next planned sip with its reason (C-10: Undo lives on the toast, not here).
 struct NextSipCard: View {
     @Environment(AppModel.self) private var model
