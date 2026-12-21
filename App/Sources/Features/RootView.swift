@@ -5,6 +5,7 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(ReefWorld.self) private var world
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shakeShot: ShakeShot?
 
     var body: some View {
@@ -41,6 +42,9 @@ struct RootView: View {
                 model.tick()
             }
         }
+        // One world for Today and Reef (TU3.01): synced here, read by both.
+        .onChange(of: model.fishToday, initial: true) { syncWorld() }
+        .onChange(of: model.reef.foundIDs) { syncWorld() }
         .onChange(of: scenePhase, initial: true) { world.pause(.background, scenePhase != .active) }
         .onChange(of: model.selectedTab, initial: true) { world.pause(.hiddenTab, ![.today, .reef].contains(model.selectedTab)) }
         .onChange(of: scenePhase) {
@@ -51,6 +55,12 @@ struct RootView: View {
                 Task { await model.refreshServices() }
             }
         }
+    }
+}
+
+extension RootView {
+    private func syncWorld() {
+        world.sync(fishCount: model.fishToday, foundIDs: model.reef.foundIDs, reduceMotion: reduceMotion)
     }
 }
 

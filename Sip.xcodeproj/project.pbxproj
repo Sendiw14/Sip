@@ -68,6 +68,7 @@
 		A387459052AD6A2AB5D4CCB9 /* GoalReachedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35E7186BD4C4ED43514F2026 /* GoalReachedView.swift */; };
 		A468397C6B1AC57776470F4E /* SipApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D717BD4926ED68679AD3891 /* SipApp.swift */; };
 		AB08F97CD0737D514A798181 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3834161DFCE48055937127E4 /* Components.swift */; };
+		B0FEC9CF87B2387105E274AF /* ReefTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD30A3D46885BDC45A17824E /* ReefTests.swift */; };
 		B6F9E8CA74DA5BF06C4079DC /* ReefArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D8B6A11B24DB67264E05ED8 /* ReefArt.swift */; };
 		BCE18502C33E18348E5A547B /* LoggingExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4010C45549A77B75E9460F5 /* LoggingExtras.swift */; };
 		BEBA6F4EB7409572EA1F8AB6 /* SipWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C002B919E5549361303E0DEC /* SipWatchApp.swift */; };
@@ -262,6 +263,7 @@
 		F0C7CE36427EBC281CA31CEA /* NudgeScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NudgeScheduler.swift; sourceTree = "<group>"; };
 		F4E5630F3034C35433A9F7ED /* Sip.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Sip.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F579217C56355F67F4798399 /* TiltSensor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiltSensor.swift; sourceTree = "<group>"; };
+		FD30A3D46885BDC45A17824E /* ReefTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReefTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -308,6 +310,7 @@
 			isa = PBXGroup;
 			children = (
 				BA54CC07466781B43D2018E5 /* AccessibilityAuditTests.swift */,
+				FD30A3D46885BDC45A17824E /* ReefTests.swift */,
 				5B6D370C0452526ECDDDDD67 /* TabBarTests.swift */,
 				AF5A8B4DA0ADFB588E7572DC /* TextBoxExportTests.swift */,
 				33E177788AE9DC331EB5007A /* TodayTests.swift */,
@@ -781,6 +784,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DDA3ED13EB1585E88E106280 /* AccessibilityAuditTests.swift in Sources */,
+				B0FEC9CF87B2387105E274AF /* ReefTests.swift in Sources */,
 				D56DC6424BAD0A881179EA79 /* TabBarTests.swift in Sources */,
 				819D3DA11BF326AAECF2A648 /* TextBoxExportTests.swift in Sources */,
 				8C03FECA42DF187189A87731 /* TodayTests.swift in Sources */,

@@ -1,85 +1,136 @@
 import SipCore
 import SwiftUI
 
-/// 08, 08b and 80: the procedural reef (WOW-13). The engine decides, this view draws.
+/// 08, 08b and 80 (S0501, S0502, S0504): the reef on the shared scene engine, in the garden camera.
+/// The world (flock, generation) is the one Today shows; RootView keeps it in step with the model (TU3.01).
 struct ReefView: View {
     @Environment(AppModel.self) private var model
+    @Environment(ReefWorld.self) private var world
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         let reef = model.reef
-        let fish = model.fishToday
         NavigationStack {
-            ZStack {
-                ReefScene(fishCount: fish, corals: reef.corals, foundIDs: reef.foundIDs,
-                          night: model.phase == .night || model.phase == .goalDone,
-                          theme: model.profile.reefTheme)
-                    .ignoresSafeArea()
-                FitOrScroll {
-                VStack(alignment: .leading, spacing: SipSpace.s) {
-                    Text("Level \(reef.level) · \(reef.levelName)")
-                        .font(SipFont.caption).foregroundStyle(SipColor.textPrimary)
-                        .padding(.horizontal, SipSpace.m).padding(.vertical, SipSpace.s)
-                        .glassEffect(.regular, in: .capsule)
-                    Text("Your reef").font(SipFont.largeTitle).foregroundStyle(.white)
-                    Text("\(fish) fish today · \(reef.corals) coral\(reef.corals == 1 ? "" : "s")")
-                        .font(SipFont.headline).foregroundStyle(.white.opacity(0.95))
-                    Group {
-                        if model.entries.isEmpty { firstDayCard } else { rulesCard(reef) }
+            GeometryReader { proxy in
+                let size = proxy.size
+                let k = size.height / 874
+                ZStack(alignment: .topLeading) {
+                    SceneView(camera: .garden, lighting: lighting, corals: reef.corals)
+                        .accessibilityElement()
+                        .accessibilityLabel("Reef with \(model.fishToday) fish and \(reef.corals) coral colonies")
+                        .accessibilityValue("\(world.flock.creatures.count) creatures")
+                        .accessibilityIdentifier("08.scene")
+                    if let ghost = ghostArt(reef) {
+                        // The next visitor waits as a faint silhouette, as S0501 draws the Sea Turtle `[Figma2]`.
+                        ZStack {
+                            ForEach(ArtStore.shared.layers(of: ghost, width: 96 * k, scale: displayScale), id: \.0) { $0.1 }
+                        }
+                        .opacity(0.26)
+                        .offset(x: 18 * size.width / 402, y: 296 * k)
+                        .accessibilityHidden(true)
                     }
-                    .padding(.top, SipSpace.s)
-                    Spacer()
-                }
-                .padding(.horizontal, SipSpace.margin)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                    chrome(reef, size: size, k: k)
                 }
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink(value: Route.themes) { Label("Themes", systemImage: "paintpalette.fill") }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink(value: Route.reefdex) { Label("Reefdex", systemImage: "square.grid.3x3.fill") }
-                }
-            }
+            .ignoresSafeArea()
+            .toolbar(.hidden, for: .navigationBar)
             .sipRoutes()
         }
         .accessibilityIdentifier(model.entries.isEmpty ? "screen.80" : "screen.08")
     }
 
-    private var firstDayCard: some View {
-        VStack(alignment: .leading, spacing: SipSpace.m) {
-            Text("An empty lagoon, for now.").font(SipFont.headline).foregroundStyle(SipColor.textPrimary)
-            Text("Your first fish hatches at \(SipConfig.firstFishPercent.value)% of today's goal.")
-                .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-            Button("Log my first glass") { model.moment = .log }.buttonStyle(.sipPrimary)
+    /// The clock decides day or night, as on Today; the theme recolours the water by day (S0507).
+    private var lighting: SceneLighting {
+        if let fixed = world.fixedLighting { return fixed }
+        let clock = LightingClock.lighting(minute: model.minuteOfDay, appearance: model.profile.appearance, hotDay: false)
+        if asleep { return .night }
+        return switch model.profile.reefTheme {
+        case .coral: clock
+        case .kelp: .kelpForest
+        case .lagoon: .lagoon
+        case .night: .night
         }
-        .padding(SipSpace.l)
-        .glassEffect(.regular, in: .rect(cornerRadius: SipRadius.card))
     }
 
-    private func rulesCard(_ reef: ReefState) -> some View {
-        VStack(alignment: .leading, spacing: SipSpace.s) {
-            Text("Each glass adds a fish. Each goal day grows coral.")
-                .font(SipFont.headline).foregroundStyle(SipColor.textPrimary)
-            if let next = reef.nextVisitor {
-                let left = next.target - next.progress
-                Text(nextLine(next.species, rule: next.species.rule, left: left))
-                    .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-            } else if let toLevel = reef.goalDaysToNextLevel {
-                Text("\(toLevel) more goal day\(toLevel == 1 ? "" : "s") to the next level.")
-                    .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+    /// Night keeps the old rule: after quiet hours or a late finished day the reef sleeps (08b).
+    private var asleep: Bool {
+        if let fixed = world.fixedLighting { return fixed.chromeOnDark > 0.5 }
+        return model.phase == .night || model.phase == .goalDone
+            || LightingClock.lighting(minute: model.minuteOfDay, appearance: model.profile.appearance, hotDay: false).nightWash > 0.3
+    }
+
+    private func chrome(_ reef: ReefState, size: CGSize, k: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: SipSpace.m) {
+            HStack(alignment: .center) {
+                GlassChip(text: chipText(reef), symbol: "water.waves", recipe: .dark)
+                    .accessibilityIdentifier("08.levelChip")
+                Spacer(minLength: SipSpace.s)
+                HStack(spacing: 0) {
+                    NavigationLink(value: Route.themes) {
+                        Image(systemName: "paintpalette.fill").frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Reef themes")
+                    NavigationLink(value: Route.reefdex) {
+                        Image(systemName: "square.grid.3x3.fill").frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Reefdex")
+                }
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 6)
+                .sipGlass(.dark, in: .capsule)
             }
+            .padding(.top, 60 * k)
+            if model.entries.isEmpty {
+                firstDayCard
+            } else if let line = arrivalLine(reef) {
+                GlassChip(text: line, symbol: "tortoise.fill", recipe: .dark)
+                    .padding(.top, max(0, 266 * k - 60 * k - 44 - SipSpace.m))
+                    .accessibilityIdentifier("08.arrival")
+            }
+            Spacer(minLength: 0)
         }
+        .padding(.horizontal, SipSpace.floatingMargin)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func chipText(_ reef: ReefState) -> String {
+        asleep ? "Night reef · Level \(reef.level) · asleep"
+               : "\(reef.levelName) · Level \(reef.level) · \(model.fishToday) fish"
+    }
+
+    /// The next visitor's art, when the pack has it (U-05: no invented species).
+    private func ghostArt(_ reef: ReefState) -> SpeciesArt? {
+        guard !model.entries.isEmpty, let next = reef.nextVisitor else { return nil }
+        return ArtRegistry.species[next.species.id]
+    }
+
+    private func arrivalLine(_ reef: ReefState) -> String? {
+        if let next = reef.nextVisitor {
+            let left = next.target - next.progress
+            return "\(next.species.name) · \(left) goal day\(left == 1 ? "" : "s") away"
+        }
+        if let toLevel = reef.goalDaysToNextLevel {
+            return "Level \(reef.level + 1) · \(toLevel) goal day\(toLevel == 1 ? "" : "s") away"
+        }
+        return nil
+    }
+
+    /// S0504: the empty lagoon card under the chip.
+    private var firstDayCard: some View {
+        VStack(alignment: .leading, spacing: SipSpace.s) {
+            Text("An empty lagoon, for now.").sipText(.rowTitle)
+            Text("Your first fish hatches at \(SipConfig.firstFishPercent.value) percent of today's goal.")
+                .sipText(.footnote).foregroundStyle(SipColor.ink.opacity(0.8))
+            Button("Log my first glass") { model.moment = .log }
+                .buttonStyle(.sipPrimary)
+                .padding(.top, SipSpace.xs)
+        }
+        .foregroundStyle(SipColor.ink)
         .padding(SipSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassEffect(.regular, in: .rect(cornerRadius: SipRadius.card))
-    }
-
-    private func nextLine(_ s: Species, rule: UnlockRule, left: Int) -> String {
-        switch rule {
-        case .goalStreak: "\(left) more goal day\(left == 1 ? "" : "s") in a row brings a \(s.name)."
-        default: "\(left) more goal day\(left == 1 ? "" : "s") unlock\(left == 1 ? "s" : "") a \(s.name)."
-        }
+        .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
+        .environment(\.colorScheme, .light)
     }
 }
 
