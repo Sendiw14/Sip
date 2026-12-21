@@ -100,4 +100,4 @@ Not in U1, by the exit rule: the old vessel and reef renderer still drive Today 
 
 U2 Today verify full: passed 2026-12-21 (audit 121, limit lowered to 121). Evidence in docs/evidence/sip2/u2/. Gate B (phone feel) is open in OWNER_TODO.md.
 U3 Reef verify full: passed 2026-12-21 (audit 106, limit lowered to 106). Evidence in docs/evidence/sip2/u3/. Reef budget p95 1.18 ms (Debug, simulator).
-U4 verify full (2026-12-21): not passed. Every stage passes except the audit ratchet, which moves between 113 and 115 across runs (limit 114, D-56). Branch milestone/U4-onboarding-plus-duo is not merged. Next: find the flipping lines (compare build/verify-audit.log across runs), make them stable or log them, rerun verify full, then merge with --no-ff.
+U4 Onboarding, Plus, Duo, stories, capture, care sheets verify full: passed 2026-12-21 (audit 114, limit 114 under D-56; audit on held scenes, D-57). Evidence in docs/evidence/sip2/u4/. TU5.03 must bring the audit limit to 98 or lower. Phone checks for U4 are in OWNER_TODO.md.
