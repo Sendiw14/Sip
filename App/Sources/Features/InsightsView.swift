@@ -95,7 +95,7 @@ struct InsightsView: View {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         // Follows the unit setting (4.4): "2.3 L", "81 oz", "10.1 cups".
                         let average = model.fmtLong(summary.averageML).split(separator: " ", maxSplits: 1).map(String.init)
-                        Text(average[0])
+                        Text(average.first ?? "")
                             .sipText(.statHero).foregroundStyle(SipColor.textPrimary)
                             .contentTransition(.numericText(value: Double(summary.averageML)))
                             .animation(reduceMotion ? nil : SipMotion.rise, value: summary.averageML)
@@ -119,7 +119,7 @@ struct InsightsView: View {
 
             columns(summary.days, goal: model.goalML)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Daily litres for the last \(length) days, goal \(litres(model.goalML))")
+                .accessibilityLabel("Daily amounts for the last \(length) days, goal \(litres(model.goalML))")
                 .accessibilityValue(summary.days.map { day in
                     let name = Calendar.current.weekdaySymbols[DayBucketing.weekday(of: day.dayKey) - 1]
                     return "\(name) \(litres(day.countedML))\(day.isGoalDay ? ", goal" : "")"

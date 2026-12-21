@@ -286,7 +286,7 @@ struct FeedbackComposer: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(plain: "What happened?") { TextEditor(text: $text).frame(minHeight: 120) }
+                Section(plain: "What happened?") { TextEditor(text: $text).frame(minHeight: 120).accessibilityLabel("What happened?") }
                 if let image {
                     Section(plain: "Screenshot") { Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 240) }
                 }

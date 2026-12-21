@@ -317,8 +317,10 @@ struct YearInWaterView: View {
                 Text("SIP \(String(y.year))").sipText(.goalLabel)
                 Text("This year you drank").sipText(.rowTitle)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("\(y.totalML / 1_000)").sipText(.heroNumber).lineLimit(1).minimumScaleFactor(0.5)
-                    Text("litres").sipText(.heroUnit)
+                    // Follows the unit setting (4.4): "69.2 L", "2,333 oz", "292.3 cups".
+                    let total = model.fmtLong(y.totalML).split(separator: " ", maxSplits: 1).map(String.init)
+                    Text(total.first ?? "").sipText(.heroNumber).lineLimit(1).minimumScaleFactor(0.5)
+                    Text(total.count > 1 ? total[1] : "").sipText(.heroUnit)
                 }
                 .accessibilityElement(children: .combine)
                 Text(y.bathtubs >= 1 ? "That's about \(bathtubWords(y.bathtubs)), filled one sip at a time."

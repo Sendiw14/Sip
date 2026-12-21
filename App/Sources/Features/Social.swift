@@ -8,6 +8,7 @@ import SwiftUI
 struct ReefThemesView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var preview: ReefTheme?
 
     var body: some View {
@@ -26,7 +27,7 @@ struct ReefThemesView: View {
                                 .padding(.horizontal, 10).padding(.vertical, 4)
                                 .background(.white, in: .capsule).padding(SipSpace.m)
                         }
-                        .animation(.easeInOut(duration: 0.4), value: shown)
+                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: shown)
                         .accessibilityElement()
                         .accessibilityLabel("Preview of \(shown.displayName)")
                         .accessibilityIdentifier("32.preview")
@@ -654,7 +655,7 @@ struct SplashReceivedView: View {
                 .frame(width: 64, height: 64).background(SipColor.action, in: .circle)
                 .accessibilityHidden(true)
             Text("SPLASH").sipText(.goalLabel).foregroundStyle(SipColor.textSecondary)
-            Text("\(name) splashed you").sipText(.pageTitle).foregroundStyle(SipColor.ink).multilineTextAlignment(.center)
+            Text("\(name) splashed you").sipText(.pageTitle).foregroundStyle(SipColor.textPrimary).multilineTextAlignment(.center)
             Text(ahead > 0 ? "\(name) is \(model.fmt(ahead)) ahead. One glass now keeps your shared streak going."
                            : "A glass now keeps your shared streak going.")
                 .sipText(.body).multilineTextAlignment(.center).foregroundStyle(SipColor.textSecondary)
