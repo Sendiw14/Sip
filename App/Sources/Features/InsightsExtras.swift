@@ -280,6 +280,8 @@ struct YearInWaterView: View {
 struct YearInReefView: View {
     @Environment(AppModel.self) private var model
     @State private var month = 1
+    /// Its own world: the replay shows the fish of the chosen month, not today's (TU3.06).
+    @State private var world = ReefWorld.fromLaunchArguments()
 
     var body: some View {
         let y = YearReplay.year(Int(model.todayKey.prefix(4)) ?? 2026, history: model.history, entries: model.entries, pearlKeys: Set(model.pearlKeys))
@@ -288,9 +290,15 @@ struct YearInReefView: View {
         VStack(alignment: .leading, spacing: SipSpace.l) {
             Text("YOUR YEAR IN THE REEF").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
             Text("From one shell to a lagoon").font(SipFont.largeTitle)
-            ReefScene(fishCount: min(upTo.last?.fish ?? 0, 12), corals: goalDays / 5, foundIDs: model.reef.foundIDs, night: false,
-                      theme: model.profile.reefTheme)
+            SceneView(camera: .garden, lighting: model.profile.reefTheme.sceneLighting, corals: min(goalDays / 5, 8))
+                .environment(world)
                 .frame(height: 260).clipShape(.rect(cornerRadius: SipRadius.bigCard))
+                .onChange(of: upTo.last?.fish ?? 0, initial: true) { _, fish in
+                    // Art is drawn at reef size, so a 260 pt frame holds six fish at most.
+                    world.sync(fishCount: min(fish, 6), foundIDs: model.reef.foundIDs)
+                }
+                .accessibilityElement()
+                .accessibilityLabel("Reef in \(Calendar.current.monthSymbols[month - 1])")
             Text(Calendar.current.monthSymbols[month - 1]).font(SipFont.headline)
             Slider(value: Binding(get: { Double(month) }, set: { month = Int($0.rounded()) }), in: 1...12, step: 1) { Text("Month") }
                 .accessibilityValue(Calendar.current.monthSymbols[month - 1])

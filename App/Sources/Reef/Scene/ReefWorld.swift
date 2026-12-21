@@ -97,6 +97,16 @@ final class ReefWorld {
         generation += 1
     }
 
+    /// M-09: scatter fish near a touch. Returns how many scattered.
+    @discardableResult
+    func scatter(atX x: Double, depth: Double) -> Int { flock.scatter(fromX: x, depth: depth) }
+
+    /// M-10: pause a tapped fish.
+    func hold(_ id: Int) { flock.hold(id) }
+
+    /// M-14: fish follow a held finger; nil lets them go.
+    func attract(_ point: ReefFlock.Point?) { flock.attractor = point }
+
     /// Called once per drawn frame. Under Reduce Motion creatures hold a still pose.
     func frame(at date: Date, reduceMotion: Bool) {
         defer { lastFrame = date }

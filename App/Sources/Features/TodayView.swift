@@ -69,8 +69,6 @@ struct TodayView: View {
             .sheet(item: $editing) { EditEntrySheet(entry: $0) }
         }
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : SipMotion.lighting, value: lighting)
-        .onChange(of: model.fishToday, initial: true) { syncWorld() }
-        .onChange(of: model.reef.foundIDs) { syncWorld() }
         .onAppear { startTilt() }
         .onDisappear { tilt.stop(world) }
         .onChange(of: reduceMotion) { startTilt() }
@@ -81,10 +79,6 @@ struct TodayView: View {
     /// `-SipLighting` holds it for stills; otherwise the clock and the appearance setting decide (6.4).
     private var lighting: SceneLighting {
         world.fixedLighting ?? LightingClock.lighting(minute: model.minuteOfDay, appearance: model.profile.appearance, hotDay: model.isHotDay)
-    }
-
-    private func syncWorld() {
-        world.sync(fishCount: model.fishToday, foundIDs: model.reef.foundIDs, reduceMotion: reduceMotion)
     }
 
     /// No tilt under Reduce Motion or Low Power Mode (M-01), nor in the background.

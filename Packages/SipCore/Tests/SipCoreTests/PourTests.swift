@@ -71,3 +71,51 @@ import Testing
         #expect(SceneLighting.night.prefersWhiteText(atFraction: 0.35))
     }
 }
+
+@Suite struct ReefTouchTests {
+    /// `advance` takes at most 0.25 s a call, as a frame would.
+    private func run(_ f: inout ReefFlock, _ seconds: Double) {
+        for _ in 0..<Int(seconds / 0.05) { f.advance(by: 0.05) }
+    }
+
+    private func flock() -> ReefFlock {
+        ReefFlock(seed: 7, fishCount: 6, foundIDs: ["blueTang", "clownFish", "goldenKoi"], cap: 6)
+    }
+
+    @Test func scatterPushesNearFishAwayAndTheyComeBack() {
+        var f = flock()
+        run(&f, 1)
+        let target = f.creatures[0]
+        let before = target.x
+        let n = f.scatter(fromX: target.x + 0.03, depth: target.depth)
+        #expect(n >= 1)
+        run(&f, 0.5)
+        let moved = f.creatures[0].x - before
+        #expect(moved < -0.02, "fish moved \(moved) instead of away from the touch")
+        // After the scatter window speeds fall back to cruising.
+        run(&f, 2)
+        #expect(f.creatures.filter { $0.kind == .fish }.allSatisfy { $0.speed <= 0.111 })
+    }
+
+    @Test func heldFishStaysPutThenSwimsOn() {
+        var f = flock()
+        run(&f, 1)
+        let id = f.creatures[2].id
+        let x = f.creatures[2].x
+        f.hold(id)
+        run(&f, 2)
+        #expect(f.isHeld(id))
+        #expect(abs(f.creatures[2].x - x) < 1e-9)
+        run(&f, 1.5)
+        #expect(!f.isHeld(id))
+        #expect(abs(f.creatures[2].x - x) > 0.01)
+    }
+
+    @Test func fishFollowAHeldFinger() {
+        var f = flock()
+        f.attractor = .init(x: 0.5, depth: 0.8)
+        run(&f, 6)
+        let mean = f.creatures.filter { $0.kind == .fish }.map(\.depth).reduce(0, +) / 6
+        #expect(mean > 0.65, "mean depth \(mean)")
+    }
+}
