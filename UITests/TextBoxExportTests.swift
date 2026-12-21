@@ -7,6 +7,17 @@ final class TextBoxExportTests: XCTestCase {
     private let pages: [(name: String, args: [String])] = [
         ("S0202-day", ["-SipFixture", "S0202"]),
         ("S0207-night", ["-SipFixture", "S0207"]),
+        // U2 Today in every lighting and state (TU2.01, TU2.02).
+        ("S0201-morning", ["-SipFixture", "S0201", "-SipSceneTime", "4"]),
+        ("S0202-hot", ["-SipFixture", "S0202", "-SipLighting", "hot", "-SipSceneTime", "4"]),
+        ("S0202-twilight", ["-SipFixture", "S0202", "-SipLighting", "twilight", "-SipSceneTime", "4"]),
+        ("S0202-night", ["-SipFixture", "S0202", "-SipLighting", "night", "-SipSceneTime", "4"]),
+        ("S0203-pour", ["-SipFixture", "S0203", "-SipSceneTime", "4"]),
+        ("S0205-flood", ["-SipFixture", "S0205", "-SipSceneTime", "4"]),
+        ("S0206-dive", ["-SipFixture", "S0206", "-SipSceneTime", "4"]),
+        ("S0208-hot-day", ["-SipFixture", "S0208", "-SipSceneTime", "4"]),
+        ("S0209-light-day", ["-SipFixture", "S0209", "-SipSceneTime", "4"]),
+        ("S0210-offline", ["-SipFixture", "S0210", "-SipSceneTime", "4"]),
         ("S0501-reef", ["-SipFixture", "S0501"]),
         ("S0502-reef-night", ["-SipFixture", "S0502"]),
         ("glass-day", ["-SipFixture", "figmaDay", "-SipGallery", "glass", "-SipLighting", "day", "-SipSceneTime", "12"]),
@@ -15,7 +26,8 @@ final class TextBoxExportTests: XCTestCase {
 
     func testExportTextBoxes() throws {
         let dir = try XCTUnwrap(ProcessInfo.processInfo.environment["SHOT_DIR"], "Set TEST_RUNNER_SHOT_DIR")
-        for page in pages {
+        let only = ProcessInfo.processInfo.environment["SHOT_ONLY"].map { Set($0.split(separator: ",").map(String.init)) }
+        for page in pages where only?.contains(page.name) ?? true {
             let app = XCUIApplication()
             app.launchArguments = page.args
             app.launch()

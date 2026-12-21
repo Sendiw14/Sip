@@ -1,0 +1,223 @@
+import SipCore
+import SwiftUI
+
+/// 04, 04b, 56, 16, 17, 57, 58, 59, 24 and 75: one view, rendered from state.
+struct EntryRow: View {
+    @Environment(AppModel.self) private var model
+    let entry: DrinkEntry
+    var showDate = false
+
+    var body: some View {
+        SipRow(symbol: entry.kind.symbolName, title: entry.kind.displayName, subtitle: subtitle) {
+            Text(model.fmt(entry.volumeML)).font(.subheadline.weight(.semibold).monospacedDigit())
+                .foregroundStyle(SipColor.textPrimary)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(entry.kind.displayName), \(entry.volumeML) millilitres, \(entry.loggedAt.formatted(date: .omitted, time: .shortened)), counts as \(entry.countedML)")
+        .accessibilityHint("Double tap to edit")
+    }
+
+    private var subtitle: String {
+        let time = showDate ? entry.loggedAt.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+                            : entry.loggedAt.formatted(date: .omitted, time: .shortened)
+        var parts = [time]
+        if entry.factorPercent < 100 { parts.append("Counts at \(entry.factorPercent)%") }
+        if entry.source == .scan { parts.append("Bottle scan") }
+        if let note = entry.note, !note.isEmpty { parts.append(note) }
+        return parts.joined(separator: " · ")
+    }
+}
+
+/// The next planned sip with its reason (C-10: Undo lives on the toast, not here).
+struct NextSipCard: View {
+    @Environment(AppModel.self) private var model
+    let nudge: PlannedNudge
+
+    var body: some View {
+        NavigationLink(value: Route.rhythm) {
+            GlassCard(symbol: "clock.fill", title: "Next sip at \(clock(nudge.minuteOfDay))",
+                      subtitle: model.preRun.map { "Before your run · \(model.fmt($0.remainingML)) to top up" }
+                          ?? "About \(model.fmt(nudge.suggestedML)) keeps you on pace")
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Shows your rhythm for today")
+    }
+}
+
+struct PausedCard: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        SipCard {
+            HStack {
+                Label("Nudges paused until tomorrow", systemImage: "bell.slash.fill").font(SipFont.row)
+                Spacer()
+                Button("Resume") { model.pauseNudgesToday(false) }.font(.subheadline.weight(.semibold))
+            }
+        }
+    }
+}
+
+/// 57: counted amount per drink group.
+struct TodayMixCard: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let mix = InsightsEngine.mix(model.todayEntries)
+        let total = max(1, mix.reduce(0) { $0 + $1.ml })
+        SipCard {
+            VStack(alignment: .leading, spacing: SipSpace.m) {
+                Text("Today's mix").font(SipFont.headline).foregroundStyle(SipColor.textPrimary)
+                GeometryReader { geo in
+                    HStack(spacing: 2) {
+                        ForEach(mix, id: \.group) { item in
+                            Rectangle().fill(mixColor(item.group))
+                                .frame(width: max(4, (geo.size.width - CGFloat(mix.count * 2)) * CGFloat(item.ml) / CGFloat(total)))
+                        }
+                    }
+                    .clipShape(.capsule)
+                }
+                .frame(height: 12)
+                .accessibilityHidden(true)
+                ForEach(mix, id: \.group) { item in
+                    HStack {
+                        Circle().fill(mixColor(item.group)).frame(width: 10, height: 10)
+                        Text(item.group).font(SipFont.row)
+                        Spacer()
+                        Text(model.fmt(item.ml)).font(SipFont.row.monospacedDigit())
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                Text("Counted by how much water each drink holds.").font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+            }
+        }
+        .accessibilityIdentifier("screen.57")
+    }
+
+    private func mixColor(_ group: String) -> Color {
+        switch group {
+        case "Water": SipColor.accentWater
+        case "Tea and coffee": Color(hex: 0xC98B4A)
+        case "Milk and juice": SipColor.warmth
+        default: SipColor.danger
+        }
+    }
+}
+
+/// 59: hot day. Shimmer loops for 3 s; Reduce Motion hides it.
+struct HeatDayCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        SipCard {
+            VStack(alignment: .leading, spacing: SipSpace.s) {
+                HStack {
+                    Image(systemName: "sun.max.fill").foregroundStyle(SipColor.warmth)
+                    Text("Hot day, \(Int((model.weather.snapshot?.maxTempC ?? 0).rounded()))° at peak").font(SipFont.headline)
+                    Spacer()
+                    NavigationLink("Why", value: Route.goalExplainer).font(.subheadline.weight(.semibold)).minTapTarget()
+                }
+                Text("Your goal is \(model.fmt(model.goalML)) today, \(model.fmt(model.goal.hotDayML)) more than usual. Most of it lands in the afternoon.")
+                    .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+                WeatherAttribution()
+            }
+            // The shimmer sits behind the text (inside the card's own padding) so it never lowers text contrast.
+            .background {
+                if !reduceMotion {
+                    TimelineView(.animation(minimumInterval: 1 / 30)) { context in
+                        let phase = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3) / 3
+                        LinearGradient(colors: [.clear, SipColor.warmth.opacity(0.18), .clear],
+                                       startPoint: UnitPoint(x: phase * 2 - 1, y: 0), endPoint: UnitPoint(x: phase * 2, y: 1))
+                            .clipShape(.rect(cornerRadius: SipRadius.card))
+                            .allowsHitTesting(false)
+                    }
+                    .padding(-SipSpace.l)
+                    .accessibilityHidden(true)
+                }
+            }
+        }
+        .accessibilityIdentifier("screen.59")
+    }
+}
+
+/// Apple Weather mark and legal link wherever weather data shows (G-08).
+struct WeatherAttribution: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var body: some View {
+        // At accessibility sizes the link gets its own line, so "Weather" never breaks mid-word.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 4))
+        layout {
+            HStack(spacing: 4) {
+                Image(systemName: "apple.logo").font(.caption2)
+                Text("Weather").font(.caption2.weight(.semibold))
+            }
+            // Primary and underlined: the default link tint is too faint at caption size over the warm card.
+            Link("Data sources", destination: model.weather.attributionURL).font(.caption2).underline()
+                .foregroundStyle(SipColor.textPrimary).minTapTarget()
+        }
+        .foregroundStyle(SipColor.textSecondary)
+    }
+}
+
+/// 75: the morning after a light day. Never guilt.
+struct LightDayCard: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let frozen = model.history.dropLast().last?.frozen ?? false
+        VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: SipSpace.s) {
+                HStack {
+                    Text("Yesterday was a light day").font(SipFont.headline)
+                    Spacer()
+                    Button { model.updateProfile { $0.lightDayShownKey = model.todayKey } } label: { Image(systemName: "xmark").minTapTarget() }
+                        .accessibilityLabel("Dismiss")
+                }
+                Text(frozen ? "Nothing is lost. A streak freeze kept your \(model.streakYesterday)-day streak, and your reef is intact."
+                            : "Nothing is lost. Your reef is intact and today is a fresh start.")
+                    .font(SipFont.body).foregroundStyle(SipColor.textSecondary)
+                Text("\(model.freezes.freezesLeft) freeze\(model.freezes.freezesLeft == 1 ? "" : "s") left this week")
+                    .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+                Button("Start today with a glass") {
+                    model.log(.water, volumeML: model.profile.glassML)
+                    model.updateProfile { $0.lightDayShownKey = model.todayKey }
+                }
+                .buttonStyle(.sipPrimary)
+            }
+        }
+        .padding(SipSpace.l)
+        .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
+        .accessibilityIdentifier("screen.75")
+    }
+}
+
+struct StreakRiskBanner: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        Button { model.moment = .streakRisk } label: {
+            GlassCard(symbol: "flame.fill",
+                      title: "\(model.fmt(StreakEngine.neededForStreak(countedML: model.countedToday, goalML: model.goalML))) keeps your \(model.streakYesterday)-day streak")
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct SafetyBanner: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        Button { model.moment = .safety } label: {
+            GlassCard(symbol: "info.circle.fill", title: "Nudges are paused for today", subtitle: "Tap to read why.")
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// 42: offline banner. Drinks always save on the phone.
+struct OfflineBanner: View {
+    var body: some View {
+        // S0210: one quiet line on glass; nothing is blocked.
+        GlassChip(text: "You're offline. Drinks save here and sync later.", symbol: "wifi.slash", recipe: .lightSolid)
+    }
+}
+
+/// Time-of-day sky (WOW-12), static gradient interpolated by the hour.

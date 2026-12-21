@@ -64,6 +64,7 @@ final class ArtStore {
 
     /// Widths are rounded to whole points, so a creature changing size by a fraction reuses its bitmap.
     func image(_ name: String, width: CGFloat, scale: CGFloat) -> Image? {
+        guard width.isFinite, scale.isFinite else { return nil }
         let key = Key(name: name, width: Int(width.rounded()), scale: Int(scale.rounded()))
         if let hit = cache[key] { return hit }
         guard key.width > 0, let source = UIImage(named: name) else { return nil }

@@ -25,14 +25,21 @@ struct IconTile: View {
 struct HeroNumber: View {
     let value: Int
     let unit: String
+    /// The shown number when it is not `value` in millilitres (ounces, glasses left).
+    var text: String?
     /// Ink above the water, white once the water covers the middle of the number (6.3).
     var onWater = false
     var shadowOpacity: Double = 1
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) { number; unitText }
-            VStack(alignment: .leading, spacing: 0) { number; unitText }
+        // The number shrinks to fit beside its unit; at accessibility sizes the unit moves under it.
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 0) { number; unitText }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 6) { number.layoutPriority(1); unitText.fixedSize() }
+            }
         }
         .foregroundStyle(onWater ? Color.white : SipColor.ink)
         .background(alignment: .bottom) {
@@ -43,7 +50,7 @@ struct HeroNumber: View {
     }
 
     private var number: some View {
-        Text(value.formatted())
+        Text(text ?? value.formatted())
             .sipText(.heroNumber)
             .monospacedDigit()
             .contentTransition(.numericText(value: Double(value)))
@@ -89,7 +96,8 @@ struct PaceChip: View {
         }
         .padding(.horizontal, 12)
         .frame(minHeight: SipSize.paceChipHeight)
-        .background(.white.opacity(0.85), in: .capsule)
+        // Opaque: over moving water a translucent chip let the scene lower the text contrast.
+        .background(.white, in: .capsule)
     }
 }
 
@@ -149,7 +157,7 @@ struct GlassCard: View {
             IconTile(symbol: symbol, accent: recipe == .dark ? .white : SipColor.action)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).sipText(.rowTitle)
-                if let subtitle { Text(subtitle).sipText(.footnote).opacity(0.75) }
+                if let subtitle { Text(subtitle).sipText(.footnote) }
             }
             .foregroundStyle(recipe.foreground)
             Spacer(minLength: 0)
@@ -191,11 +199,12 @@ struct SipPreset: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title).sipText(.chip).monospacedDigit()
+            // Four to a row: the title shrinks a little rather than truncate.
+            Text(title).sipText(.chip).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                 .foregroundStyle(selected ? SipColor.link : SipColor.textPrimary)
-                .padding(.horizontal, SipSpace.l)
-                .frame(minHeight: max(SipSize.presetHeight, 44))
-                .background(selected ? SipColor.selectedTint : SipColor.textPrimary.opacity(0.06), in: .rect(cornerRadius: SipRadius.preset))
+                .padding(.horizontal, SipSpace.s)
+                .frame(maxWidth: .infinity, minHeight: max(SipSize.presetHeight, 44))
+                .background(selected ? SipColor.selectedTint : SipColor.surfaceRaised, in: .rect(cornerRadius: SipRadius.preset))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])

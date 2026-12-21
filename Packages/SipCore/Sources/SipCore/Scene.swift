@@ -126,6 +126,27 @@ public struct SceneLighting: Equatable, Sendable {
     public var heat: Double
 
     public static let skyStops = [0.0, 0.28, 0.45, 1.0]
+
+    /// The sky colour at a fraction of the screen height, from the four stops.
+    public func sky(atFraction y: Double) -> RGBA {
+        let stops = Self.skyStops
+        guard let i = stops.indices.dropFirst().first(where: { stops[$0] >= y }) else { return sky.last ?? RGBA(hex: 0xFFFFFF) }
+        let t = (y - stops[i - 1]) / max(stops[i] - stops[i - 1], 1e-9)
+        return .lerp(sky[i - 1], sky[i], t)
+    }
+
+    /// True when white text reads better than ink on the sky at that height (U-08: measured, not assumed).
+    /// Twilight's horizon is dark enough mid-screen that ink fails there.
+    public func prefersWhiteText(atFraction y: Double) -> Bool {
+        let bg = sky(atFraction: y)
+        return RGBA.contrast(RGBA(hex: 0xFFFFFF), bg) > RGBA.contrast(RGBA(hex: 0x0B1220), bg)
+    }
+
+    /// The better of white and ink on the sky at that height; under 4.5 small text needs a ground of its own.
+    public func bestTextContrast(atFraction y: Double) -> Double {
+        let bg = sky(atFraction: y)
+        return max(RGBA.contrast(RGBA(hex: 0xFFFFFF), bg), RGBA.contrast(RGBA(hex: 0x0B1220), bg))
+    }
     public static let reefStops = [0.0, 0.35, 0.70, 1.0]
 
     public static func lerp(_ x: SceneLighting, _ y: SceneLighting, _ t: Double) -> SceneLighting {
