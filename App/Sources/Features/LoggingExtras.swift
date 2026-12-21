@@ -20,50 +20,85 @@ struct TiltPourView: View {
     private var pouring: Bool { tilt > 25 }
     private var hasMotion: Bool { motion.isDeviceMotionAvailable && !reduceMotion }
 
+    @State private var world = ReefWorld.fromLaunchArguments()
+
+    /// The water stands a quarter up with nothing poured and rises with the pour (S0303).
+    private func level(_ ml: Int) -> Double { 0.25 + 0.4 * min(Double(ml) / 1_000, 1) }
+
     var body: some View {
         let ml = Int(poured.rounded())
-        NavigationStack {
-            VStack(alignment: .leading, spacing: SipSpace.l) {
-                Text("TILT YOUR PHONE").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
-                Text("Pour it in").font(SipFont.largeTitle)
-                Text(hasMotion ? "Tip your phone like a jug. Sip measures the pour and logs it."
-                               : "Drag to set how much you poured.")
-                    .font(SipFont.body).foregroundStyle(SipColor.textSecondary)
-                ZStack(alignment: .bottom) {
-                    VesselView(progress: min(poured / 750, 1))
-                        .rotationEffect(.degrees(hasMotion ? -min(tilt, 60) / 3 : 0))
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(Units.number(ml, model.unit)).scaledFont(64, weight: .bold, design: .rounded).monospacedDigit()
-                        Text(Units.suffix(model.unit)).font(SipFont.title)
-                    }
-                    .foregroundStyle(SipColor.textPrimary)
-                    .padding(.bottom, SipSpace.xl)
+        GeometryReader { proxy in
+            let surface = SceneView.layout(proxy.size).waterline(progress: level(ml))
+            ZStack(alignment: .topLeading) {
+                SceneView(camera: .surface, progress: level(ml), lighting: .day, corals: 0)
+                    .animation(.spring(duration: 0.5, bounce: 0.15), value: ml)
+                    .accessibilityHidden(true)
+                if pouring {
+                    // The stream from the top right while the phone is tipped.
+                    LinearGradient(colors: [.white.opacity(0.9), Color(hex: 0x8FD3FF).opacity(0.8)], startPoint: .top, endPoint: .bottom)
+                        .frame(width: 14, height: max(0, surface))
+                        .clipShape(.capsule)
+                        .position(x: proxy.size.width - 40, y: surface / 2)
+                        .accessibilityHidden(true)
                 }
-                .frame(height: 320)
-                .clipShape(.rect(cornerRadius: SipRadius.bigCard))
+                // The number rides the surface.
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(Units.number(ml, model.unit)).sipText(.heroNumber).monospacedDigit()
+                        .contentTransition(.numericText(value: Double(ml)))
+                    Text(Units.suffix(model.unit)).sipText(.heroUnit)
+                }
+                .foregroundStyle(SipColor.ink)
+                .padding(.horizontal, SipSpace.floatingMargin)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .offset(y: surface - 120)
+                .animation(.spring(duration: 0.5, bounce: 0.15), value: ml)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Poured \(ml) millilitres")
+            }
+            .environment(world)
+        }
+        // Measured full screen, like the scene, so the number sits on the drawn surface.
+        .ignoresSafeArea()
+        .safeAreaInset(edge: .top, alignment: .leading) {
+            VStack(alignment: .leading, spacing: SipSpace.s) {
+                RoundGlassButton(symbol: "xmark", label: "Close", recipe: .light) { dismiss() }
+                    .padding(.bottom, SipSpace.s)
+                Text("TILT YOUR PHONE").sipText(.goalLabel).foregroundStyle(SipColor.textOnSky)
+                Text("Pour it in").sipText(.largeTitle).foregroundStyle(SipColor.ink).accessibilityAddTraits(.isHeader)
+                Text(hasMotion ? "Tip the phone like a glass. The water follows." : "Drag to set how much you poured.")
+                    .sipText(.body).foregroundStyle(SipColor.textOnSky)
+            }
+            .padding(.horizontal, SipSpace.floatingMargin)
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: SipSpace.m) {
                 if hasMotion {
                     Text(pouring ? "Pouring… level your phone to stop" : (ml > 0 ? "Tip again to pour more" : "Tip to start pouring"))
-                        .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+                        .sipText(.footnote).foregroundStyle(.white)
                         .accessibilityIdentifier(pouring ? "screen.25b" : "screen.25")
                 } else {
                     Slider(value: $poured, in: 0...1_000, step: 10) { Text("Amount") }
+                        .tint(.white)
                         .accessibilityValue("\(ml) millilitres")
                     Text("Motion is not available here, so the slider sets the amount.")
-                        .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+                        .sipText(.footnote).foregroundStyle(.white)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer()
                 Button("Log \(model.fmt(ml))") {
                     model.log(.water, volumeML: ml, source: .tilt)
                     dismiss()
                 }
-                .buttonStyle(.sipPrimary)
+                .buttonStyle(.sipOnScene)
                 .disabled(ml < 10)
-                if ml > 0 { Button("Start over") { poured = 0 }.frame(maxWidth: .infinity) }
+                if ml > 0 {
+                    Button { poured = 0 } label: {
+                        Text("Start over").sipText(.button).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                }
             }
-            .padding(SipSpace.xl)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.bottom, SipSpace.s)
+            .onboardingScrim()
         }
         .sensoryFeedback(.selection, trigger: Int(poured / 50))
         .onAppear(perform: start)
@@ -214,7 +249,11 @@ struct BottleScanView: View {
             }
             .navigationTitle("Scan bottle")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { Image(systemName: "xmark") }.accessibilityLabel("Close")
+                }
+            }
             .alert("Bottle size", isPresented: $addingBottle) {
                 ForEach([500, 750, 1_000], id: \.self) { ml in
                     Button("\(ml) ml") { model.updateProfile { $0.bottles.append(BottleProfile(name: "Your \(ml) ml bottle", capacityML: ml)) } }
@@ -305,7 +344,11 @@ struct DrinkCameraView: View {
             }
             .navigationTitle("Point at a drink")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { Image(systemName: "xmark") }.accessibilityLabel("Close")
+                }
+            }
         }
         .task {
             guard CameraFeed.isAvailable else { return }
@@ -387,7 +430,11 @@ struct AskSipView: View {
             }
             .navigationTitle("Ask Sip")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { Image(systemName: "xmark") }.accessibilityLabel("Close")
+                }
+            }
             .onAppear { focused = true }
         }
         .accessibilityIdentifier("screen.27")
