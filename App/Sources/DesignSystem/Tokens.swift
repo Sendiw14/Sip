@@ -46,7 +46,6 @@ enum SipColor {
     /// Mint dark enough for small text on white.
     static let mintText = Color(hex: 0x0E7A53)
     static let ink = Color(hex: 0x0B1220)
-    static let paceFill = dynamic(0xDCE9FB, 0x1D2B45)
 
     static let waterTop = dynamic(0x7CC0FF, 0x1F5FB8)  // dark: white text over it stays above 4.5:1
     static let waterBottom = dynamic(0x3B9BFF, 0x0B3F9E)
@@ -88,12 +87,11 @@ enum SipSpace {
 
 enum SipRadius {
     static let card: CGFloat = 20
-    static let bigCard: CGFloat = 30
     static let button: CGFloat = 26
     /// Sip 2.0 `[Figma2]`.
     static let listCard: CGFloat = 22, softCard: CGFloat = 24, glassCard: CGFloat = 24, collapsedHeader: CGFloat = 26
     static let primaryButton: CGFloat = 28, quickAdd: CGFloat = 29, chip: CGFloat = 19, preset: CGFloat = 21
-    static let paceChip: CGFloat = 15, tag: CGFloat = 15, iconTile: CGFloat = 12, iconTileSmall: CGFloat = 10
+    static let tag: CGFloat = 15, iconTile: CGFloat = 12, iconTileSmall: CGFloat = 10
 }
 
 /// Sip 2.0 sizes `[Figma2]`. Heights are minimums: anything holding text grows with it.

@@ -676,7 +676,7 @@ struct PlusWelcomeView: View {
     @State private var night = 0.0
     @State private var done = 0
 
-    private var crossFade: Bool { reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled }
+    private var crossFade: Bool { reduceMotion || ReefWorld.frameInterval != nil }
 
     var body: some View {
         ZStack {

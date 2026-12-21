@@ -24,7 +24,7 @@ struct LogDrinkSheet: View {
                     if let key = model.logDayKey, key != model.todayKey {
                         Label("Adding to \(DayBucketing.date(for: key)?.formatted(.dateTime.weekday(.wide).day().month()) ?? key)",
                               systemImage: "calendar")
-                            .sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                            .sipText(.footnote).foregroundStyle(SipColor.textOnSkySecondary)
                     }
                     // Kinds: the starred presets first (S0301).
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -51,7 +51,7 @@ struct LogDrinkSheet: View {
                             .lineLimit(1).minimumScaleFactor(0.6)
                             .accessibilityHidden(true)
                             Text(countsAs(counted, preset))
-                                .sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                                .sipText(.footnote).foregroundStyle(SipColor.textOnSkySecondary)
                                 .accessibilityIdentifier("05.countsAs")
                         }
                     }
@@ -70,7 +70,7 @@ struct LogDrinkSheet: View {
                     }
                     .buttonStyle(.sipPrimary)
                     .accessibilityIdentifier("05.commit")
-                    Text("Other ways").sipText(.footnote).foregroundStyle(SipColor.textSecondary).accessibilityAddTraits(.isHeader)
+                    Text("Other ways").sipText(.footnote).foregroundStyle(SipColor.textOnSkySecondary).accessibilityAddTraits(.isHeader)
                     LazyVGrid(columns: columns, spacing: SipSpace.s) {
                         tool("Pour", "iphone.gen3.radiowaves.left.and.right", .pour)
                         tool("Scan", "camera.viewfinder", .scan)
@@ -199,7 +199,7 @@ struct EditEntrySheet: View {
                 Section {
                     let counted = HydrationCatalog.counted(volumeML: entry.volumeML, factorPercent: entry.factorPercent)
                     Text("Counts as \(model.fmt(counted)) of water at \(entry.factorPercent)%")
-                        .foregroundStyle(SipColor.textSecondary)
+                        .foregroundStyle(SipColor.textOnSkySecondary)
                 }
                 Section {
                     Button("Delete drink", role: .destructive) { confirmDelete = true }

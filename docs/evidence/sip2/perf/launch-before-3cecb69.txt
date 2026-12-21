@@ -1,0 +1,2 @@
+/tmp/claude-501/s/102875991617/scratchpad/base/UITests/LaunchMetricTests.swift:9: Test Case '-[SipUITests.LaunchMetricTests testLaunch]' measured [Duration (AppLaunch), s] average: 2.632, relative standard deviation: 2.852%, values: [2.777368, 2.608849, 2.574461, 2.575902, 2.625130], performanceMetricID:com.apple.dt.XCTMetric_ApplicationLaunch-AppLaunch.duration, baselineName: "", baselineAverage: , polarity: prefers smaller, maxPercentRegression: 10.000%, maxPercentRelativeStandardDeviation: 10.000%, maxRegression: 0.000, maxStandardDeviation: 0.000
+** TEST SUCCEEDED **

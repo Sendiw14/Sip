@@ -338,7 +338,8 @@ struct SceneView: View, @preconcurrency Animatable {
         crest.fill(Path(CGRect(x: 0, y: top + 8, width: size.width, height: 68)),
                    with: .linearGradient(Gradient(colors: [.white.opacity(0.45), .white.opacity(0)]),
                                          startPoint: CGPoint(x: 0, y: top + 8), endPoint: CGPoint(x: 0, y: top + 76)))
-        guard !reduceMotion, ReefWorld.frameInterval == nil else { return }
+        // Section 10: ripple and shimmer never run while the flood draws its particles.
+        guard !reduceMotion, ReefWorld.frameInterval == nil, flood == 0 else { return }
         // M-12 heat shimmer: a slow band of light runs along the surface on hot days, 3 s loop.
         if lighting.heat > 0.5 {
             let x = CGFloat((t / 3).truncatingRemainder(dividingBy: 1)) * (size.width + 240) - 120

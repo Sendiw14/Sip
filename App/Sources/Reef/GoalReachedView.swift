@@ -106,6 +106,9 @@ struct GoalReachedView: View {
         withAnimation(.easeOut(duration: 0.8)) { textShown = true }
         try? await Task.sleep(for: .seconds(0.4))
         withAnimation(.spring(duration: 1.0, bounce: 0.35)) { coral = 1 }
+        // The burst is over by 1.4 s; removing it stops its timeline, so the resting flood draws nothing (section 10).
+        try? await Task.sleep(for: .seconds(1.1))
+        burstStart = nil
     }
 
     private func close() {

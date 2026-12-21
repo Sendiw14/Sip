@@ -1,0 +1,6 @@
+#!/bin/sh
+# Master prompt 2.8 (N-10, U-11): the owner is the only author. Reject AI attribution in commit messages.
+if grep -Eiq '^co-authored-by:|generated with claude code|noreply@anthropic\.com|claude\.ai/code' "$1"; then
+    echo "commit-msg: attribution line found; remove it (master prompt 2.8)." >&2
+    exit 1
+fi

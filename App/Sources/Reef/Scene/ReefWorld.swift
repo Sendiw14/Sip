@@ -117,6 +117,10 @@ final class ReefWorld {
     /// 30 frames a second in Low Power Mode or when the phone is hot (6.5), otherwise the display rate.
     static var frameInterval: Double? {
         let info = ProcessInfo.processInfo
+        #if DEBUG
+        // `-SipLowPower YES` shows the Low Power fallbacks on the simulator, which has no Low Power Mode (TU7.01).
+        if UserDefaults.standard.bool(forKey: "SipLowPower") { return 1.0 / 30 }
+        #endif
         return info.isLowPowerModeEnabled || info.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue ? 1.0 / 30 : nil
     }
 }

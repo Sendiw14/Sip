@@ -189,7 +189,7 @@ struct DuoView: View {
                 DuoGlass(name: name, percent: p.snapshot.percent, detail: "\(model.fmtLong(theirML)) today", fish: ["golden-koi", "clown-fish"],
                          dimmed: !online, lastSeen: online ? nil : "Last seen \(model.relative(p.snapshot.updatedAt))")
             }
-            .overlay { if !reduceMotion { SplashRipple(trigger: sent) } }
+            .overlay { if !reduceMotion, ReefWorld.frameInterval == nil { SplashRipple(trigger: sent) } }
             NavigationLink(value: Route.pearls) {
                 VStack(spacing: 4) {
                     PearlDot(size: 34)
@@ -314,7 +314,7 @@ private struct DuoGlass: View {
     }
 }
 
-/// M-17: a ripple crosses from your glass to the other when you send a splash. Not drawn under Reduce Motion.
+/// M-17: a ripple crosses from your glass to the other when you send a splash. Not drawn under Reduce Motion or Low Power.
 private struct SplashRipple: View {
     let trigger: Int
 

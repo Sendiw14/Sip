@@ -189,6 +189,9 @@ struct GlassChip: View {
         .frame(minHeight: 30)
         .background(recipe == .dark ? GlassCapsuleButtonStyle.tint : .clear, in: .capsule)
         .sipGlass(recipe, in: .capsule)
+        // The glass layer exposed the hidden symbol to VoiceOver ("Water Waves"); the chip reads as its text only.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
     }
 }
 

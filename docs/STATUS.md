@@ -82,7 +82,7 @@ Branch `milestone/U1-design-system`. Gate A approvals recorded in `DECISIONS.md`
 | TU1.08 | Contrast probe and text box export | Implemented and verified | `scripts/contrast_probe.py`, `UITests/TextBoxExportTests.swift` (D-32). Run: 69 boxes pass, 7 fail (`u1/contrast/probe.md`): six on the old Reef chrome (level chip, fish line, next-visitor line; Reef is rebuilt in U3) and one probe artifact (a combined card box). |
 | TU1.09 | Gallery and evidence | Implemented and verified | `App/Sources/Gallery/`: an entry for each of the 69 ids (catalog test in `SceneEngineTests`), eight entries marked pending until their state is built; pages scene, lightings, themes, components, colour, type, glass, pinning, budget. `scripts/evidence.py --sip2` writes `docs/evidence/sip2/SCREENS.md` (69 Incomplete). `scripts/verify.sh quick|full`. |
 
-**U1 verify full: passed** 2026-12-21 (SipCore 63, SipTests 22, Watch build, UI tests, audit ratchet 127 of 130, pack check, evidence). Audit regressions found and fixed on the way (D-36); ratchet D-35.
+**U1 verify full: partially verified** 2026-12-21. Reported at the time: SipCore 63, SipTests 22, Watch build, UI tests, audit ratchet 127 of 130. The saved log (`u1/verify-full.log`) shows only the pack check and evidence output, with no step markers, audit count or final line, so the rest is not backed by the file. Every later milestone's log is complete, and U7's full run passes all steps. Audit regressions found and fixed on the way (D-36); ratchet D-35.
 
 Not in U1, by the exit rule: the old vessel and reef renderer still drive Today and Reef; only the tab bar changes for users.
 
@@ -103,3 +103,16 @@ U3 Reef verify full: passed 2026-12-21 (audit 106, limit lowered to 106). Eviden
 U4 Onboarding, Plus, Duo, stories, capture, care sheets verify full: passed 2026-12-21 (audit 114, limit 114 under D-56; audit on held scenes, D-57). Evidence in docs/evidence/sip2/u4/. TU5.03 must bring the audit limit to 98 or lower. Phone checks for U4 are in OWNER_TODO.md.
 U5 Plain tier verify full: passed 2026-12-21 (audit 92, limit lowered from 114 to 92). Insights, Day, Month, Forecast, Search, You, Settings and its 14 screens, old 41 and 77, dark on plain and hybrid screens, copy audit. Evidence in docs/evidence/sip2/u5/. **Gate C** report and owner steps are in OWNER_TODO.md. Phone feel of M-16 is Unverified.
 U6 Surfaces verify full: passed 2026-12-21 (audit 91, limit lowered from 92 to 91). Widgets small water, small reef, medium (+250, +500, Tea), StandBy, Lock Screen circular and rectangular, Live Activity, Dynamic Island, notification actions, Pour control and the Watch app and complication on MiniWater (D-64 to D-67). Evidence in docs/evidence/sip2/u6/ (Gallery page `surfaces`, Watch at 1,450 of 2,500 ml). Unverified on a phone: widget memory, Island, Live Activity and the complication on a real face.
+
+### U7 Polish and proof: stopped at Gate D
+
+| Task | What | Status | Evidence |
+|---|---|---|---|
+| TU7.01 | Fallbacks M-01 to M-19 | Implemented and verified (simulator) | `motion/fallbacks.md`, 38 stills. Low Power gaps fixed for M-12, M-17, M-19. Real Low Power Mode Unverified |
+| TU7.02 | Performance | Partially verified | `perf.md` and `perf/`. Draw time, static cache, launch and idle cost met on the simulator; the phone rows are Unverified |
+| TU7.03 | Accessibility | Partially verified | `u7/accessibility.md`. Fixed: log sheet contrast, Insights and You at AXXXL, Reef chips in VoiceOver. The sweep covers 7 scene ids; no real VoiceOver |
+| TU7.04 | Dead code and assets | Implemented and verified | `cleanup.md`. VesselView, drawCoral, widget ReefArt and 3 tokens removed; 35,736 to 35,720 KB |
+| TU7.05 | Security and privacy | Implemented and verified (code review) | `security.md`. Three checks pass; `-SipClock` limited to fixtures |
+| TU7.06 | Whole-upgrade review | Implemented | Findings applied: hooks (`.githooks/commit-msg`, `scripts/check-attribution.sh`), the flood burst stops, the docs corrected. Open items are in Gate D |
+
+**Gate D report: `docs/evidence/sip2/gate-D.md`.** Screens are 69 Incomplete, because no fidelity notes exist.
