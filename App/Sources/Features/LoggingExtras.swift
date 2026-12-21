@@ -506,37 +506,58 @@ struct DrinksAndCupsView: View {
             Section {
                 ForEach(presets) { p in
                     NavigationLink(value: Route.editPreset(p.id)) {
-                        HStack(spacing: SipSpace.m) {
-                            Image(systemName: p.kind.symbolName).foregroundStyle(Color(hex: p.colorHex)).frame(width: 28)
-                            VStack(alignment: .leading) {
-                                Text(p.name).font(SipFont.row)
-                                Text("\(model.fmt(p.sizeML)) · counts \(p.factorPercent)%").font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-                            }
-                            Spacer()
+                        HStack(spacing: SipSpace.s) {
+                            SettingLabel(symbol: p.kind.symbolName, tint: p.kind.tileTint, title: p.name,
+                                         subtitle: "\(model.fmt(p.sizeML)) · \(p.factorPercent == 0 ? "not counted" : "counts \(p.factorPercent)%")")
+                            Spacer(minLength: SipSpace.s)
                             Button {
                                 model.updateProfile { profile in
                                     if let i = profile.presets.firstIndex(where: { $0.id == p.id }) { profile.presets[i].starred.toggle() }
                                 }
-                            } label: { Image(systemName: p.starred ? "star.fill" : "star").foregroundStyle(SipColor.warmth) }
+                            } label: {
+                                Image(systemName: p.starred ? "star.fill" : "star")
+                                    .foregroundStyle(p.starred ? SipColor.warmth : SipColor.textSecondary)
+                                    .minTapTarget()
+                            }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel(p.starred ? "Unstar \(p.name)" : "Star \(p.name)")
                         }
                     }
+                    .navigationLinkIndicatorVisibility(.hidden)
+                    .settingRow()
                 }
                 .onMove { from, to in model.updateProfile { $0.presets.move(fromOffsets: from, toOffset: to) } }
             } footer: {
-                ListNote("Starred drinks show first when you log. Each cup moves like its drink.")
+                ListNote("Starred drinks show first when you log. Each cup remembers its own size.")
             }
         }
         .searchable(text: $search, prompt: "Search drinks")
+        .searchToolbarBehavior(.minimize)
         .navigationTitle("Drinks and cups")
         .plainList()
+        .settingList()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink(value: Route.editPreset(nil)) { Label("New drink", systemImage: "plus") }
+                NavigationLink(value: Route.editPreset(nil)) { Text("Add") }.accessibilityLabel("Add a drink")
             }
         }
         .accessibilityIdentifier("screen.09")
+    }
+}
+
+extension DrinkKind {
+    /// The pack's icon tile colour per kind (S0705, S0709). A drink's own colour stays its cup colour elsewhere.
+    var tileTint: Color {
+        switch self {
+        case .water: SipColor.action
+        case .sparkling, .softDrink: SipColor.teal
+        case .coconutWater: SipColor.success
+        case .tea: SipColor.warmth
+        case .coffee: SipColor.brown
+        case .milk: SipColor.violet
+        case .juice: SipColor.coral
+        case .alcohol: SipColor.danger
+        }
     }
 }
 
@@ -555,10 +576,17 @@ struct EditPresetView: View {
     var body: some View {
         Form {
             Section {
-                TextField("Name", text: $draft.name)
-                Picker("Kind", selection: $draft.kind) {
-                    ForEach(DrinkKind.allCases) { Label($0.displayName, systemImage: $0.symbolName).tag($0) }
+                Group {
+                    HStack(spacing: SipSpace.s) {
+                        SettingLabel(title: "Name")
+                        TextField("Name", text: $draft.name).multilineTextAlignment(.trailing).sipText(.body)
+                            .foregroundStyle(SipColor.textSecondary)
+                    }
+                    SettingPicker(title: "Kind", value: draft.kind.displayName, selection: $draft.kind) {
+                        ForEach(DrinkKind.allCases) { Label($0.displayName, systemImage: $0.symbolName).tag($0) }
+                    }
                 }
+                .settingRow()
             }
             Section(plain: "Colour") {
                 HStack {
@@ -572,26 +600,35 @@ struct EditPresetView: View {
                 }
             }
             Section(plain: "Cup size") {
-                VolumeStepper(volume: $draft.sizeML, unit: model.unit)
+                HStack {
+                    SettingLabel(title: model.fmt(draft.sizeML))
+                    Spacer(minLength: SipSpace.s)
+                    CompactStepper(label: "Cup size", value: $draft.sizeML, range: 10...2_000, step: 10, spoken: { "\($0) millilitres" })
+                }
+                .settingRow(vertical: 2)
             }
-            Section {
-                Stepper("\(draft.factorPercent)%", value: $draft.factorPercent, in: 0...100, step: 5)
-                Text("Counts as \(model.fmt(HydrationCatalog.counted(volumeML: draft.sizeML, factorPercent: draft.factorPercent)))")
-                    .foregroundStyle(SipColor.textSecondary)
-            } header: {
-                ListNote("Counts toward your goal", header: true)
+            Section(plain: "Counts toward your goal") {
+                HStack {
+                    SettingLabel(title: "\(draft.factorPercent)%",
+                                 subtitle: "Counts as \(model.fmt(HydrationCatalog.counted(volumeML: draft.sizeML, factorPercent: draft.factorPercent)))")
+                    Spacer(minLength: SipSpace.s)
+                    CompactStepper(label: "Counts toward your goal", value: $draft.factorPercent, range: 0...100, step: 5, spoken: { "\($0) percent" })
+                }
+                .settingRow(vertical: 4)
             }
             if presetID != nil {
                 Section {
-                    Button("Delete drink", role: .destructive) {
+                    Button(role: .destructive) {
                         model.updateProfile { $0.presets.removeAll { $0.id == presetID } }
                         dismiss()
-                    }
+                    } label: { Text("Delete drink").sipText(.rowTitle) }
+                    .settingRow()
                 }
             }
         }
         .navigationTitle(presetID == nil ? "New drink" : "Edit drink")
         .plainList()
+        .settingList()
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") {

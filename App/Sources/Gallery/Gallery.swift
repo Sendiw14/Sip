@@ -162,7 +162,10 @@ struct GalleryRouteHost: View {
             Color.clear.sipRoutes()
         }
         .onAppear {
-            if let route = Gallery.launchRoute { path = [route] }
+            // S0710 draws Edit drink for Water, so the Gallery opens the first preset, not a new drink.
+            if case .editPreset(nil) = Gallery.launchRoute, UserDefaults.standard.string(forKey: "SipFixture") == "S0710" {
+                path = [.editPreset(model.profile.presets.first?.id)]
+            } else if let route = Gallery.launchRoute { path = [route] }
             else if case .today = Gallery.launch?.show { path = [.day(model.todayKey)] }
         }
     }

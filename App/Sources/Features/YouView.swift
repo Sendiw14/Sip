@@ -97,7 +97,7 @@ struct YouView: View {
                 .environment(bannerWorld)
                 .onAppear { bannerWorld.sync(fishCount: min(2, model.reef.foundIDs.count), foundIDs: model.reef.foundIDs) }
                 .accessibilityHidden(true)
-            LinearGradient(colors: [.clear, Color(hex: 0x0B2A6B).opacity(0.55)], startPoint: .center, endPoint: .bottom)
+            LinearGradient(colors: [.clear, Color(hex: 0x0B2A6B).opacity(0.8)], startPoint: UnitPoint(x: 0.5, y: 0.3), endPoint: .bottom)
                 .accessibilityHidden(true)
             Button {
                 nameDraft = name
@@ -107,9 +107,9 @@ struct YouView: View {
                     if !typeSize.isAccessibilitySize {
                         Text(name.first.map { String($0).uppercased() } ?? "S")
                             .sipText(.statValue).foregroundStyle(SipColor.action)
-                            .frame(width: 64, height: 64)
+                            .frame(width: 68, height: 68)
                             .background(.white, in: .circle)
-                            .overlay(Circle().stroke(.white.opacity(0.6), lineWidth: 4).padding(-4))
+                            .overlay(Circle().stroke(SipColor.surfaceAqua.opacity(0.35), lineWidth: 4).padding(-4))
                             .accessibilityHidden(true)
                     }
                     VStack(alignment: .leading, spacing: 2) {
@@ -123,7 +123,7 @@ struct YouView: View {
             .buttonStyle(.plain)
             .accessibilityHint("Double tap to edit your name")
             .padding(.horizontal, SipSpace.margin)
-            .padding(.bottom, SipSpace.l)
+            .padding(.bottom, 32)
         }
         .frame(height: 250)
         .clipped()
@@ -135,19 +135,19 @@ struct YouView: View {
         return layout {
             stat("flame.fill", SipColor.warmth, "\(model.streak)", "day streak")
             stat("fish.fill", SipColor.action, "\(model.reef.foundIDs.count) of \(ReefCatalog.species.count)", "species")
-            stat("circle.fill", SipColor.violet, "\(model.pearlKeys.count)", "pearls")
+            stat("circle.fill", SipColor.violet.opacity(0.45), "\(model.pearlKeys.count)", "pearls")
         }
     }
 
     private func stat(_ symbol: String, _ tint: Color, _ value: String, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: SipSpace.s) {
             HStack(spacing: 4) {
                 Image(systemName: symbol).foregroundStyle(tint).accessibilityHidden(true)
-                Text(value).sipText(.rowTitle).foregroundStyle(SipColor.textPrimary).fixedSize(horizontal: false, vertical: true)
+                Text(value).sipText(.quickAdd).foregroundStyle(SipColor.textPrimary).fixedSize(horizontal: false, vertical: true)
             }
             Text(label).sipText(.caption).foregroundStyle(SipColor.textSecondary)
         }
-        .padding(12)
+        .padding(.horizontal, 10).padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(SipColor.cardSoft, in: .rect(cornerRadius: 18))
         .accessibilityElement(children: .combine)
@@ -183,7 +183,7 @@ struct YouView: View {
 
     private var sinceLine: String {
         guard let first = model.entries.first?.loggedAt else { return "Your first glass is waiting" }
-        return "Sipping since \(first.formatted(.dateTime.month(.wide))) · \(model.fmtLong(model.totalCountedML)) so far"
+        return "Sipping since \(first.formatted(.dateTime.month(.wide))) · \(model.fmtLong(model.totalCountedML))"
     }
 }
 
@@ -201,9 +201,80 @@ private struct PlusCard: View {
     }
 }
 
-/// 52 Goal and body: a draggable ring sets a custom goal; inputs explain the computed one.
+/// 52 Goal and body: the goal number leads, the inputs sit below it and change it as they change (S0703).
 struct GoalBodyView: View {
     @Environment(AppModel.self) private var model
+    @State private var settingOwn = false
+
+    var body: some View {
+        let profile = model.profile
+        Form {
+            Section {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(Units.number(model.goalML, model.unit)).sipText(SipTextStyle(size: 52, weight: .heavy, relativeTo: .largeTitle)).monospacedDigit()
+                        .foregroundStyle(SipColor.textPrimary)
+                        .contentTransition(.numericText(value: Double(model.goalML)))
+                        .minimumScaleFactor(0.5).lineLimit(1)
+                    Text("\(Units.suffix(model.unit)) a day, \(profile.customGoalML == nil ? "from you and your day" : "set by you")")
+                        .sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                }
+                .animation(SipMotion.tap, value: model.goalML)
+                .accessibilityElement(children: .combine)
+                .listRowInsets(EdgeInsets(top: SipSpace.l, leading: SipSpace.l, bottom: SipSpace.l, trailing: SipSpace.l))
+            }
+            Section(plain: "You") {
+                HStack(spacing: SipSpace.s) {
+                    SettingLabel(title: "Weight")
+                    Spacer(minLength: SipSpace.s)
+                    SettingValue("\(Int(profile.weightKg)) kg")
+                    CompactStepper(label: "Weight", value: Binding(get: { Int(profile.weightKg) }, set: { v in model.updateProfile { $0.weightKg = Double(v) } }),
+                                   range: 30...200, spoken: { "\($0) kilograms" })
+                }
+                .settingRow(vertical: 2)
+                Group {
+                    SettingPicker(title: "Activity", value: profile.activity.displayName,
+                                  selection: Binding(get: { profile.activity }, set: { a in model.updateProfile { $0.activity = a } })) {
+                        ForEach(Activity.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                    }
+                    SettingPicker(title: "Where you live", value: profile.climate.displayName,
+                                  selection: Binding(get: { profile.climate }, set: { c in model.updateProfile { $0.climate = c } })) {
+                        ForEach(Climate.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                    }
+                }
+                .settingRow()
+            }
+            Section {
+                Group {
+                    NavigationLink(value: Route.goalExplainer) { SettingLabel(title: "How your goal works") }
+                    // The draggable ring that sets your own goal moved into a sheet opened from this row (D-100).
+                    Button { settingOwn = true } label: {
+                        HStack {
+                            SettingLabel(title: "Set my own goal")
+                            Spacer(minLength: SipSpace.s)
+                            if let custom = profile.customGoalML { SettingValue(model.fmt(custom)) }
+                            SettingChevron()
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .settingRow()
+            } footer: {
+                ListNote("General guidance, not medical advice.")
+            }
+        }
+        .navigationTitle("Goal and body")
+        .plainList()
+        .settingList()
+        .sheet(isPresented: $settingOwn) { OwnGoalSheet() }
+        .accessibilityIdentifier("screen.52")
+    }
+}
+
+/// Set my own goal: drag the ring (or adjust it with VoiceOver), then save; or go back to the computed goal.
+private struct OwnGoalSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
     @State private var draft: Int?
 
     var body: some View {
@@ -212,6 +283,7 @@ struct GoalBodyView: View {
         let floor = SipConfig.goalFloorML.value, ceiling = SipConfig.goalCeilingML.value
         ScrollView {
             VStack(alignment: .leading, spacing: SipSpace.xl) {
+                Text("Set my own goal").sipText(.sheetTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
                 GeometryReader { geo in
                     let side = min(geo.size.width, 260)
                     ZStack {
@@ -244,24 +316,21 @@ struct GoalBodyView: View {
                 if let draft, draft != model.goalML {
                     Button("Save goal") {
                         model.updateProfile { $0.customGoalML = draft }
-                        self.draft = nil
+                        dismiss()
                     }
                     .buttonStyle(.sipPrimary)
                 }
                 if custom != nil {
-                    Button("Use the computed goal") { model.updateProfile { $0.customGoalML = nil }; draft = nil }
+                    Button("Use the computed goal") { model.updateProfile { $0.customGoalML = nil }; dismiss() }
                         .buttonStyle(.sipSecondary)
                 }
-                GoalInputsForm()
-                NavigationLink("How your goal works", value: Route.goalExplainer).font(.headline)
+                Button("Cancel") { dismiss() }.sipText(.rowTitle).frame(maxWidth: .infinity).minTapTarget()
                 GuidanceNote()
             }
-            .padding(.horizontal, SipSpace.margin)
-            .padding(.bottom, 100)
+            .padding(SipSpace.xl)
         }
-        .navigationTitle("Goal and body")
-        .plainList()
-        .accessibilityIdentifier("screen.52")
+        .presentationDetents([.large])
+        .presentationBackground(SipColor.surface)
     }
 }
 
@@ -274,17 +343,27 @@ struct GoalExplainerView: View {
         let doctor = model.profile.doctorLimitML
         List {
             Section {
-                ForEach(model.goal.lines, id: \.self) { Text($0).font(SipFont.row) }
+                ForEach(model.goal.lines, id: \.self) { line in
+                    let row = Self.row(line)
+                    HStack(spacing: SipSpace.s) {
+                        SettingLabel(title: row.title, subtitle: row.detail)
+                        Spacer(minLength: SipSpace.s)
+                        SettingValue(row.value)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .settingRow()
+                }
             } header: {
                 ListNote("Today: \(model.fmt(model.goalML))", header: true)
             } footer: {
                 ListNote("General guidance, not medical advice.")
             }
             Section {
-                Toggle("My doctor set my limit", isOn: Binding(
+                SettingToggle("My doctor set my limit", isOn: Binding(
                     get: { doctor != nil },
                     set: { on in model.updateProfile { $0.doctorLimitML = on ? doctorDraft : nil } }
                 ))
+                .settingRow()
                 if let doctor {
                     VolumeStepper(volume: Binding(get: { doctor }, set: { v in
                         doctorDraft = v
@@ -295,12 +374,36 @@ struct GoalExplainerView: View {
                 ListNote("With a doctor's limit, Sip uses only your number and never adds extra.")
             }
             Section {
-                NavigationLink("Set my own goal", value: Route.goalBody)
+                NavigationLink(value: Route.goalBody) { SettingLabel(title: "Set my own goal") }.settingRow()
             }
         }
         .navigationTitle("How your goal works")
         .plainList()
+        .settingList()
         .accessibilityIdentifier("screen.70")
+    }
+
+    /// One GoalEngine line as the pack's row: "Body, 63 kg x 35 ml = 2,205 ml" is Body, its working, and 2,205 ml.
+    /// The engine's lines stay the one source, so the screen cannot show an adjustment the goal does not make.
+    static func row(_ line: String) -> (title: String, detail: String?, value: String) {
+        let rounded = " a day, rounded"
+        if line.hasSuffix(rounded) { return ("Rounded", nil, String(line.dropLast(rounded.count))) }
+        var title = line, value = "", detail: String?
+        if let r = line.range(of: " = ") ?? line.range(of: ": ") {
+            title = String(line[..<r.lowerBound])
+            value = String(line[r.upperBound...])
+        }
+        if let r = title.range(of: ", ") {
+            detail = String(title[r.upperBound...])
+            title = String(title[..<r.lowerBound])
+        }
+        // "only on hot days, up to 400 ml": the condition goes under the title, the amount stays on the right.
+        if detail == nil, let r = value.range(of: ", ") {
+            let condition = value[..<r.lowerBound]
+            detail = condition.prefix(1).uppercased() + condition.dropFirst()
+            value = String(value[r.upperBound...])
+        }
+        return (title, detail, value)
     }
 }
 
@@ -313,12 +416,16 @@ struct DrinkFactorsView: View {
             Section {
                 ForEach(model.profile.presets.filter { p in DrinkPreset.defaults.contains { $0.id == p.id } }) { preset in
                     NavigationLink(value: Route.editPreset(preset.id)) {
-                        SipRow(symbol: preset.kind.symbolName, title: preset.name) {
-                            Text(preset.factorPercent == 0 ? "Not counted" : "\(preset.factorPercent)%")
-                                .font(.subheadline.weight(.semibold)).foregroundStyle(SipColor.textPrimary)
+                        HStack(spacing: SipSpace.s) {
+                            SettingLabel(symbol: preset.kind.symbolName, tint: preset.kind.tileTint, title: preset.name)
+                            Spacer(minLength: SipSpace.s)
+                            SettingValue(preset.factorPercent == 0 ? "Not counted" : "\(preset.factorPercent)%")
                         }
                     }
+                    .settingRow()
                 }
+            } header: {
+                ListNote("Each drink counts by how much water it holds.")
             } footer: {
                 ListNote("A simple rule of thumb, not a lab measurement.")
             }
@@ -342,7 +449,7 @@ struct RemindersView: View {
         let r = model.profile.reminders
         Form {
             Section {
-                Toggle("Smart reminders", isOn: Binding(get: { r.enabled }, set: { on in
+                SettingToggle("Smart reminders", symbol: "bell.fill", isOn: Binding(get: { r.enabled }, set: { on in
                     Task {
                         var allowed = on
                         if on { allowed = await model.nudges.requestPermission() }
@@ -351,6 +458,7 @@ struct RemindersView: View {
                         model.replanNudges()
                     }
                 }))
+                .settingRow()
                 if denied || (r.enabled && model.notificationStatus == .denied) {
                     // G-03: denied permission never blocks; it shows the way back.
                     Button("Notifications are off for Sip. Open Settings") {
@@ -365,11 +473,10 @@ struct RemindersView: View {
                     ForEach(ReminderStyle.allCases) { Text($0.displayName).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                // The nudge preview: the notification's words, then its actions (D-65).
                 VStack(alignment: .leading, spacing: SipSpace.s) {
-                    Text("Preview").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
-                    Text("Time for a sip").font(SipFont.headline)
-                    Text("Today \(model.fmt(model.countedToday)) of \(model.fmt(model.goalML)). \(model.fmt(model.nextNudge?.suggestedML ?? 250)) keeps you on pace.")
-                        .font(SipFont.footnote)
+                    SettingLabel(symbol: "drop.fill", title: "Time for a sip",
+                                 subtitle: "Today \(model.fmt(model.countedToday)) of \(model.fmt(model.goalML)). \(model.fmt(model.nextNudge?.suggestedML ?? 250)) keeps you on pace.")
                     HStack {
                         Button("+250 ml") { model.log(.water, volumeML: 250, source: .notification) }
                         Button("+500 ml") { model.log(.water, volumeML: 500, source: .notification) }
@@ -377,18 +484,30 @@ struct RemindersView: View {
                     }
                     .buttonStyle(.bordered).font(.caption)
                 }
-                .padding(SipSpace.s)
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Preview")
+                .settingRow()
             }
             Section(plain: "Your day") {
                 TimeRow(title: "Wake", minutes: r.wakeMinutes) { m in model.updateProfile { $0.reminders.wakeMinutes = m; $0.reminders.quietUntilMinutes = m } }
                 TimeRow(title: "Bedtime", minutes: r.bedtimeMinutes) { m in model.updateProfile { $0.reminders.bedtimeMinutes = m } }
             }
             Section(plain: "Stay quiet") {
-                Toggle("After my goal is done", isOn: bind(\.quietAfterGoal))
-                Toggle("Only when I am behind", isOn: bind(\.onlyWhenBehind))
-                Toggle("Streak reminder in the evening", isOn: bind(\.streakRiskOn))
-                Toggle("Weekly recap on Monday", isOn: bind(\.recapOn))
-                NavigationLink("Nudge limits", value: Route.nudgeLimits)
+                Group {
+                    SettingToggle("Only when I am behind", isOn: bind(\.onlyWhenBehind))
+                    NavigationLink(value: Route.nudgeLimits) {
+                        HStack {
+                            SettingLabel(title: "Nudge limits")
+                            Spacer(minLength: SipSpace.s)
+                            SettingValue("\(r.maxPerDay) a day")
+                        }
+                    }
+                    // Kept switches the pack does not draw (D-101), after the rows it does.
+                    SettingToggle("After my goal is done", isOn: bind(\.quietAfterGoal))
+                    SettingToggle("Streak reminder in the evening", isOn: bind(\.streakRiskOn))
+                    SettingToggle("Weekly recap on Monday", isOn: bind(\.recapOn))
+                }
+                .settingRow()
             }
             Section {
                 Text("Sound: Droplet · Haptic: soft tap").font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
@@ -396,6 +515,7 @@ struct RemindersView: View {
         }
         .navigationTitle("Reminders")
         .plainList()
+        .settingList()
         .onChange(of: model.profile.reminders) { model.replanNudges() }
         .accessibilityIdentifier("screen.51")
     }
@@ -405,23 +525,44 @@ struct RemindersView: View {
     }
 }
 
-/// A time-of-day picker bound to minutes after midnight.
+/// A time-of-day row bound to minutes after midnight: the pack's plain grey time, which opens a wheel to change it.
 struct TimeRow: View {
     @Environment(AppModel.self) private var model
     let title: String
     let minutes: Int
     let set: (Int) -> Void
+    @State private var open = false
 
     var body: some View {
         var calendar = Calendar.current
         calendar.timeZone = model.timeZone
         let base = calendar.startOfDay(for: model.now)
-        return DatePicker(title, selection: Binding(
-            get: { base.addingTimeInterval(Double(minutes) * 60) },
-            set: { date in
-                let p = calendar.dateComponents([.hour, .minute], from: date)
-                set((p.hour ?? 0) * 60 + (p.minute ?? 0))
-            }), displayedComponents: .hourAndMinute)
+        let date = base.addingTimeInterval(Double(minutes) * 60)
+        return VStack(spacing: 0) {
+            Button { withAnimation(SipMotion.tap) { open.toggle() } } label: {
+                HStack {
+                    SettingLabel(title: title)
+                    Spacer(minLength: SipSpace.s)
+                    Text(date.formatted(date: .omitted, time: .shortened)).sipText(.body)
+                        .foregroundStyle(open ? SipColor.link : SipColor.textSecondary)
+                }
+                .frame(minHeight: 26)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(open ? "Double tap to close the time picker" : "Double tap to change")
+            if open {
+                DatePicker(title, selection: Binding(
+                    get: { date },
+                    set: { date in
+                        let p = calendar.dateComponents([.hour, .minute], from: date)
+                        set((p.hour ?? 0) * 60 + (p.minute ?? 0))
+                    }), displayedComponents: .hourAndMinute)
+                    .datePickerStyle(.wheel)
+                    .labelsHidden()
+            }
+        }
+        .settingRow()
     }
 }
 
@@ -433,15 +574,33 @@ struct NudgeLimitsView: View {
         let r = model.profile.reminders
         Form {
             Section {
-                Text("Today: \(model.nudgesSentToday) of \(r.maxPerDay) nudges sent").font(SipFont.headline)
-                Button(model.nudgesPaused ? "Resume nudges today" : "Stop for today") { model.pauseNudgesToday(!model.nudgesPaused) }
+                Group {
+                    Text("Today: \(model.nudgesSentToday) of \(r.maxPerDay) nudges sent").sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
+                    Button { model.pauseNudgesToday(!model.nudgesPaused) } label: {
+                        Text(model.nudgesPaused ? "Resume nudges today" : "Stop for today").sipText(.rowTitle).foregroundStyle(SipColor.link)
+                    }
+                }
+                .settingRow()
             } footer: {
                 ListNote("Stop for today lasts until tomorrow morning. Siri and Control Center can do it too.")
             }
             Section(plain: "Limits") {
-                Stepper("At most \(r.maxPerDay) a day", value: Binding(get: { r.maxPerDay }, set: { v in model.updateProfile { $0.reminders.maxPerDay = v } }), in: 1...10)
-                Stepper("At least \(r.minGapMinutes) min apart", value: Binding(get: { r.minGapMinutes }, set: { v in model.updateProfile { $0.reminders.minGapMinutes = v } }), in: 30...240, step: 15)
-                Toggle("Only when I am behind", isOn: Binding(get: { r.onlyWhenBehind }, set: { v in model.updateProfile { $0.reminders.onlyWhenBehind = v } }))
+                HStack {
+                    SettingLabel(title: "At most \(r.maxPerDay) a day")
+                    Spacer(minLength: SipSpace.s)
+                    CompactStepper(label: "Nudges a day", value: Binding(get: { r.maxPerDay }, set: { v in model.updateProfile { $0.reminders.maxPerDay = v } }),
+                                   range: 1...10, spoken: { "At most \($0) a day" })
+                }
+                .settingRow(vertical: 2)
+                HStack {
+                    SettingLabel(title: "At least \(r.minGapMinutes) min apart")
+                    Spacer(minLength: SipSpace.s)
+                    CompactStepper(label: "Time between nudges", value: Binding(get: { r.minGapMinutes }, set: { v in model.updateProfile { $0.reminders.minGapMinutes = v } }),
+                                   range: 30...240, step: 15, spoken: { "At least \($0) minutes apart" })
+                }
+                .settingRow(vertical: 2)
+                SettingToggle("Only when I am behind", isOn: Binding(get: { r.onlyWhenBehind }, set: { v in model.updateProfile { $0.reminders.onlyWhenBehind = v } }))
+                    .settingRow()
             }
             Section(plain: "Quiet hours") {
                 TimeRow(title: "Quiet from", minutes: r.quietFromMinutes) { m in model.updateProfile { $0.reminders.quietFromMinutes = m } }
@@ -450,6 +609,7 @@ struct NudgeLimitsView: View {
         }
         .navigationTitle("Nudge limits")
         .plainList()
+        .settingList()
         .onChange(of: model.profile.reminders) { model.replanNudges() }
         .task { model.nudgesSentToday = await model.nudges.deliveredToday(now: model.now, timeZone: model.timeZone) }
         .accessibilityIdentifier("screen.76")
