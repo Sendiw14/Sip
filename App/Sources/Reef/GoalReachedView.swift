@@ -23,36 +23,44 @@ struct GoalReachedView: View {
             let size = proxy.size
             let lowPower = ReefWorld.frameInterval != nil
             ZStack {
-                SceneView(camera: .surface, progress: 1, flood: flood, lighting: world.fixedLighting ?? LightingClock.lighting(minute: model.minuteOfDay, appearance: model.profile.appearance, hotDay: model.isHotDay), corals: model.reef.corals)
+                // The camera dives with the rise and rests in the garden, so the flood ends on the sand and reef S0205
+                // draws. The newest colony is left to the bloom below, which grows it in place of its garden slot.
+                SceneView(camera: .dive(flood), progress: 1, flood: flood, lighting: lighting, corals: max(model.reef.corals - 1, 0))
                 // The flooded top is the brightest water; a deep veil under the text keeps it at 4.5:1 (U-08).
                 LinearGradient(stops: [.init(color: SipColor.deep.opacity(0.9), location: 0), .init(color: SipColor.deep.opacity(0.75), location: 0.42),
                                        .init(color: .clear, location: 0.7)],
                                startPoint: .top, endPoint: .bottom)
                     .opacity(textShown ? 1 : 0)
                 if let burstStart, !reduceMotion, !lowPower { BubbleBurst(start: burstStart) }
-                coralBloom(size: size)
+                coralBloom(size: size, insets: proxy.safeAreaInsets)
                 VStack(spacing: SipSpace.m) {
-                    Spacer().frame(height: 120 * size.height / 874)
+                    Spacer().frame(height: 100 * size.height / 874)
                     Text("GOAL REACHED · \(celebration.reachedAt.formatted(date: .omitted, time: .shortened))")
                         .sipText(.tag).tracking(1).foregroundStyle(.white)
                     Text(Units.number(celebration.countedML, model.unit))
                         .sipText(.floodNumber).monospacedDigit().foregroundStyle(.white)
                         .minimumScaleFactor(0.5).lineLimit(1)
                         .accessibilityLabel("\(celebration.countedML) millilitres today")
+                        .padding(.top, -7)
                     Text(model.unit == .ml ? "millilitres today" : "ounces today").sipText(.button).foregroundStyle(.white)
                         .accessibilityHidden(true)
+                        .padding(.top, -23)
                     Text(streakLine).sipText(.body).foregroundStyle(.white).multilineTextAlignment(.center)
+                        .frame(maxWidth: 300)
                     Spacer()
                     VStack(spacing: SipSpace.m) {
                         Button("See your reef") {
                             model.selectedTab = .reef
                             close()
                         }
-                        .buttonStyle(SipButtonStyle(kind: .onScene))
+                        .buttonStyle(.sipPrimary)
+                        // On the sand: ink by day, white when the night garden darkens it.
                         Button("Done") { close() }
-                            .sipText(.button).foregroundStyle(.white).frame(minWidth: 88, minHeight: 44)
+                            .sipText(.button).foregroundStyle(nightSand ? Color.white : SipColor.ink.opacity(0.75))
+                            .frame(minWidth: 88, minHeight: 44)
                     }
-                    .padding(.bottom, 40)
+                    // S0205: Done sits 29 pt over the bottom edge, on the sand.
+                    .padding(.bottom, 29)
                 }
                 .padding(.horizontal, SipSpace.margin)
                 // Fish swim through the water behind the text; a soft shadow keeps it readable over them.
@@ -68,9 +76,16 @@ struct GoalReachedView: View {
         .task { await play() }
     }
 
-    /// The new colony grows from its base with a little overshoot, a soft light behind it.
-    private func coralBloom(size: CGSize) -> some View {
-        let width = 150 * size.width / 402
+    private var lighting: SceneLighting {
+        world.fixedLighting ?? LightingClock.lighting(minute: model.minuteOfDay, appearance: model.profile.appearance, hotDay: model.isHotDay)
+    }
+
+    /// The night garden's sand is dark enough that the Done link turns white.
+    private var nightSand: Bool { lighting.prefersWhiteText(atFraction: 0.1) }
+
+    /// The new colony grows from its base on the sand with a little overshoot, a soft light behind it (S0205).
+    private func coralBloom(size: CGSize, insets: EdgeInsets) -> some View {
+        let width = 180 * size.width / 402
         return ZStack {
             Circle().fill(RadialGradient(colors: [.white.opacity(0.45), .white.opacity(0)], center: .center, startRadius: 0, endRadius: width))
                 .frame(width: width * 2, height: width * 2)
@@ -78,10 +93,12 @@ struct GoalReachedView: View {
             if let image = ArtStore.shared.image(SceneView.colonyName(day: max(model.reef.corals, 1)), width: width, scale: 3) {
                 image.resizable().scaledToFit().frame(width: width)
                     .scaleEffect(coral, anchor: .bottom)
+                    .frame(width: width * 2, height: width * 2, alignment: .bottom)
             }
         }
-        // Base on the sand, under the buttons' band, as S0205 grows it.
-        .position(x: size.width / 2, y: size.height * 0.80 - width * 0.6)
+        // Base on the sand at 730 of 874, as S0205 roots it. The stack ignores the safe area, so its frame is the
+        // whole screen, taller than the reader's size; 751 is 730 corrected by what the capture measured.
+        .position(x: size.width / 2, y: (size.height + insets.top + insets.bottom) * 751 / 874 - width)
         .accessibilityHidden(true)
     }
 

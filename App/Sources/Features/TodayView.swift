@@ -23,7 +23,7 @@ struct TodayView: View {
             GeometryReader { proxy in
                 let size = proxy.size
                 ZStack(alignment: .top) {
-                    SceneView(camera: .dive(reduceMotion ? 0 : dive * 0.75),
+                    SceneView(camera: .dive(reduceMotion ? 0 : dive),
                               progress: model.goalML > 0 ? Double(model.countedToday + previewML) / Double(model.goalML) : 0, lighting: lighting,
                               corals: model.reef.corals, goalML: model.goalML)
                         .ignoresSafeArea()
@@ -34,7 +34,8 @@ struct TodayView: View {
                             TodayDive(editing: $editing)
                                 .id("dive")
                                 .padding(.horizontal, SipSpace.floatingMargin)
-                                .padding(.bottom, 120)
+                                // The list rests above the seabed, which stays in view under it (S0206).
+                                .padding(.bottom, 184)
                         }
                         .environment(\.colorScheme, .light)
                     }
@@ -60,6 +61,13 @@ struct TodayView: View {
                             .padding(.horizontal, SipSpace.floatingMargin)
                             .padding(.top, 58 * size.height / 874)
                             .transition(.opacity)
+                        // Under the surface the first page's toast is out of view; it rests above the tab bar instead.
+                        if let toast = model.toast {
+                            UndoToast(toast: toast)
+                                .padding(.horizontal, SipSpace.margin)
+                                .frame(maxHeight: .infinity, alignment: .bottom)
+                                .padding(.bottom, 104)
+                        }
                     }
                 }
             }
@@ -131,6 +139,13 @@ private struct TodayScenePage: View {
     private var hero: SceneLayout.Hero { layout.hero(progress: shownProgress) }
     private var bottomTop: CGFloat { size.height - 84 - 120 }
     private var canPour: Bool { !voiceOver && !switchControl && !diving }
+    /// The pace chip follows the preview while pouring (7.2).
+    private var pace: PaceStatus {
+        PaceLine.status(minuteOfDay: model.minuteOfDay, countedML: shownCounted, goalML: model.goalML,
+                        wakeMinutes: model.profile.reminders.wakeMinutes, bedtimeMinutes: model.profile.reminders.bedtimeMinutes)
+    }
+    /// Hidden after three pours (7.2); a Gallery entry may pin it to the state its screen draws.
+    private var showsHint: Bool { !canPour || (Gallery.launch?.pourHint ?? (pourCount < PourSession.hintPours)) }
 
     var body: some View {
         Group {
@@ -141,6 +156,7 @@ private struct TodayScenePage: View {
                     heroBlock
                     middle
                     bottom
+                    if showsHint { hint }
                 }
                 .padding(.top, 62 * size.height / 874)
                 .padding(.bottom, 110)
@@ -148,18 +164,34 @@ private struct TodayScenePage: View {
             } else {
                 ScenePageLayout(scene: layout, hero: hero, bottomTop: bottomTop) {
                     header.layoutValue(key: Slot.self, value: .header)
-                    GoalLine(label: "Goal · \(model.fmt(model.goalML))",
-                             color: lighting.prefersWhiteText(atFraction: Double(layout.goalLineY / max(size.height, 1))) ? .white.opacity(0.9) : SipColor.ink.opacity(0.75))
-                        .padding(.horizontal, 20)
-                        .layoutValue(key: Slot.self, value: .goal)
+                    // The goal label is the way to "Why this goal" (it was a link under the morning greeting; D-75).
+                    NavigationLink(value: Route.goalExplainer) {
+                        GoalLine(label: "Goal · \(model.fmt(model.goalML))",
+                                 color: lighting.prefersWhiteText(atFraction: Double(layout.goalLineY / max(size.height, 1))) ? .white.opacity(0.9) : SipColor.ink.opacity(0.75))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Shows why your goal is this amount")
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+                    .padding(.horizontal, 20)
+                    .layoutValue(key: Slot.self, value: .goal)
                     heroBlock.layoutValue(key: Slot.self, value: .hero)
                     middle.layoutValue(key: Slot.self, value: .middle)
                     bottom.layoutValue(key: Slot.self, value: .bottom)
+                    if showsHint { hint.layoutValue(key: Slot.self, value: .hint) }
                 }
                 .frame(height: size.height)
             }
         }
         .background(alignment: .top) { water }
+        // Behind the chrome: S0203 draws the stream passing behind the pace chip and the goal label.
+        .background(alignment: .topLeading) {
+            if let pour {
+                PourStream(from: CGPoint(x: size.width * 0.88, y: 0), surface: CGFloat(hero.waterline), finger: pourPoint,
+                           cancelling: pour.overCancelZone, reduceMotion: reduceMotion)
+                    .allowsHitTesting(false)
+            }
+        }
         .overlay(alignment: .topLeading) { pourChrome }
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : SipMotion.rise, value: model.countedToday)
         .sensoryFeedback(trigger: haptic) { _, h in h.feedback }
@@ -174,7 +206,8 @@ private struct TodayScenePage: View {
     private var header: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: SipSpace.s))
             : AnyLayout(HStackLayout(alignment: .top))
-        return layout {
+        return VStack(alignment: .leading, spacing: SipSpace.s) {
+        layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Today").sipText(.largeTitle).foregroundStyle(chromeInk).accessibilityAddTraits(.isHeader)
                 Text(model.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
@@ -195,6 +228,9 @@ private struct TodayScenePage: View {
             .padding(.leading, 4)
             .sipGlass(onDark ? .dark : .light, in: .capsule)
         }
+            // S0210: one quiet line in a glass capsule under the date; nothing is blocked.
+            if model.isOffline { OfflineBanner() }
+        }
         .padding(.horizontal, SipSpace.l)
     }
 
@@ -203,35 +239,28 @@ private struct TodayScenePage: View {
         let white = hero.onWater || heroOnDark
         let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: SipSpace.s))
             : AnyLayout(HStackLayout(alignment: .center))
-        return VStack(alignment: .leading, spacing: 4) {
+        // The row's top is the chip's top (134 pt above the waterline); -10 puts the number's cap top where the pack
+        // draws it (6.3), since the text box carries the font's ascender above the digits.
+        return VStack(alignment: .leading, spacing: typeSize.isAccessibilitySize ? 4 : -10) {
             row {
                 HeroLabel(percent: goal > 0 ? min(999, counted * 100 / goal) : 0, remaining: model.fmt(max(0, goal - counted)),
                           goal: model.fmt(goal), onWater: white && !heroNeedsGround)
                     .padding(.horizontal, heroNeedsGround ? 10 : 0).padding(.vertical, heroNeedsGround ? 3 : 0)
                     .background { if heroNeedsGround { Capsule().fill(.white.opacity(0.85)) } }
                 if !typeSize.isAccessibilitySize { Spacer(minLength: SipSpace.s) }
-                if let label = model.pace.label(in: model.unit) {
+                if model.phase == .night {
+                    PaceChip(text: "Quiet until \(clock(model.profile.reminders.quietUntilMinutes))", tone: .warm)
+                } else if model.isHotDay, model.goal.hotDayML > 0 {
+                    // S0208: on a hot day the chip states the reason for the raised goal.
+                    PaceChip(text: "Hot day +\(model.fmt(model.goal.hotDayML))", tone: .warm)
+                } else if let label = pace.label(in: model.unit) {
                     PaceChip(text: label).accessibilityIdentifier("04.pace")
                 } else if model.goal.hotDayML > 0 {
-                    PaceChip(text: "Hot day · +\(model.fmt(model.goal.hotDayML))", tone: .warm)
+                    PaceChip(text: "Hot day +\(model.fmt(model.goal.hotDayML))", tone: .warm)
                 }
             }
+            .frame(minHeight: SipSize.paceChipHeight)
             number(counted: counted, goal: goal, white: white)
-            if model.isHotDay {
-                // On a chip: right under the number the surface is at its brightest, so text needs its own ground.
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: SipSpace.s) {
-                        Text("Hot day, \(Int((model.weather.snapshot?.maxTempC ?? 0).rounded()))° at peak").sipText(.footnote)
-                        NavigationLink("Why", value: Route.goalExplainer).sipText(.tag).underline().minTapTarget()
-                    }
-                    WeatherAttribution()
-                }
-                .foregroundStyle(SipColor.ink)
-                .padding(.horizontal, 12).padding(.vertical, 4)
-                .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
-                .environment(\.colorScheme, .light)
-                .padding(.top, 6)
-            }
         }
         .padding(.horizontal, 20)
         .accessibilityElement(children: .contain)
@@ -256,27 +285,41 @@ private struct TodayScenePage: View {
         VStack(alignment: .leading, spacing: SipSpace.cardGap) {
             switch model.phase {
             case .morning:
-                if !model.showLightDayCard { MorningGreeting(ink: heroInk) }
-            case .night, .goalDone:
+                // S0201, S0209: the greeting stands alone, the card sits lower with the cloud between them.
+                MorningGreeting(ink: heroInk).padding(.bottom, 56)
+            case .goalDone:
                 NightNote(ink: heroInk)
-            case .day:
+            case .night, .day:
                 EmptyView()
             }
-            if model.isOffline { OfflineBanner() }
             if model.showLightDayCard { LightDayCard() }
             if model.streakAtRisk { StreakRiskBanner() }
             if model.safetyTripped { SafetyBanner() }
+            // M-02: the undo toast rests above the next-sip card (S0204); other tabs show it at the bottom.
+            if let toast = model.toast {
+                UndoToast(toast: toast).frame(maxWidth: 300).frame(maxWidth: .infinity)
+            }
             switch model.phase {
             case .morning where !model.showLightDayCard:
                 Button { firstGlass() } label: {
-                    GlassCard(symbol: "drop.fill", title: "Log my first glass, \(model.fmt(SipConfig.wakeUpGlassML.value))",
-                              subtitle: "Starts today's water", recipe: .lightSolid)
+                    if model.minuteOfDay < 9 * 60, !model.reef.foundIDs.contains("clownFish") {
+                        GlassCard(symbol: "fish.fill", title: "Log your first glass", subtitle: "A Clown Fish joins if you log before 9 AM")
+                    } else {
+                        GlassCard(symbol: "drop.fill", title: "Log your first glass", subtitle: "Starts today's water")
+                    }
                 }
                 .buttonStyle(.plain)
+                // The card does not print the amount; VoiceOver still says what a tap logs.
+                .accessibilityLabel("Log your first glass, \(model.fmt(SipConfig.wakeUpGlassML.value))")
                 .accessibilityIdentifier("16.firstGlass")
             case .day:
-                if let next = model.nextNudge { NextSipCard(nudge: next) }
-            case .night, .goalDone:
+                // S0208 draws the hot-day card where the next-sip card goes; on a hot day the next sip moves to the
+                // top of the dive, one scroll down (D-77).
+                if model.isHotDay { HotDayNote() } else if let next = model.nextNudge { NextSipCard(nudge: next) }
+            case .night:
+                GlassCard(symbol: "moon.fill", title: "Your reef is asleep", subtitle: "A small glass by the bed is fine",
+                          showsChevron: false)
+            case .goalDone:
                 GlassCard(symbol: "moon.fill", title: "Quiet until \(clock(model.profile.reminders.quietUntilMinutes))",
                           subtitle: "No reminders. A small glass by the bed is fine.", showsChevron: false)
             default:
@@ -289,27 +332,35 @@ private struct TodayScenePage: View {
         .accessibilityHidden(pour != nil)
     }
 
-    /// Quick add and the pour hint, just above the tab bar.
+    /// Quick add, just above the tab bar.
     private var bottom: some View {
         let stacked = typeSize.isAccessibilitySize
         let row = stacked ? AnyLayout(VStackLayout(spacing: SipSpace.s)) : AnyLayout(HStackLayout(spacing: SipSpace.s))
-        return VStack(spacing: SipSpace.l) {
-            row {
-                quick(250, label: "Glass", id: "04.quickAdd250", at: 0.17)
-                quick(500, label: "Bottle", id: "04.quickAdd500", at: 0.5)
-                QuickAddButton(amount: "Other", label: "Tea, coffee…", dark: true) { model.moment = .log }
-                    .accessibilityIdentifier("04.other")
-            }
-            .opacity(pour == nil ? 1 : 0.28)
-            .allowsHitTesting(pour == nil)
-            .accessibilityHidden(pour != nil)
-            if pourCount < PourSession.hintPours || !canPour {
-                Text(canPour ? "Hold the water to pour" : "Use the buttons below to add a drink")
-                    .sipText(.footnote).foregroundStyle(onDark ? Color.white.opacity(0.85) : Color.white)
-                    .opacity(pour == nil ? 1 : 0)
-            }
+        return row {
+            quick(250, label: "Glass", id: "04.quickAdd250", at: 0.17)
+            quick(500, label: "Bottle", id: "04.quickAdd500", at: 0.5)
+            QuickAddButton(amount: "Other", label: "Tea, coffee…", dark: true) { model.moment = .log }
+                .accessibilityIdentifier("04.other")
         }
+        .opacity(pour == nil ? 1 : 0.28)
+        .allowsHitTesting(pour == nil)
+        .accessibilityHidden(pour != nil)
         .padding(.horizontal, SipSpace.floatingMargin)
+    }
+
+    /// The pour hint: above the cards when they sit under the hero, else under quick add (the layout decides).
+    private var hint: some View {
+        HStack(spacing: 6) {
+            if canPour { Image(systemName: "hand.tap.fill").accessibilityHidden(true) }
+            Text(canPour ? "Hold the water to pour" : "Use the buttons below to add a drink")
+        }
+            .sipText(.footnote).foregroundStyle(onDark ? Color.white.opacity(0.85) : Color.white)
+            // A2-01: white on the day water above the cards measured 2.72:1, so by day it sits on dark glass (6.98:1
+            // or better); the night water passes bare (9.52:1).
+            .padding(.horizontal, onDark ? 0 : 12).frame(minHeight: onDark ? 0 : 28)
+            .background { if !onDark { Capsule().fill(.clear).sipGlass(.dark, in: .capsule) } }
+            .frame(maxWidth: .infinity)
+            .opacity(pour == nil ? 1 : 0)
     }
 
     private func quick(_ ml: Int, label: String, id: String, at x: Double) -> some View {
@@ -351,17 +402,16 @@ private struct TodayScenePage: View {
     private var pourChrome: some View {
         ZStack(alignment: .topLeading) {
             if let pour {
-                PourStream(from: CGPoint(x: size.width * 0.82, y: 0), surface: CGFloat(hero.waterline), finger: pourPoint,
-                           cancelling: pour.overCancelZone, reduceMotion: reduceMotion)
                 VStack(spacing: 0) {
                     Text(pour.chipTitle(model.fmt)).sipText(.quickAdd).monospacedDigit().contentTransition(.numericText())
+                        .foregroundStyle(SipColor.action)
                     Text(pour.chipSubtitle).sipText(.caption)
                 }
                 .foregroundStyle(SipColor.ink)
                 .padding(.horizontal, 14).padding(.vertical, 8)
                 .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
                 .fixedSize()
-                .position(x: min(max(pourPoint.x, 90), size.width - 90), y: max(pourPoint.y - 76, 40))
+                .position(x: min(max(pourPoint.x, 90), size.width - 90), y: max(pourPoint.y - 64, 40))
                 .accessibilityIdentifier("04.pourChip")
             }
             ForEach(floats) { tag in FloatTagView(tag: tag) }
@@ -450,18 +500,19 @@ private struct TodayScenePage: View {
 
     /// The Gallery still of S0203 (or `-SipPourPreview <seconds>`): a pour held mid-way.
     private func applyPreviewArgument() {
-        let held = Gallery.todayStill == .pour ? 2.6 : UserDefaults.standard.double(forKey: "SipPourPreview")
+        // 1.8 s pours 180 ml, the amount S0203 draws.
+        let held = Gallery.todayStill == .pour ? 1.8 : UserDefaults.standard.double(forKey: "SipPourPreview")
         guard held > 0, pour == nil, size.height > 0 else { return }
         var s = PourSession()
         _ = s.advance(by: held)
         pour = s
-        pourPoint = CGPoint(x: size.width * 0.55, y: CGFloat(layout.hero(progress: shownProgress).waterline) + 150)
+        pourPoint = CGPoint(x: size.width * 0.4, y: CGFloat(layout.hero(progress: shownProgress).waterline) + 206)
     }
 }
 
 /// Which part of the first page a subview is.
 private enum Slot: LayoutValueKey {
-    enum Role { case header, goal, hero, middle, bottom }
+    enum Role { case header, goal, hero, middle, bottom, hint }
     static let defaultValue = Role.middle
 }
 
@@ -484,25 +535,35 @@ private struct ScenePageLayout: Layout {
             v.place(at: CGPoint(x: bounds.minX, y: bounds.minY + y), proposal: width)
         }
         let heroView = subviews.first { $0[Slot.self] == .hero }
-        let heroTop = CGFloat(hero.labelTop)
+        // The hero row starts at the chip's top, the tallest thing in it (6.3).
+        let heroTop = CGFloat(hero.chipTop)
         let heroBottom = heroTop + (heroView.map(height) ?? 0)
         let (belowTop, belowBottom) = (heroBottom + 16, bottomTop - 12)
         let headerBottom = CGFloat(scene.dateLineBottom)
+        let middleHeight = subviews.first { $0[Slot.self] == .middle }.map(height) ?? 0
+        let middleBelow = belowBottom - belowTop >= middleHeight
+        let bottomHeight = subviews.first { $0[Slot.self] == .bottom }.map(height) ?? 0
         for v in subviews {
             switch v[Slot.self] {
             case .header: put(v, 62 * k)
-            case .goal: put(v, CGFloat(scene.goalLineY) - height(v) + 1)
+            // Centred on the goal height, line and label on one row.
+            case .goal: put(v, CGFloat(scene.goalLineY) - height(v) / 2)
             case .hero: put(v, heroTop)
             case .bottom: put(v, bottomTop)
             case .middle:
-                let h = height(v)
-                if belowBottom - belowTop >= h {
+                let h = middleHeight
+                if middleBelow {
                     put(v, belowBottom - h)
                 } else {
                     // Above the hero: 72 pt under the date line as S0201 draws the greeting, moving up toward the
                     // header (never closer than 16 pt) on short screens so it clears the hero label.
                     put(v, max(headerBottom + 16, min(headerBottom + 72 * k, heroTop - 12 - h)))
                 }
+            case .hint:
+                // S0202 draws it just above the cards; S0201, with the cards up top, under quick add.
+                let h = height(v)
+                let aboveCards = belowBottom - (middleHeight > 0 ? middleHeight + 12 : 0) - h
+                put(v, middleBelow && aboveCards >= belowTop ? aboveCards : bottomTop + bottomHeight + 16)
             }
         }
     }
@@ -517,7 +578,10 @@ private struct TodayDive: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SipSpace.cardGap) {
-            if model.isHotDay, model.phase == .day { HeatDayCard() }
+            if model.isHotDay, model.phase == .day {
+                if let next = model.nextNudge { NextSipCard(nudge: next) }
+                HeatDayCard()
+            }
             if model.nudgesPaused, model.phase == .day, !model.safetyTripped { PausedCard() }
             if Set(model.todayEntries.map(\.kind.mixGroup)).count > 1 { TodayMixCard() }
             sips
@@ -528,25 +592,32 @@ private struct TodayDive: View {
     @ViewBuilder private var sips: some View {
         let entries = Array(model.todayEntries.reversed())
         if !entries.isEmpty {
+            // White on the deep water, as S0206 draws it (measured in the contrast probe).
             HStack {
-                Text("Today's sips").sipText(.rowTitle).foregroundStyle(SipColor.ink).accessibilityAddTraits(.isHeader)
+                Text("Today's sips").sipText(.button).accessibilityAddTraits(.isHeader)
                 Spacer()
-                NavigationLink("See your day", value: Route.day(model.todayKey)).sipText(.chip).foregroundStyle(SipColor.link)
+                NavigationLink("See your day", value: Route.day(model.todayKey)).sipText(.chip).minTapTarget()
             }
+            .foregroundStyle(.white)
             .padding(.horizontal, 14)
-            .frame(minHeight: 44)
-            .sipGlass(.light, in: .capsule)
+            // A2-01: bare white on the day dive measured 3.80:1, so the heading sits on dark glass.
+            .background { Capsule().fill(.clear).sipGlass(.dark, in: .capsule).frame(height: 36) }
+            // The link's 44 pt row is mostly empty target: pull it up so the heading's text sits where S0206 sets it.
+            .padding(.top, -16).padding(.bottom, -8)
+            VStack(spacing: SipSpace.s) {
             ForEach(entries) { entry in
                 Button { editing = entry } label: {
                     EntryRow(entry: entry)
                         .padding(.horizontal, 12)
-                        .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.listCard))
+                        .frame(minHeight: 56)
+                        .sipGlass(.light, in: .rect(cornerRadius: SipRadius.listCard))
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
                     Button("Edit", systemImage: "pencil") { editing = entry }
                     Button("Delete", systemImage: "trash", role: .destructive) { model.delete(entry.id) }
                 }
+            }
             }
         } else if model.phase == .day {
             // 42: never a blank list.
@@ -584,23 +655,17 @@ private struct CollapsedHeader: View {
 
 // MARK: - Morning and night text
 
-/// S0201: the greeting, the early-bird line and the goal with its reason.
+/// S0201: the greeting, with the name when there is one. The early-bird line lives on the first-glass card and the
+/// goal's "Why" on the goal label (D-75).
 private struct MorningGreeting: View {
     let ink: Color
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SipSpace.s) {
-            Text(greeting).sipText(.sectionTitle).foregroundStyle(ink)
-            if model.minuteOfDay < 9 * 60, !model.reef.foundIDs.contains("clownFish") {
-                Label("A Clown Fish joins if you log before 9 AM.", systemImage: "fish.fill").sipText(.footnote).foregroundStyle(ink)
-            }
-            HStack(spacing: SipSpace.s) {
-                Text("Today's goal \(model.fmt(model.goalML))").sipText(.footnote).foregroundStyle(ink.opacity(0.8))
-                NavigationLink("Why", value: Route.goalExplainer).sipText(.tag).underline().foregroundStyle(ink).minTapTarget()
-            }
-        }
-        .padding(.horizontal, 4)
+        let name = model.profile.displayName.trimmingCharacters(in: .whitespaces)
+        Text(name.isEmpty ? greeting : "\(greeting), \(name)").sipText(.sectionTitle).foregroundStyle(ink)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, 4)
     }
 
     /// The card shows until the first log, which can be late in the day.
@@ -609,6 +674,29 @@ private struct MorningGreeting: View {
         case ..<(12 * 60): "Good morning"
         case ..<(17 * 60): "Good afternoon"
         default: "Good evening"
+        }
+    }
+}
+
+/// S0208: the weather attribution (G-08, DD-14) on its own glass capsule, over the hot-day card. The card opens
+/// "Why this goal", the link the hot-day line used to carry.
+private struct HotDayNote: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        // -6: the attribution's 44 pt row is mostly empty target; its text sits 16 pt over the card, as S0208 draws it.
+        VStack(alignment: .leading, spacing: -6) {
+            // A light scrim behind the small text (A2-01), kept to the text's height; the link keeps its 44 pt target.
+            WeatherAttribution()
+                .padding(.horizontal, 10)
+                .background { Capsule().fill(.white.opacity(0.9)).frame(height: 24) }
+                .environment(\.colorScheme, .light)
+            NavigationLink(value: Route.goalExplainer) {
+                GlassCard(symbol: "sun.max.fill", title: "Hot day, \(Int((model.weather.snapshot?.maxTempC ?? 0).rounded()))° at peak",
+                          subtitle: "Most of the extra lands this afternoon", accent: SipColor.warmth)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Shows why your goal is higher today")
         }
     }
 }
@@ -703,6 +791,10 @@ private struct PourStream: View {
                     stream.closeSubpath()
                     ctx.fill(stream, with: .linearGradient(Gradient(colors: [Color(hex: 0xBFEFFF).opacity(0.5), Color(hex: 0x58CBF8).opacity(0.9)]),
                                                          startPoint: from, endPoint: CGPoint(x: from.x, y: surface)))
+                    // The splash ring where the stream meets the surface.
+                    let splash = CGRect(x: from.x - 16, y: surface - 4, width: 32, height: 8)
+                    ctx.stroke(Path(ellipseIn: splash), with: .color(.white.opacity(0.85)), lineWidth: 1.5)
+                    ctx.stroke(Path(ellipseIn: splash.insetBy(dx: -8, dy: -2.5)), with: .color(.white.opacity(0.4)), lineWidth: 1)
                     for i in 0..<5 {
                         let a = Double(i) / 5 * .pi + t * 3
                         let r = CGFloat(10 + 6 * sin(t * 6 + Double(i)))
@@ -710,6 +802,10 @@ private struct PourStream: View {
                         ctx.fill(Path(ellipseIn: CGRect(x: p.x - 2, y: p.y - 2, width: 4, height: 4)), with: .color(.white.opacity(0.8)))
                     }
                 }
+                // The finger's own disc, with the rings pulsing out from it.
+                let disc = CGRect(x: finger.x - 22, y: finger.y - 22, width: 44, height: 44)
+                ctx.fill(Path(ellipseIn: disc), with: .color(.white.opacity(cancelling ? 0.15 : 0.3)))
+                ctx.stroke(Path(ellipseIn: disc), with: .color(.white.opacity(cancelling ? 0.4 : 0.9)), lineWidth: 2)
                 for i in 0..<2 {
                     let k = reduceMotion ? 0.5 : (t * 1.2 + Double(i) * 0.5).truncatingRemainder(dividingBy: 1)
                     let r = CGFloat(18 + 42 * k)

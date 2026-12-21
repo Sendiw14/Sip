@@ -61,7 +61,7 @@ struct HeroNumber: View {
     private var unitText: some View { Text(unit).sipText(.heroUnit) }
 }
 
-/// "58%" in Sip Blue Bold 17 and "1,050 ml to go" in body; at zero "Fresh day" and the goal.
+/// "58%" in Sip Blue Bold 17 and "1,050 ml to go" in body; at zero "Fresh day" and the whole goal to go.
 struct HeroLabel: View {
     let percent: Int
     let remaining: String
@@ -72,7 +72,7 @@ struct HeroLabel: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             if percent == 0 {
                 Text("Fresh day").sipText(.button).foregroundStyle(onWater ? .white : SipColor.action)
-                Text("Goal \(goal)").sipText(.body).foregroundStyle(onWater ? .white.opacity(0.85) : SipColor.textSecondary)
+                Text("\(remaining) to go").sipText(.body).foregroundStyle(onWater ? .white.opacity(0.85) : SipColor.textSecondary)
             } else {
                 Text("\(percent)%").sipText(.button).monospacedDigit().foregroundStyle(onWater ? .white : SipColor.action)
                     .contentTransition(.numericText(value: Double(percent)))
@@ -101,17 +101,17 @@ struct PaceChip: View {
     }
 }
 
-/// Dashed goal line at the goal height with "Goal · 2,500 ml" right-aligned above it.
+/// Light dashed goal line at the goal height with "Goal · 2,500 ml" at its right end, on the same row.
 struct GoalLine: View {
     let label: String
-    /// Ink on day skies, white at night (lighting decides).
+    /// Ink on day skies, white at night (lighting decides). The label keeps it; the line is a quieter share of it.
     var color: Color = SipColor.ink.opacity(0.55)
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 4) {
-            Text(label).sipText(.goalLabel).foregroundStyle(color)
-            Line().stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: [5, 5])).frame(height: 1.5)
+        HStack(spacing: 8) {
+            Line().stroke(color.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [3, 4])).frame(height: 1)
                 .accessibilityHidden(true)
+            Text(label).sipText(.goalLabel).foregroundStyle(color).fixedSize()
         }
     }
 
@@ -151,10 +151,12 @@ struct GlassCard: View {
     var subtitle: String?
     var recipe: SipGlass = .light
     var showsChevron = true
+    /// The icon tile's accent when it is not Sip Blue (the sun on the hot-day card).
+    var accent: Color?
 
     var body: some View {
         HStack(spacing: SipSpace.m) {
-            IconTile(symbol: symbol, accent: recipe == .dark ? .white : SipColor.action)
+            IconTile(symbol: symbol, accent: accent ?? (recipe == .dark ? .white : SipColor.action))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).sipText(.rowTitle)
                 if let subtitle { Text(subtitle).sipText(.footnote) }
