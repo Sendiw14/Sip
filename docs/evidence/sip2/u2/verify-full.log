@@ -1,0 +1,9 @@
+== xcodegen
+== SipCore swift test
+== SipTests
+== SipWatch build
+== SipUITests
+== accessibility audit (ratchet)
+audit issues: 131 (limit 130)
+FAILED: audit issues rose above 130
+verify exit 1

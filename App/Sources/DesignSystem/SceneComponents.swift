@@ -96,7 +96,8 @@ struct PaceChip: View {
         }
         .padding(.horizontal, 12)
         .frame(minHeight: SipSize.paceChipHeight)
-        .background(.white.opacity(0.85), in: .capsule)
+        // Opaque: over moving water a translucent chip let the scene lower the text contrast.
+        .background(.white, in: .capsule)
     }
 }
 
@@ -156,7 +157,7 @@ struct GlassCard: View {
             IconTile(symbol: symbol, accent: recipe == .dark ? .white : SipColor.action)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).sipText(.rowTitle)
-                if let subtitle { Text(subtitle).sipText(.footnote).opacity(0.75) }
+                if let subtitle { Text(subtitle).sipText(.footnote) }
             }
             .foregroundStyle(recipe.foreground)
             Spacer(minLength: 0)
@@ -198,10 +199,11 @@ struct SipPreset: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title).sipText(.chip).monospacedDigit()
+            // Four to a row: the title shrinks a little rather than truncate.
+            Text(title).sipText(.chip).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                 .foregroundStyle(selected ? SipColor.link : SipColor.textPrimary)
-                .padding(.horizontal, SipSpace.l)
-                .frame(minHeight: max(SipSize.presetHeight, 44))
+                .padding(.horizontal, SipSpace.s)
+                .frame(maxWidth: .infinity, minHeight: max(SipSize.presetHeight, 44))
                 .background(selected ? SipColor.selectedTint : SipColor.surfaceRaised, in: .rect(cornerRadius: SipRadius.preset))
         }
         .buttonStyle(.plain)
