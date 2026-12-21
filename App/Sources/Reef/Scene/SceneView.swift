@@ -53,9 +53,10 @@ struct SceneView: View, @preconcurrency Animatable {
         }
     }
 
-    /// The layout every screen shares with its chrome: date line ending at 124 and the tab bar 84 from the bottom, scaled.
+    /// The layout every screen shares with its chrome: the header starts 62 of 874 down and is 62 pt of text, which does
+    /// not scale with the screen; the tab bar is 84 from the bottom.
     static func layout(_ size: CGSize) -> SceneLayout {
-        SceneLayout(dateLineBottom: 124 * size.height / 874, tabBarTop: size.height - 84)
+        SceneLayout(dateLineBottom: 62 * size.height / 874 + 62, tabBarTop: size.height - 84)
     }
 
     var body: some View {

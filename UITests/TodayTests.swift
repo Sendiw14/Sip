@@ -85,6 +85,43 @@ final class TodayTests: XCTestCase {
         XCTAssertEqual(waitForTotal { $0 == before }, before)
     }
 
+    /// From the first glass to past the goal: the undo toast never lies on a card, the header, quick add or the tab bar.
+    /// The room for it differs at every water level, least of all on a 667 pt screen.
+    func testUndoToastCoversNothingAtAnyWaterLevel() throws {
+        app.terminate()
+        app.launchArguments = ["-SipFixture", "newUser", "-SipClock", "2026-12-14T13:10:00"]
+        app.launch()
+        let quick = app.buttons["04.quickAdd250"]
+        XCTAssert(quick.waitForExistence(timeout: 10))
+        let undo = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Undo'"))
+        for glass in 1...11 {
+            quick.tap()
+            let done = app.buttons["Done"]
+            if glass >= 9, done.waitForExistence(timeout: 3) {
+                done.tap()
+                _ = done.waitForNonExistence(timeout: 3)
+                continue
+            }
+            XCTAssert(undo.firstMatch.waitForExistence(timeout: 5), "no toast after glass \(glass)")
+            // Past the spring of the water and the cards.
+            sleep(1)
+            // One snapshot, so every frame is from the same moment.
+            let buttons = Self.buttons(in: try app.snapshot())
+            let toasts = buttons.filter { $0.identifier == "04b.undo" }
+            XCTAssertEqual(toasts.count, 1, "glass \(glass): \(toasts.map(\.frame))")
+            guard let toast = toasts.first?.frame else { continue }
+            for other in buttons where !["04b.undo", "04.vessel"].contains(other.identifier) && !other.frame.isEmpty {
+                let overlap = min(other.frame.maxY, toast.maxY) - max(other.frame.minY, toast.minY)
+                XCTAssertLessThanOrEqual(overlap, 1, "glass \(glass): the toast \(toast) lies on \(other.label) \(other.frame)")
+            }
+        }
+    }
+
+    /// Stops at each button: the toast is one combined button with its Undo inside.
+    private static func buttons(in element: XCUIElementSnapshot) -> [XCUIElementSnapshot] {
+        element.elementType == .button ? [element] : element.children.flatMap(buttons)
+    }
+
     func testQuickAddSitsAboveTheTabBar() {
         let quick = app.buttons["04.quickAdd250"]
         let bar = app.tabBars.firstMatch

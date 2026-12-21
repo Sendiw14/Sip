@@ -144,6 +144,11 @@ private struct TodayScenePage: View {
     private var shownProgress: Double { model.goalML > 0 ? Double(shownCounted) / Double(model.goalML) : 0 }
     private var layout: SceneLayout { SceneView.layout(size) }
     private var hero: SceneLayout.Hero { layout.hero(progress: shownProgress) }
+    /// For a few glasses before the goal the label row climbs through the goal line. The line steps aside then: once the
+    /// hero is pinned it has its own place between the row and the number.
+    private var heroCrossesGoal: Bool {
+        !hero.pinned && hero.chipTop < layout.goalLineY + 10 && hero.chipTop + Double(SipSize.paceChipHeight) > layout.goalLineY - 10
+    }
     private var bottomTop: CGFloat { size.height - 84 - 120 }
     private var canPour: Bool { !voiceOver && !switchControl && !diving }
     /// The pace chip follows the preview while pouring (7.2).
@@ -185,7 +190,7 @@ private struct TodayScenePage: View {
             } else {
                 ScenePageLayout(scene: layout, hero: hero, bottomTop: bottomTop) {
                     header.layoutValue(key: Slot.self, value: .header)
-                    goalLink.layoutValue(key: Slot.self, value: .goal)
+                    goalLink.opacity(heroCrossesGoal ? 0 : 1).layoutValue(key: Slot.self, value: .goal)
                     heroBlock.layoutValue(key: Slot.self, value: .hero)
                     middle.layoutValue(key: Slot.self, value: .middle)
                     undoToast.layoutValue(key: Slot.self, value: .toast)
@@ -251,7 +256,7 @@ private struct TodayScenePage: View {
             if !typeSize.isAccessibilitySize { Spacer(minLength: SipSpace.s) }
             HStack(spacing: 0) {
                 Button { model.moment = .askSip } label: {
-                    Image(systemName: "sparkles").font(.body.weight(.semibold)).frame(width: 44, height: 40)
+                    Image(systemName: "sparkles").font(.body.weight(.semibold)).padding(.horizontal, 4).frame(minWidth: 44, minHeight: 40)
                 }
                 .accessibilityLabel("Ask Sip")
                 .foregroundStyle(onDark ? Color.white : SipColor.action)
@@ -318,7 +323,7 @@ private struct TodayScenePage: View {
             case .morning:
                 // S0201, S0209: the greeting stands alone, the card sits lower with the cloud between them.
                 // The opened light-day card needs that room on short phones, so it stands without the greeting.
-                if !lightDayExpanded || !model.showLightDayCard { MorningGreeting(ink: heroInk).padding(.bottom, 56) }
+                if !lightDayExpanded || !model.showLightDayCard { MorningGreeting(ink: heroInk).padding(.bottom, size.height < 700 ? 8 : 56) }
             case .goalDone:
                 NightNote(ink: heroInk)
             case .night, .day:

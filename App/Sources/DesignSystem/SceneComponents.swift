@@ -107,11 +107,15 @@ struct GoalLine: View {
     var opensExplainer = false
     /// Ink on day skies, white at night (lighting decides). The label keeps it; the line is a quieter share of it.
     var color: Color = SipColor.ink.opacity(0.55)
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: 8) {
-            Line().stroke(color.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [3, 4])).frame(height: 1)
-                .accessibilityHidden(true)
+            // At accessibility sizes the label needs the whole width, and wraps.
+            if !typeSize.isAccessibilitySize {
+                Line().stroke(color.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [3, 4])).frame(height: 1)
+                    .accessibilityHidden(true)
+            }
             if opensExplainer {
                 NavigationLink(value: Route.goalExplainer) { text.frame(minWidth: 44, minHeight: 44).contentShape(.rect) }
                     .buttonStyle(.plain)
@@ -122,7 +126,7 @@ struct GoalLine: View {
         }
     }
 
-    private var text: some View { Text(label).sipText(.goalLabel).foregroundStyle(color).fixedSize() }
+    private var text: some View { Text(label).sipText(.goalLabel).foregroundStyle(color).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true) }
 
     private struct Line: Shape {
         func path(in rect: CGRect) -> Path {
