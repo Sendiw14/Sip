@@ -23,7 +23,7 @@ struct MomentRouter: ViewModifier {
         case .paywall: PlusPaywallView()
         case .safety: TooMuchWaterView()
         case .streakRisk: StreakRiskView()
-        case .splash: SplashReceivedView().presentationDetents([.medium, .large])
+        case .splash: SplashReceivedView()
         case .energy: NavigationStack { EnergyCheckInView().sipRoutes() }
         // S0105: a part-height sheet over Today, opaque so its grey lines keep their contrast.
         case .connectHealth: ConnectHealthView().presentationDetents([.medium, .large]).presentationBackground(SipColor.surface)

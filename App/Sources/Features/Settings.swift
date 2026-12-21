@@ -498,59 +498,64 @@ struct PlusPaywallView: View {
 
     var body: some View {
         let store = model.store
-        VStack(spacing: 0) {
+        GeometryReader { page in
             ScrollView {
-                VStack(alignment: .leading, spacing: SipSpace.l) {
-                    VStack(alignment: .leading, spacing: SipSpace.s) {
-                        Text("SIP PLUS").sipText(.goalLabel).tracking(1).opacity(0.85)
-                        Text("The night reef opens.").sipText(.largeTitle).accessibilityAddTraits(.isHeader)
+                // The page fills the screen so the offer sits at the foot, as S0801 draws it; it scrolls when text is large.
+                VStack(spacing: 0) {
+                    VStack(alignment: .leading, spacing: SipSpace.xl) {
+                        VStack(alignment: .leading, spacing: SipSpace.s) {
+                            Text("SIP PLUS").sipText(.goalLabel).tracking(1).opacity(0.85)
+                            // The break S0801 draws; the system would balance it as "The night / reef opens."
+                            Text("The night reef\nopens.").sipText(Self.headline).accessibilityAddTraits(.isHeader)
+                        }
+                        VStack(alignment: .leading, spacing: 14) {
+                            benefit("sun.max.fill", "Thirst forecast", "Hour by hour, with the weather")
+                            benefit("figure.run", "Run mode", "Top up before, recover after")
+                            benefit("paintpalette.fill", "Reef themes", "Kelp forest, lagoon and night reef")
+                            benefit("person.3.fill", "A circle of five", "Hydrate with more friends")
+                            benefit("applewatch", "Watch and widgets", "Log from your wrist and Home Screen")
+                        }
                     }
-                    VStack(alignment: .leading, spacing: SipSpace.m) {
-                        benefit("sun.max.fill", "Thirst forecast", "Hour by hour, with the weather")
-                        benefit("figure.run", "Run mode", "Top up before, recover after")
-                        benefit("paintpalette.fill", "Reef themes", "Kelp forest, lagoon and night reef")
-                        benefit("person.3.fill", "A circle of five", "Hydrate with more friends")
-                        benefit("applewatch", "Watch and widgets", "Log from your wrist and Home Screen")
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, SipSpace.xl)
+                    .padding(.top, SipSpace.s)
+                    Spacer(minLength: SipSpace.xl)
+                    // One scroll view: a pinned footer taller than the space left squeezed its text (audit, U4).
+                    VStack(spacing: SipSpace.m) {
+                        if store.hasPlus {
+                            owned(store)
+                        } else {
+                            Text("Logging, reminders and the coral reef stay free.").sipText(.footnote).foregroundStyle(.white)
+                                .multilineTextAlignment(.center)
+                            plans(store)
+                            stateLine.foregroundStyle(.white)
+                            buy(store)
+                            Text("Renews until cancelled in Settings › Apple Account › Subscriptions. Cancel at least 24 hours before the end of a period to avoid the next charge.")
+                                .sipText(.caption).foregroundStyle(.white)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        HStack(spacing: SipSpace.s) {
+                            Button("Restore purchases") { Task { await store.restore() } }.minTapTarget()
+                            Text("·").accessibilityHidden(true)
+                            Link("Terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!).minTapTarget()
+                            Text("·").accessibilityHidden(true)
+                            Link("Privacy", destination: URL(string: "https://example.com/sip/privacy")!).minTapTarget()
+                        }
+                        .sipText(.caption)
+                        .foregroundStyle(.white)
                     }
+                    .padding(.horizontal, SipSpace.margin)
+                    .padding(.bottom, SipSpace.l)
                 }
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, SipSpace.floatingMargin)
-                .padding(.top, SipSpace.s)
-            // One scroll view: a pinned footer taller than the space left squeezed its text (audit, U4).
-            VStack(spacing: SipSpace.m) {
-                if store.hasPlus {
-                    owned(store)
-                } else {
-                    Text("Logging, reminders and the coral reef stay free.").sipText(.footnote).foregroundStyle(.white)
-                        .multilineTextAlignment(.center)
-                    plans(store)
-                    stateLine.foregroundStyle(.white)
-                    buy(store)
-                    Text("Renews until cancelled in Settings › Apple Account › Subscriptions. Cancel at least 24 hours before the end of a period to avoid the next charge.")
-                        .sipText(.caption).foregroundStyle(.white)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                HStack(spacing: SipSpace.s) {
-                    Button("Restore purchases") { Task { await store.restore() } }.minTapTarget()
-                    Text("·").accessibilityHidden(true)
-                    Link("Terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!).minTapTarget()
-                    Text("·").accessibilityHidden(true)
-                    Link("Privacy", destination: URL(string: "https://example.com/sip/privacy")!).minTapTarget()
-                }
-                .sipText(.caption)
-                .foregroundStyle(.white)
-            }
-            .padding(.horizontal, SipSpace.floatingMargin)
-            .padding(.top, SipSpace.l)
-            .padding(.bottom, SipSpace.s)
+                .frame(minHeight: page.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
         .background {
             ZStack {
-                SceneView(camera: .garden, lighting: .night, corals: 4)
+                SceneView(camera: .garden, lighting: .night, corals: 4, glowingJelly: true)
                     .onAppear { world.sync(fishCount: 2, foundIDs: ["moonJelly", "blueTang"]) }
                 // The veil keeps text legible over the reef (S0801).
                 LinearGradient(stops: [.init(color: Color(hex: 0x050B24).opacity(0.55), location: 0),
@@ -573,6 +578,9 @@ struct PlusPaywallView: View {
         }
         .accessibilityIdentifier("screen.12")
     }
+
+    /// S0801 and S0802 set the headline larger than the large title, so it breaks onto two lines.
+    static let headline = SipTextStyle(size: 37, weight: .bold, relativeTo: .largeTitle)
 
     /// The free trial on the yearly plan, when this person can still have it.
     private func trial(_ product: Product) -> String? {
@@ -608,19 +616,21 @@ struct PlusPaywallView: View {
         return Button { selected = product.id } label: {
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
-                    Text(title).sipText(.footnote)
+                    Text(title).sipText(.rowTitleSmall)
                     Spacer(minLength: 0)
-                    Image(systemName: on ? "checkmark.circle.fill" : "circle").accessibilityHidden(true)
+                    // Only the chosen plan is ticked, as S0801 draws it; its border and the selected trait also mark it.
+                    if on { Image(systemName: "checkmark.circle.fill").font(.title3).accessibilityHidden(true) }
                 }
-                Text(product.displayPrice).sipText(.statValue).monospacedDigit()
+                .frame(minHeight: 24)
+                Text(product.displayPrice).sipText(SipTextStyle(size: 26, weight: .heavy, relativeTo: .title2)).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.6)
-                if let line { Text(line).sipText(.caption) }
+                if let line { Text(line).sipText(.caption).padding(.top, 2) }
             }
             .foregroundStyle(.white)
-            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-            .background(GlassCapsuleButtonStyle.tint, in: .rect(cornerRadius: 18))
-            .sipGlass(.dark, in: .rect(cornerRadius: 18))
-            .overlay(RoundedRectangle(cornerRadius: 18).stroke(.white.opacity(on ? 1 : 0.3), lineWidth: on ? 2 : 1))
+            .padding(.horizontal, 16).padding(.vertical, 13).frame(maxWidth: .infinity, alignment: .topLeading)
+            // Clear glass over the veil, as S0801 draws it; white text on it measured with the probe (U-08).
+            .background(.white.opacity(on ? 0.14 : 0.08), in: .rect(cornerRadius: 22))
+            .overlay(RoundedRectangle(cornerRadius: 22).stroke(.white.opacity(on ? 1 : 0.35), lineWidth: on ? 2 : 1))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -668,7 +678,9 @@ struct PlusPaywallView: View {
 
     private func benefit(_ symbol: String, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .center, spacing: SipSpace.m) {
-            Image(systemName: symbol).font(.body.weight(.semibold)).frame(width: 28).accessibilityHidden(true)
+            Image(systemName: symbol).font(.callout.weight(.semibold))
+                .frame(width: 34, height: 34).background(.white.opacity(0.14), in: .circle)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).sipText(.rowTitle)
                 Text(detail).sipText(.footnote).opacity(0.85)
@@ -697,10 +709,10 @@ struct PlusWelcomeView: View {
                 if crossFade {
                     ZStack {
                         SceneView(camera: .garden, lighting: .day, corals: 4)
-                        SceneView(camera: .garden, lighting: .night, corals: 4).opacity(night)
+                        SceneView(camera: .garden, lighting: .night, corals: 4, glowingJelly: true).opacity(night)
                     }
                 } else {
-                    SceneView(camera: .garden, lighting: .lerp(.day, .night, night), corals: 4)
+                    SceneView(camera: .garden, lighting: .lerp(.day, .night, night), corals: 4, glowingJelly: true)
                 }
             }
             .environment(world)
@@ -713,11 +725,11 @@ struct PlusWelcomeView: View {
                 .ignoresSafeArea()
                 .opacity(0.4 + 0.6 * night)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: SipSpace.l) {
+            VStack(alignment: .leading, spacing: SipSpace.m) {
                 Spacer()
-                Text("Welcome to Sip Plus").sipText(.largeTitle).accessibilityAddTraits(.isHeader)
+                Text("Welcome to\nSip Plus").sipText(PlusPaywallView.headline).accessibilityAddTraits(.isHeader)
                 Text("The night reef is open, and a Moon Jelly joined your reef.").sipText(.body)
-                VStack(alignment: .leading, spacing: SipSpace.s) {
+                VStack(alignment: .leading, spacing: 10) {
                     Label("Thirst forecast", systemImage: "sun.max.fill")
                     Label("Run mode", systemImage: "figure.run")
                     Label("Reef themes", systemImage: "paintpalette.fill")
@@ -725,10 +737,11 @@ struct PlusWelcomeView: View {
                 }
                 .sipText(.rowTitleSmall)
                 Button("Dive in") { dismiss() }.buttonStyle(.sipOnScene)
+                    .padding(.top, 38).padding(.horizontal, -4)
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.horizontal, SipSpace.xl)
             .padding(.bottom, SipSpace.m)
         }
         .sensoryFeedback(.success, trigger: done)

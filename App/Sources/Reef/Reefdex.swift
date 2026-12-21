@@ -299,7 +299,7 @@ extension View {
     func glassBackBar(_ recipe: SipGlass = .light) -> some View { modifier(GlassBackBar(recipe: recipe)) }
 }
 
-/// The hybrid tier's sky behind Duo, Invite and Challenges (S0601 to S0605).
+/// The hybrid tier's sky behind Duo, Invite, Challenges and Share (S0601 to S0605, S0803): pale blue at the top to white.
 struct SkyBackdrop: View {
     @Environment(\.colorScheme) private var scheme
 
@@ -308,8 +308,8 @@ struct SkyBackdrop: View {
         LinearGradient(stops: scheme == .dark
                        ? [.init(color: Color(hex: 0x14305E), location: 0), .init(color: Color(hex: 0x0E1A33), location: 0.3),
                           .init(color: Color(hex: 0x0B1220), location: 0.6)]
-                       : [.init(color: Color(hex: 0xBDE3FF), location: 0), .init(color: Color(hex: 0xE6F3FF), location: 0.3),
-                          .init(color: Color(hex: 0xF7FAFF), location: 0.6)],
+                       : [.init(color: Color(hex: 0xD6ECFF), location: 0), .init(color: Color(hex: 0xEDF5FD), location: 0.38),
+                          .init(color: .white, location: 0.62)],
                        startPoint: .top, endPoint: .bottom)
             .ignoresSafeArea()
     }
