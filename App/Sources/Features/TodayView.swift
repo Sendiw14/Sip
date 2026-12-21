@@ -46,7 +46,7 @@ struct TodayView: View {
                         case .dive:
                             try? await Task.sleep(for: .milliseconds(300))
                             reader.scrollTo("dive", anchor: .top)
-                        case .edit: editing = model.todayEntries.last
+                        case .edit: editing = model.todayEntries.first { $0.kind == .water && $0.volumeML == 250 } ?? model.todayEntries.last
                         default: break
                         }
                     }

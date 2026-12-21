@@ -13,12 +13,13 @@ struct TiltPourView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var poured = 0.0
-    @State private var tilt = 0.0
+    // Gallery S0303 holds the drawn tilt state: 620 ml poured with the phone tipped (the Simulator has no motion).
+    @State private var poured = Gallery.pourStill ? 620.0 : 0
+    @State private var tilt = Gallery.pourStill ? 40.0 : 0
     @State private var motion = CMMotionManager()
 
     private var pouring: Bool { tilt > 25 }
-    private var hasMotion: Bool { motion.isDeviceMotionAvailable && !reduceMotion }
+    private var hasMotion: Bool { Gallery.pourStill || (motion.isDeviceMotionAvailable && !reduceMotion) }
 
     @State private var world = ReefWorld.fromLaunchArguments()
 
@@ -34,11 +35,18 @@ struct TiltPourView: View {
                     .animation(.spring(duration: 0.5, bounce: 0.15), value: ml)
                     .accessibilityHidden(true)
                 if pouring {
-                    // The stream from the top right while the phone is tipped.
-                    LinearGradient(colors: [.white.opacity(0.9), Color(hex: 0x8FD3FF).opacity(0.8)], startPoint: .top, endPoint: .bottom)
-                        .frame(width: 14, height: max(0, surface))
-                        .clipShape(.capsule)
-                        .position(x: proxy.size.width - 40, y: surface / 2)
+                    // The stream curves in from the top right edge and rings the surface where it lands (S0303).
+                    let land = CGPoint(x: proxy.size.width - 60, y: surface)
+                    Path { p in
+                        p.move(to: CGPoint(x: proxy.size.width - 30, y: 0))
+                        p.addQuadCurve(to: land, control: CGPoint(x: proxy.size.width - 58, y: surface * 0.3))
+                    }
+                    .stroke(LinearGradient(colors: [.white.opacity(0.9), Color(hex: 0x8FD3FF).opacity(0.85)], startPoint: .top, endPoint: .bottom),
+                            style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                    .accessibilityHidden(true)
+                    Ellipse().stroke(.white.opacity(0.85), lineWidth: 1.5)
+                        .frame(width: 60, height: 14)
+                        .position(land)
                         .accessibilityHidden(true)
                 }
                 // The number rides the surface.
@@ -107,7 +115,7 @@ struct TiltPourView: View {
     }
 
     private func start() {
-        guard hasMotion else { return }
+        guard hasMotion, !Gallery.pourStill else { return }
         motion.deviceMotionUpdateInterval = 1 / 30
         motion.startDeviceMotionUpdates(to: .main) { data, _ in
             guard let data else { return }

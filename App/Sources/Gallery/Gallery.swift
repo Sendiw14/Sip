@@ -107,19 +107,24 @@ enum Gallery {
         "S0801": .init(plus: false, show: .moment(.paywall)),
         "S0802": .init(plus: true, show: .moment(.plusWelcome)),
         "S0803": .init(show: .route(.share(.streak))),
-        "S0901": .init(show: .moment(.streakRisk)),
+        "S0901": .init(clock: "2026-12-13T20:10:00", show: .moment(.streakRisk)),
         "S0902": .init(fixture: "safety", show: .moment(.safety)),
-        "S0903": .init(show: .route(.privacy)),
+        "S0903": .init(show: .tab(.today)),
     ]
 
     /// The entry named by `-SipFixture`, read once at launch.
     static let launch: GalleryEntry? = UserDefaults.standard.string(forKey: "SipFixture").flatMap { entries[$0] }
     /// `-SipGallery <page>`.
     static let page: String? = UserDefaults.standard.string(forKey: "SipGallery")
-    /// S0903: Privacy and data opens with its delete sheet up (the sheet is presented from there, not from Today).
-    static var opensDeleteSheet: Bool { UserDefaults.standard.string(forKey: "SipFixture") == "S0903" }
+    /// S0903: the delete sheet held up over Today, as drawn (a person opens it from Privacy and data).
+    static var opensDeleteSheet: Bool { fixtureID == "S0903" }
+    /// S0303: the drawn tilt state (620 ml, tipped), since the Simulator has no motion data.
+    static var pourStill: Bool { fixtureID == "S0303" }
+    /// S0307: the drawn run, 24:10 in.
+    static var runElapsed: TimeInterval { fixtureID == "S0307" ? 24 * 60 + 10 : 0 }
     /// S0106 draws the signed-in state; the simulator is not signed in to iCloud, so the Gallery says it is.
-    static var cloudPreview: String? { UserDefaults.standard.string(forKey: "SipFixture") == "S0106" ? "Signed in to iCloud." : nil }
+    static var cloudPreview: String? { fixtureID == "S0106" ? "Signed in to iCloud." : nil }
+    private static var fixtureID: String? { UserDefaults.standard.string(forKey: "SipFixture") }
 
     /// S0503 is a Gallery entry; the tapped-fish still (M-10 evidence) is `-SipReefStill tag` on S0501, since the
     /// Gallery holds only screens.json ids.

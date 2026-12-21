@@ -162,7 +162,7 @@ struct ShortcutsView: View {
 struct PrivacyDataView: View {
     @Environment(AppModel.self) private var model
     @State private var exportURL: URL?
-    @State private var showDelete = Gallery.opensDeleteSheet
+    @State private var showDelete = false
 
     var body: some View {
         Form {
@@ -205,28 +205,34 @@ struct DeleteAllSheet: View {
     @State private var deleting = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SipSpace.l) {
-            Text("Delete everything?").sipText(.pageTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
-            Text("Every drink, your reef, check-ins, settings, reminders, Live Activities and widget data are removed. Water Sip saved to Apple Health is removed too. This cannot be undone.")
-                .font(SipFont.body).foregroundStyle(SipColor.textSecondary)
-            if let exportURL {
-                ShareLink("Share your CSV", item: exportURL).buttonStyle(.sipSecondary)
-            } else {
-                Button("Export a CSV first") { exportURL = model.exportCSV() }.buttonStyle(.sipSecondary)
-            }
-            Button(deleting ? "Deleting…" : "Delete everything", role: .destructive) {
-                deleting = true
-                Task {
-                    await model.deleteAllData()
-                    dismiss()
+        // S0903: a part-height sheet, title 24 pt, body 15 pt, 20 pt margins.
+        FittedSheet {
+            VStack(alignment: .leading, spacing: SipSpace.m) {
+                Text("Delete everything?").sipText(.statValue).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
+                Text("Every drink, your reef, check-ins, settings, reminders, Live Activities and widget data are removed. Water Sip saved to Apple Health is removed too. This cannot be undone.")
+                    .sipText(.body).foregroundStyle(SipColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, SipSpace.xs)
+                if let exportURL {
+                    ShareLink("Share your CSV", item: exportURL).buttonStyle(.sipSecondary)
+                } else {
+                    Button("Export a CSV first") { exportURL = model.exportCSV() }.buttonStyle(.sipSecondary)
                 }
+                Button(deleting ? "Deleting…" : "Delete everything", role: .destructive) {
+                    deleting = true
+                    Task {
+                        await model.deleteAllData()
+                        dismiss()
+                    }
+                }
+                .buttonStyle(SipButtonStyle(kind: .destructive))
+                .disabled(deleting)
+                Button("Cancel") { dismiss() }.sipText(.rowTitleSmall).minTapTarget()
             }
-            .buttonStyle(SipButtonStyle(kind: .destructive))
-            .disabled(deleting)
-            Button("Cancel") { dismiss() }.sipText(.rowTitle).minTapTarget()
+            .padding(.horizontal, SipSpace.margin)
+            .padding(.top, SipSpace.l)
         }
-        .padding(SipSpace.xl)
-        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
         .presentationBackground(SipColor.surface)
         .accessibilityIdentifier("screen.53")
     }
