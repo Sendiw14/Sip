@@ -70,6 +70,7 @@
 		906699A8D782CB25CA22BB14 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC4DC87D879DDCA3D429D8BA /* WatchLink.swift */; };
 		946A8838FB0A53396F0F4240 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D78914C74DF33F2338CDF3F6 /* Assets.xcassets */; };
 		9CB1A8C5A8FA469A59F3ED0B /* SearchResults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 318E27AAC9D9C04E69402504 /* SearchResults.swift */; };
+		9E3FB6AEB9D31EC04017019C /* LaunchMetricTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C515EA9D1627306D2F6B8A3B /* LaunchMetricTests.swift */; };
 		A074997395FEDD1D582F6B6D /* SipCore in Frameworks */ = {isa = PBXBuildFile; productRef = 66DDB6DF7481943D13AD34EC /* SipCore */; };
 		A1E43F81D90B06DB180193C7 /* Tokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C3F2F26AD37934CC776E699 /* Tokens.swift */; };
 		A387459052AD6A2AB5D4CCB9 /* GoalReachedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35E7186BD4C4ED43514F2026 /* GoalReachedView.swift */; };
@@ -93,11 +94,9 @@
 		DDA3ED13EB1585E88E106280 /* AccessibilityAuditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA54CC07466781B43D2018E5 /* AccessibilityAuditTests.swift */; };
 		DEEE3DC29852FA9D8599745D /* ArtRegistry.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E2B74482ADAA27CA5DE18D9 /* ArtRegistry.generated.swift */; };
 		DF661FEA7814C58EC7B526A8 /* Water.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0103126F39F5A5F144097367 /* Water.swift */; };
-		E219B2224D83F4E5D867F18C /* VesselView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8A52C4D817DC0CD904F0FAD /* VesselView.swift */; };
 		E250E86E639B45180E098EF3 /* Records.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68DB614B345132C428750B04 /* Records.swift */; };
 		E4B02B8ACBE03775B6BE7AD9 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1BCEA723F1235D0DBED4C726 /* PrivacyInfo.xcprivacy */; };
 		E5FCE86CC559A9CF6BB9F355 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52016080D30BF465FDE5B08D /* WidgetKit.framework */; };
-		E6938E462426730506748AFD /* ReefArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D8B6A11B24DB67264E05ED8 /* ReefArt.swift */; };
 		E7FDDBDB99A3ACCC5656640F /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FAD9ADB1FBFCFA97E0B370 /* SharedStore.swift */; };
 		EB4093F277828BD6F2103A76 /* SceneEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B6EFA58FCB216CBDC9ACEEC /* SceneEngineTests.swift */; };
 		EC70B0A19ADBB2B26B497865 /* TodayCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDD610576CBC1CCD733D5091 /* TodayCards.swift */; };
@@ -253,12 +252,12 @@
 		A62FDE38C55A6880EE768CA7 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AF5A8B4DA0ADFB588E7572DC /* TextBoxExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextBoxExportTests.swift; sourceTree = "<group>"; };
 		B7B877D295E74055F244FD93 /* StoreService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreService.swift; sourceTree = "<group>"; };
-		B8A52C4D817DC0CD904F0FAD /* VesselView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VesselView.swift; sourceTree = "<group>"; };
 		BA54CC07466781B43D2018E5 /* AccessibilityAuditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityAuditTests.swift; sourceTree = "<group>"; };
 		BDD610576CBC1CCD733D5091 /* TodayCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayCards.swift; sourceTree = "<group>"; };
 		BFFDB54052907B783FB1AFA9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C002B919E5549361303E0DEC /* SipWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SipWatchApp.swift; sourceTree = "<group>"; };
 		C169B6D4DBEC850EEF1E7CDC /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		C515EA9D1627306D2F6B8A3B /* LaunchMetricTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchMetricTests.swift; sourceTree = "<group>"; };
 		C62D17567BE791C98B4D2F9D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C68DF13184485A0933C206DA /* SipWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SipWidgets.entitlements; sourceTree = "<group>"; };
 		CD21E89057D4C8F2BD1DBB19 /* SipTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SipTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -326,6 +325,7 @@
 			isa = PBXGroup;
 			children = (
 				BA54CC07466781B43D2018E5 /* AccessibilityAuditTests.swift */,
+				C515EA9D1627306D2F6B8A3B /* LaunchMetricTests.swift */,
 				E159E481BA6E5379E33EA050 /* OnboardingTests.swift */,
 				111779D2C1F2BB6F68C26D1B /* ReefMotionTests.swift */,
 				FD30A3D46885BDC45A17824E /* ReefTests.swift */,
@@ -567,7 +567,6 @@
 				20D121DACDD2AB16C14DA01F /* Glass.swift */,
 				4D3E6C86311009A94F5CAE56 /* SceneComponents.swift */,
 				2C3F2F26AD37934CC776E699 /* Tokens.swift */,
-				B8A52C4D817DC0CD904F0FAD /* VesselView.swift */,
 			);
 			path = DesignSystem;
 			sourceTree = "<group>";
@@ -807,6 +806,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DDA3ED13EB1585E88E106280 /* AccessibilityAuditTests.swift in Sources */,
+				9E3FB6AEB9D31EC04017019C /* LaunchMetricTests.swift in Sources */,
 				2F0CBC835AB3BD8631F4BD2D /* OnboardingTests.swift in Sources */,
 				104C2F7976C34608A433C087 /* ReefMotionTests.swift in Sources */,
 				B0FEC9CF87B2387105E274AF /* ReefTests.swift in Sources */,
@@ -823,7 +823,6 @@
 				F5AB58B48D8B2C3AF8D5D25B /* ControlsAndActivity.swift in Sources */,
 				6FE6D64E122E229B0DB52B60 /* Records.swift in Sources */,
 				66F1D7145251180056F9303A /* ReefAndForecastWidgets.swift in Sources */,
-				E6938E462426730506748AFD /* ReefArt.swift in Sources */,
 				FB8FE1AEC47CB30759542E21 /* SharedStore.swift in Sources */,
 				38FC7A5D9848D1C414276628 /* SipActivity.swift in Sources */,
 				03BB0AC9F97D756EAB5D7CBA /* SipIntents.swift in Sources */,
@@ -910,7 +909,6 @@
 				EC70B0A19ADBB2B26B497865 /* TodayCards.swift in Sources */,
 				131E46F0134D0527668F8DAE /* TodayView.swift in Sources */,
 				A1E43F81D90B06DB180193C7 /* Tokens.swift in Sources */,
-				E219B2224D83F4E5D867F18C /* VesselView.swift in Sources */,
 				8896C8C83E3DFAD683675BBA /* WatchLink.swift in Sources */,
 				31B7601B988CCE1EB8D19F77 /* Water.swift in Sources */,
 				53917691DD6DD98090029DE7 /* WeatherService.swift in Sources */,

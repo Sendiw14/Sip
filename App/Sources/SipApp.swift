@@ -114,7 +114,7 @@ struct SipShortcuts: AppShortcutsProvider {
 
 /// DEBUG-friendly launch arguments (7.7, 16.5):
 /// `-SipFixture figmaDay|fresh|heatDay|lightDay|safety|newUser` uses an in-memory store,
-/// `-SipClock 2026-12-13T16:10:00` pins the clock (local time) and lets it run from there,
+/// `-SipClock 2026-12-13T16:10:00` pins the clock (local time) and lets it run from there, for fixtures only,
 /// `-SipPlus YES|NO` overrides the Plus entitlement for fixtures only,
 /// `-SipOffline YES` shows the offline states for fixtures only.
 enum LaunchOptions {
@@ -131,7 +131,8 @@ enum LaunchOptions {
         case "lightDay": "2026-12-14T07:40:00"
         default: nil
         }
-        if let iso = defaults.string(forKey: "SipClock") ?? entry?.clock ?? pinnedDefault, let pinned = localDate(iso) {
+        // Fixtures only, like -SipPlus: a pinned clock on the real store would stamp real drinks with the wrong time.
+        if fixture != nil, let iso = defaults.string(forKey: "SipClock") ?? entry?.clock ?? pinnedDefault, let pinned = localDate(iso) {
             let launched = Date()
             clock = { pinned.addingTimeInterval(Date().timeIntervalSince(launched)) }
         }

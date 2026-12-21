@@ -63,31 +63,6 @@ enum ReefArt {
                    with: .color(.white))
         }
     }
-
-    /// A branching coral colony grown from a seed.
-    static func drawCoral(seed: UInt64, in ctx: inout GraphicsContext, base: CGPoint, height: CGFloat, sway: Double, colorHex: UInt32) {
-        var rng = SeededRandom(seed: seed)
-        let color = Color(hex: colorHex)
-        func branch(from p: CGPoint, angle: Double, length: CGFloat, width: CGFloat, depth: Int) {
-            let bend = sin(sway + Double(depth)) * 0.04
-            let end = CGPoint(x: p.x + cos(angle + bend) * length, y: p.y - sin(angle + bend) * length)
-            var path = Path()
-            path.move(to: p)
-            path.addLine(to: end)
-            ctx.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round))
-            guard depth > 0 else {
-                ctx.fill(Path(ellipseIn: CGRect(x: end.x - width, y: end.y - width, width: width * 2, height: width * 2)),
-                         with: .color(color.opacity(0.9)))
-                return
-            }
-            let count = depth > 2 ? 2 : Int(rng.range(2, 3.99))
-            for _ in 0..<count {
-                branch(from: end, angle: angle + rng.range(-0.7, 0.7), length: length * CGFloat(rng.range(0.6, 0.8)),
-                       width: max(2, width * 0.72), depth: depth - 1)
-            }
-        }
-        branch(from: base, angle: .pi / 2, length: height * 0.35, width: height * 0.09, depth: 3)
-    }
 }
 
 /// A single species picture for the Reefdex and detail cards.

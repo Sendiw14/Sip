@@ -47,6 +47,8 @@ struct RootView: View {
         .onChange(of: model.reef.foundIDs) { syncWorld() }
         .onChange(of: scenePhase, initial: true) { world.pause(.background, scenePhase != .active) }
         .onChange(of: model.selectedTab, initial: true) { world.pause(.hiddenTab, ![.today, .reef].contains(model.selectedTab)) }
+        // Section 10 idle cost: no scene frames behind a full-screen cover. (Plus welcome draws its own world.)
+        .onChange(of: model.moment?.isCover == true, initial: true) { _, covered in world.pause(.cover, covered) }
         .onChange(of: scenePhase) {
             if scenePhase == .active {
                 model.tick()

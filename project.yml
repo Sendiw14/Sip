@@ -94,7 +94,6 @@ targets:
       - Widgets
       - Shared
       - path: App/Sources/DesignSystem/Tokens.swift
-      - path: App/Sources/Reef/ReefArt.swift
     dependencies:
       - package: SipCore
       - sdk: WidgetKit.framework
