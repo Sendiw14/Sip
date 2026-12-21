@@ -144,11 +144,12 @@ enum LaunchOptions {
         }
         let start = clock()
         let todayKey = DayBucketing.dayKey(for: start, timeZone: .current, dayStartMinutes: 240)
-        let partners: [Partner]? = switch fixture {
+        var partners: [Partner]? = switch fixture {
         case nil: nil
         case "fresh", "newUser": []
         default: [InMemorySharing.maya(todayKey: todayKey, now: start)]
         }
+        if entry?.solo == true { partners = [] }
         let model = AppModel(inMemory: fixture != nil, clock: clock, weatherFixture: weather, plusOverride: plus, partners: partners)
         if let fixture, fixture != "fresh" { Fixtures.seed(fixture, into: model) }
         if fixture != nil { model.forceOffline = defaults.bool(forKey: "SipOffline") || entry?.offline == true }

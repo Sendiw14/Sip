@@ -30,6 +30,8 @@ struct GalleryEntry {
     var clock: String?
     var offline = false
     var plus: Bool?
+    /// The fixture's data without a duo partner (S0602 draws Duo empty over a day with drinks).
+    var solo = false
     let show: Show
     /// Set while the state the id draws does not exist yet; the entry shows the nearest built state.
     var pending: String?
@@ -83,7 +85,7 @@ enum Gallery {
         "S0506": .init(show: .route(.species("blueTang"))),
         "S0507": .init(show: .route(.themes)),
         "S0601": .init(show: .route(.duo)),
-        "S0602": .init(fixture: "newUser", show: .route(.duo)),
+        "S0602": .init(solo: true, show: .route(.duo)),
         "S0603": .init(show: .route(.invite)),
         "S0604": .init(show: .route(.challenges)),
         "S0605": .init(offline: true, show: .route(.duo)),

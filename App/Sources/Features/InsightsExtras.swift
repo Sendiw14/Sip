@@ -442,17 +442,19 @@ struct ShareCardView: View {
     @State private var saved = false
 
     static let styles: [(name: String, bg: [UInt32], fg: Color)] = [
-        ("Ocean", [0x2E8FEA, 0x0B3F9E], .white), ("Paper", [0xFBF7EF, 0xF0E8D8], Color(hex: 0x0B2545)), ("Sunset", [0xFFB06A, 0xFF5A6E], .white),
+        ("Ocean", [0x3AA8F0, 0x0B3F9E], .white), ("Paper", [0xFBF7EF, 0xF0E8D8], Color(hex: 0x0B2545)), ("Sunset", [0xFFB06A, 0xFF5A6E], .white),
     ]
 
     var body: some View {
         ScrollView {
-            VStack(spacing: SipSpace.l) {
-                Text("Share your \(initial.title.lowercased())").sipText(.largeTitle).foregroundStyle(SipColor.textPrimary)
+            VStack(spacing: SipSpace.m) {
+                Text("Share your \(initial.title.lowercased())").sipText(.sectionTitle).foregroundStyle(SipColor.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
-                card.frame(width: 300, height: 400).clipShape(.rect(cornerRadius: 28)).shadow(radius: 12, y: 6)
+                card.frame(width: 300, height: 400).clipShape(.rect(cornerRadius: 34))
+                    .shadow(color: Color(hex: 0x061A45).opacity(0.22), radius: 20, y: 10)
                     .accessibilityElement(children: .combine)
+                    .padding(.top, SipSpace.s).padding(.bottom, 34)
                 Picker("Style", selection: $style) {
                     ForEach(Self.styles.indices, id: \.self) { Text(Self.styles[$0].name).tag($0) }
                 }
@@ -461,13 +463,15 @@ struct ShareCardView: View {
                     ForEach(ShareContent.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                .padding(.top, 4)
                 if let image = rendered {
-                    ShareLink(item: image, preview: SharePreview("Sip", image: image)) { Label("Share", systemImage: "square.and.arrow.up") }
+                    ShareLink(item: image, preview: SharePreview("Sip", image: image)) { Text("Share") }
                         .buttonStyle(.sipPrimary)
+                        .padding(.top, SipSpace.xl)
                 }
             }
-            .padding(.horizontal, SipSpace.floatingMargin)
-            .padding(.top, SipSpace.s)
+            .padding(.horizontal, SipSpace.margin)
+            .padding(.top, -6)
         }
         .background { SkyBackdrop() }
         .glassBackBar()
@@ -488,10 +492,10 @@ struct ShareCardView: View {
         }
         let fish = Array((found + ["blue-tang", "clown-fish"]).prefix(2))
         return ZStack {
-            Image("kelp").resizable().scaledToFit().frame(height: 190).position(x: 275, y: 330)
-            Image("staghorn-pink").resizable().scaledToFit().frame(width: 96).position(x: 48, y: 352)
-            Image(fish[0]).resizable().scaledToFit().frame(width: 64).position(x: 222, y: 262)
-            Image(fish[1]).resizable().scaledToFit().frame(width: 38).position(x: 84, y: 300)
+            Image("kelp").resizable().scaledToFit().frame(height: 230).position(x: 270, y: 290)
+            Image("staghorn-pink").resizable().scaledToFit().frame(width: 92).position(x: 56, y: 342)
+            Image(fish[0]).resizable().scaledToFit().frame(width: 76).position(x: 190, y: 296)
+            Image(fish[1]).resizable().scaledToFit().frame(width: 42).position(x: 88, y: 347)
         }
         .frame(width: 300, height: 400)
         .accessibilityHidden(true)
@@ -503,25 +507,29 @@ struct ShareCardView: View {
         return ZStack {
             LinearGradient(colors: s.bg.map { Color(hex: $0) }, startPoint: .top, endPoint: .bottom)
             reefArt
-            VStack(spacing: SipSpace.m) {
+            VStack(spacing: 0) {
+                // The wordmark top left and the number in the upper half, clear of the fish (S0803).
                 Text("sip").scaledFont(28, weight: .heavy, design: .rounded)
-                Spacer()
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 switch initial {
                 case .streak:
-                    Text("\(model.streak)").scaledFont(110, weight: .bold, design: .rounded)
+                    Text("\(model.streak)").scaledFont(124, weight: .heavy, design: .rounded)
+                        .padding(.top, 12)
                     Text("day streak").font(.title2.weight(.semibold))
                 case .year:
-                    Text("\(model.totalCountedML / 1_000)").scaledFont(96, weight: .bold, design: .rounded)
+                    Text("\(model.totalCountedML / 1_000)").scaledFont(96, weight: .heavy, design: .rounded)
+                        .padding(.top, 24)
                     Text("litres this year").font(.title2.weight(.semibold))
                 case .reefdex:
-                    Text("\(model.reef.foundIDs.count)/\(ReefCatalog.species.count)").scaledFont(80, weight: .bold, design: .rounded)
+                    Text("\(model.reef.foundIDs.count)/\(ReefCatalog.species.count)").scaledFont(80, weight: .heavy, design: .rounded)
+                        .padding(.top, 32)
                     Text("species found").font(.title2.weight(.semibold))
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 Text([name.isEmpty ? nil : name, model.now.formatted(.dateTime.month(.wide).year())].compactMap { $0 }.joined(separator: " · "))
                     .font(.footnote)
             }
-            .padding(SipSpace.xl)
+            .padding(.horizontal, SipSpace.l).padding(.top, 18).padding(.bottom, SipSpace.l)
             .foregroundStyle(s.fg)
         }
     }

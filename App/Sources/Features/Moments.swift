@@ -24,7 +24,7 @@ struct MomentRouter: ViewModifier {
         case .paywall: PlusPaywallView()
         case .safety: TooMuchWaterView()
         case .streakRisk: StreakRiskView()
-        case .splash: SplashReceivedView().presentationDetents([.medium, .large])
+        case .splash: SplashReceivedView()
         case .recap: NavigationStack { WeeklyRecapView(closes: true).sipRoutes() }
         case .energy: NavigationStack { EnergyCheckInView().sipRoutes() }
         case .connectHealth: ConnectHealthView()
