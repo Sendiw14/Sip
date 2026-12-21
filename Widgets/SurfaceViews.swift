@@ -97,7 +97,8 @@ struct MediumSurface: View {
     let style: SurfaceStyle
 
     var body: some View {
-        let level = band(s.progress) + 0.04
+        // The controls sit on the water at any progress; the band still rises with the day.
+        let level = 0.46 + 0.1 * min(max(s.progress, 0), 1)
         ZStack(alignment: .topLeading) {
             if !style.accented { LinearGradient(colors: [skyTop, skyBottom], startPoint: .top, endPoint: .bottom) }
             MiniWater(level: level, fish: [], corner: 0, track: .clear, tone: style.water)
@@ -118,31 +119,31 @@ struct MediumSurface: View {
                     .widgetAccentable()
                 }
                 .padding(16)
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text("\(s.percent)%" + (s.nextSipText.map { " · next sip \($0)" } ?? ""))
-                        .font(.caption2.weight(.semibold)).foregroundStyle(.white)
+                        .font(.caption2.weight(.semibold)).foregroundStyle(style.accented ? Color.primary : .white)
                     HStack(spacing: 8) {
                         Spacer()
-                        quick(250)
-                        quick(500)
+                        quick(.water, 250, "+\(Units.number(250, s.unit))")
+                        quick(.water, 500, "+\(Units.number(500, s.unit))")
+                        quick(.tea, 240, "Tea")
                     }
                 }
-                .padding(.horizontal, 16)
-                .frame(width: g.size.width, height: g.size.height * level, alignment: .top)
-                .offset(y: g.size.height * (1 - level) + 8)
+                .padding(.horizontal, 16).padding(.bottom, 12)
+                .frame(width: g.size.width, height: g.size.height, alignment: .bottom)
             }
         }
     }
 
-    private func quick(_ ml: Int) -> some View {
-        Button(intent: QuickAddIntent(.water, ml)) {
-            Text("+\(Units.number(ml, s.unit))").font(.subheadline.weight(.bold))
+    private func quick(_ kind: DrinkChoice, _ ml: Int, _ title: String) -> some View {
+        Button(intent: QuickAddIntent(kind, ml)) {
+            Text(title).font(.subheadline.weight(.bold))
                 .foregroundStyle(style.accented ? Color.primary : SipColor.action)
-                .padding(.horizontal, 16).padding(.vertical, 9)
+                .padding(.horizontal, 14).padding(.vertical, 9)
                 .background(style.accented ? Color.primary.opacity(0.18) : .white, in: .capsule)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Add \(Units.amount(ml, s.unit)) of water")
+        .accessibilityLabel("Add \(Units.amount(ml, s.unit)) of \(kind == .tea ? "tea" : "water")")
     }
 }
 
@@ -152,10 +153,11 @@ struct StandBySurface: View {
     let style: SurfaceStyle
 
     var body: some View {
+        let level = 0.3 + 0.2 * min(max(s.progress, 0), 1)
         Button(intent: QuickAddIntent(.water, 250)) {
             ZStack(alignment: .topLeading) {
                 if !style.accented { Color.black }
-                MiniWater(level: 0.42, fish: [], corner: 0, track: .clear, tone: style.water)
+                MiniWater(level: level, fish: [], corner: 0, track: .clear, tone: style.water)
                 GeometryReader { g in
                     if !style.accented {
                         Image("clown-fish").resizable().scaledToFit().frame(width: g.size.height * 0.2)
@@ -175,12 +177,13 @@ struct StandBySurface: View {
                             }
                         }
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(style.accented ? Color.primary : .white)
                     .widgetAccentable()
                     .padding(14)
-                    Text("of \(Units.amount(s.goalML, s.unit)) · \(s.percent)%").font(.caption.weight(.semibold)).foregroundStyle(.white)
+                    Text("of \(Units.amount(s.goalML, s.unit)) · \(s.percent)%").font(.caption.weight(.semibold))
+                        .foregroundStyle(style.accented ? Color.primary : .white)
                         .padding(.horizontal, 14)
-                        .offset(y: g.size.height * 0.58 + 10)
+                        .offset(y: g.size.height * (1 - level) + 10)
                 }
             }
         }

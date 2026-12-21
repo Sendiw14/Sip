@@ -31,7 +31,7 @@ struct SipReefWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "SipReef", intent: ReefWidgetConfig.self, provider: ReefProvider()) { entry in
             ReefWidgetView(entry: entry)
-                .containerBackground(for: .widget) { WaterFill.gradient }
+                .containerBackground(for: .widget) { ReefBackground() }
                 .widgetURL(DeepLink.reef.url)
         }
         .contentMarginsDisabled()
@@ -91,5 +91,13 @@ struct ForecastWidgetView: View {
         } else {
             Text("Turn on weather in Sip to see your forecast.").font(.callout)
         }
+    }
+}
+
+/// Full-colour water behind the reef; clear in tinted and clear styles, like WidgetBackground.
+struct ReefBackground: View {
+    @Environment(\.widgetRenderingMode) private var mode
+    var body: some View {
+        if mode == .fullColor { WaterFill.gradient } else { Color.clear }
     }
 }

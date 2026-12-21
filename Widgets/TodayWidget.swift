@@ -47,7 +47,7 @@ struct SipTodayWidget: Widget {
             TodayWidgetView(entry: entry)
                 .containerBackground(for: .widget) { WidgetBackground() }
         }
-        // The water surfaces run edge to edge (8.3); text views pad themselves.
+        // The water surfaces run edge to edge (8.3). Lock Screen families have no content margins on iOS anyway.
         .contentMarginsDisabled()
         .configurationDisplayName("Sip")
         .description("Today's water, next sip and quick add.")
