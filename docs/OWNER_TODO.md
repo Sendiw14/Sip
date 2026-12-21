@@ -20,3 +20,17 @@ Kelp Pipefish (ten), and the found Sea Turtle (eleventh) (only its not-yet-found
 ## Measured only on the simulator so far
 
 - Scene draw time: p95 0.98 ms over 30 s, Debug build (`docs/evidence/sip2/u1/scene-budget.txt`). Frame pacing at 60 and 120 Hz on a phone is Unverified.
+
+## U2 status (2026-12-21, paused at the usage limit)
+
+Branch `milestone/U2-today`, not merged. TU2.01 to TU2.08 are committed; TU2.09 and the merge are open.
+
+Measured: SipCore 69 tests pass. SipTests pass, including the once-per-day flood test. The five UITests/TodayTests pass (tap, pour, cancel, dive and back, quick add above the tab bar).
+
+Contrast probe (`docs/evidence/sip2/u2/contrast/probe.md`), still failing:
+- S0205 flood: the Today texts covered by the flood are still in the UI-test tree. They measure about 1:1 because they are hidden under the flood. `accessibilityHidden` on the TabView did not remove them. VoiceOver is held by `isModal`, but that is not yet checked on a phone.
+- S0202 twilight: the streak capsule box measures 2.13 against 3.0. This is likely the D-32 combined-box limit, not yet confirmed by eye.
+- S0210 offline chip and the glass-day quiet card: D-32 combined boxes.
+- S0501 and S0502 reef texts: U3 scope.
+
+Still to do: TU2.09, decisions D-37 onward, a read-only review, `scripts/verify.sh full`, the merge into main with `--no-ff` (no push), and the Gate B phone test (rest, tap, pour of about 300 ml, cancel, dive, goal flood, then again with Reduce Motion on and in Low Power Mode). After that, U3 to U7.

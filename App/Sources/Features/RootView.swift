@@ -84,6 +84,8 @@ struct MainTabs: View {
             Tab("You", systemImage: "person.fill", value: AppTab.you) { YouView() }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
+        // Under the flood the tabs are covered: VoiceOver and UI tests read only the flood.
+        .accessibilityHidden(model.celebration != nil)
         // M-02: one soft thud, heavier for bigger drinks (7.4).
         .sensoryFeedback(trigger: model.logCount) { _, _ in
             .impact(flexibility: .soft, intensity: logHapticIntensity(ml: model.todayEntries.last?.volumeML ?? 250))

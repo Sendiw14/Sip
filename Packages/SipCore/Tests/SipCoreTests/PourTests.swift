@@ -62,3 +62,12 @@ import Testing
         #expect(still.creatures[3].x == home)
     }
 }
+
+@Suite struct SkyTextTests {
+    @Test func whiteOnlyWhereTheSkyIsDark() {
+        #expect(!SceneLighting.day.prefersWhiteText(atFraction: 0.15))
+        #expect(!SceneLighting.hot.prefersWhiteText(atFraction: 0.35))
+        #expect(SceneLighting.night.prefersWhiteText(atFraction: 0.15))
+        #expect(SceneLighting.night.prefersWhiteText(atFraction: 0.35))
+    }
+}

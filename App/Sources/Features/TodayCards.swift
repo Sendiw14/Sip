@@ -220,7 +220,7 @@ struct SafetyBanner: View {
 struct OfflineBanner: View {
     var body: some View {
         // S0210: one quiet line on glass; nothing is blocked.
-        GlassChip(text: "You're offline. Drinks save here and sync later.", symbol: "wifi.slash")
+        GlassChip(text: "You're offline. Drinks save here and sync later.", symbol: "wifi.slash", recipe: .lightSolid)
     }
 }
 

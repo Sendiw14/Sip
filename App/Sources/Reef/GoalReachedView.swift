@@ -24,17 +24,22 @@ struct GoalReachedView: View {
             let lowPower = ReefWorld.frameInterval != nil
             ZStack {
                 SceneView(camera: .surface, progress: 1, flood: flood, lighting: world.fixedLighting ?? LightingClock.lighting(minute: model.minuteOfDay, appearance: model.profile.appearance, hotDay: model.isHotDay), corals: model.reef.corals)
+                // The flooded top is the brightest water; a deep veil under the text keeps it at 4.5:1 (U-08).
+                LinearGradient(stops: [.init(color: SipColor.deep.opacity(0.9), location: 0), .init(color: SipColor.deep.opacity(0.75), location: 0.42),
+                                       .init(color: .clear, location: 0.7)],
+                               startPoint: .top, endPoint: .bottom)
+                    .opacity(textShown ? 1 : 0)
                 if let burstStart, !reduceMotion, !lowPower { BubbleBurst(start: burstStart) }
                 coralBloom(size: size)
                 VStack(spacing: SipSpace.m) {
                     Spacer().frame(height: 120 * size.height / 874)
                     Text("GOAL REACHED · \(celebration.reachedAt.formatted(date: .omitted, time: .shortened))")
-                        .sipText(.tag).tracking(1).foregroundStyle(.white.opacity(0.9))
+                        .sipText(.tag).tracking(1).foregroundStyle(.white)
                     Text(Units.number(celebration.countedML, model.unit))
                         .sipText(.floodNumber).monospacedDigit().foregroundStyle(.white)
                         .minimumScaleFactor(0.5).lineLimit(1)
                         .accessibilityLabel("\(celebration.countedML) millilitres today")
-                    Text(model.unit == .ml ? "millilitres today" : "ounces today").sipText(.button).foregroundStyle(.white.opacity(0.9))
+                    Text(model.unit == .ml ? "millilitres today" : "ounces today").sipText(.button).foregroundStyle(.white)
                         .accessibilityHidden(true)
                     Text(streakLine).sipText(.body).foregroundStyle(.white).multilineTextAlignment(.center)
                     Spacer()

@@ -116,8 +116,20 @@ private struct TodayScenePage: View {
     @State private var haptic = PourHaptic(kind: .arm, count: 0)
     @State private var floats: [FloatTag] = []
 
-    private var onDark: Bool { lighting.chromeOnDark > 0.5 }
+    /// Text colour is measured against the sky where it sits (U-08): the header near the top, the hero at its height.
+    private var onDark: Bool { lighting.prefersWhiteText(atFraction: 0.12) }
     private var chromeInk: Color { onDark ? .white : SipColor.ink }
+    private var heroOnDark: Bool { lighting.prefersWhiteText(atFraction: max(0, Double(hero.labelTop / max(size.height, 1)) + 0.06)) }
+    private var heroInk: Color { heroOnDark ? .white : SipColor.ink }
+    /// Twilight's mid sky gives neither white nor ink 4.5:1, so small text there sits on a light glass ground.
+    private var headerNeedsGround: Bool { lighting.bestTextContrast(atFraction: 0.13) < 4.5 }
+    private var heroNeedsGround: Bool {
+        guard !hero.onWater else { return false }
+        let f = max(0, Double(hero.labelTop / max(size.height, 1)) + 0.01)
+        // The label's quieter grey (textSecondary) is what fails first on a mid-tone sky.
+        return lighting.bestTextContrast(atFraction: f) < 4.5
+            || (!heroOnDark && RGBA.contrast(RGBA(hex: 0x5B6472), lighting.sky(atFraction: f)) < 4.5)
+    }
     /// The preview while pouring: nothing is written until release (7.2).
     private var shownCounted: Int { model.countedToday + (pour?.previewML ?? 0) }
     private var shownProgress: Double { model.goalML > 0 ? Double(shownCounted) / Double(model.goalML) : 0 }
@@ -142,7 +154,8 @@ private struct TodayScenePage: View {
             } else {
                 ScenePageLayout(scene: layout, hero: hero, bottomTop: bottomTop) {
                     header.layoutValue(key: Slot.self, value: .header)
-                    GoalLine(label: "Goal · \(model.fmt(model.goalML))", color: chromeInk.opacity(0.6))
+                    GoalLine(label: "Goal · \(model.fmt(model.goalML))",
+                             color: lighting.prefersWhiteText(atFraction: Double(layout.goalLineY / max(size.height, 1))) ? .white.opacity(0.9) : SipColor.ink.opacity(0.75))
                         .padding(.horizontal, 20)
                         .layoutValue(key: Slot.self, value: .goal)
                     heroBlock.layoutValue(key: Slot.self, value: .hero)
@@ -171,7 +184,10 @@ private struct TodayScenePage: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Today").sipText(.largeTitle).foregroundStyle(chromeInk).accessibilityAddTraits(.isHeader)
                 Text(model.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                    .sipText(.body).foregroundStyle(chromeInk.opacity(onDark ? 0.8 : 0.62))
+                    .sipText(.body).foregroundStyle(headerNeedsGround ? SipColor.ink
+                        : chromeInk.opacity(lighting.bestTextContrast(atFraction: 0.15) < 7 ? 1 : onDark ? 0.85 : 0.72))
+                    .padding(.horizontal, headerNeedsGround ? 10 : 0).padding(.vertical, headerNeedsGround ? 2 : 0)
+                    .background { if headerNeedsGround { Capsule().fill(.white.opacity(0.85)) } }
             }
             if !typeSize.isAccessibilitySize { Spacer(minLength: SipSpace.s) }
             HStack(spacing: 0) {
@@ -190,13 +206,15 @@ private struct TodayScenePage: View {
 
     private var heroBlock: some View {
         let counted = shownCounted, goal = model.goalML
-        let white = hero.onWater || onDark
+        let white = hero.onWater || heroOnDark
         let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: SipSpace.s))
             : AnyLayout(HStackLayout(alignment: .center))
         return VStack(alignment: .leading, spacing: 4) {
             row {
                 HeroLabel(percent: goal > 0 ? min(999, counted * 100 / goal) : 0, remaining: model.fmt(max(0, goal - counted)),
-                          goal: model.fmt(goal), onWater: white)
+                          goal: model.fmt(goal), onWater: white && !heroNeedsGround)
+                    .padding(.horizontal, heroNeedsGround ? 10 : 0).padding(.vertical, heroNeedsGround ? 3 : 0)
+                    .background { if heroNeedsGround { Capsule().fill(.white.opacity(0.85)) } }
                 if !typeSize.isAccessibilitySize { Spacer(minLength: SipSpace.s) }
                 if let label = model.pace.label(in: model.unit) {
                     PaceChip(text: label).accessibilityIdentifier("04.pace")
@@ -206,12 +224,19 @@ private struct TodayScenePage: View {
             }
             number(counted: counted, goal: goal, white: white)
             if model.isHotDay {
-                HStack(spacing: SipSpace.s) {
-                    Text("Hot day, \(Int((model.weather.snapshot?.maxTempC ?? 0).rounded()))° at peak").sipText(.footnote)
-                    NavigationLink("Why", value: Route.goalExplainer).sipText(.tag).underline().minTapTarget()
+                // On a chip: right under the number the surface is at its brightest, so text needs its own ground.
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: SipSpace.s) {
+                        Text("Hot day, \(Int((model.weather.snapshot?.maxTempC ?? 0).rounded()))° at peak").sipText(.footnote)
+                        NavigationLink("Why", value: Route.goalExplainer).sipText(.tag).underline().minTapTarget()
+                    }
+                    WeatherAttribution()
                 }
-                .foregroundStyle(white ? Color.white : SipColor.ink)
-                WeatherAttribution().environment(\.colorScheme, white ? .dark : .light)
+                .foregroundStyle(SipColor.ink)
+                .padding(.horizontal, 12).padding(.vertical, 4)
+                .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
+                .environment(\.colorScheme, .light)
+                .padding(.top, 6)
             }
         }
         .padding(.horizontal, 20)
@@ -237,9 +262,9 @@ private struct TodayScenePage: View {
         VStack(alignment: .leading, spacing: SipSpace.cardGap) {
             switch model.phase {
             case .morning:
-                if !model.showLightDayCard { MorningGreeting(ink: chromeInk) }
+                if !model.showLightDayCard { MorningGreeting(ink: heroInk) }
             case .night, .goalDone:
-                NightNote(ink: chromeInk)
+                NightNote(ink: heroInk)
             case .day:
                 EmptyView()
             }
@@ -265,7 +290,9 @@ private struct TodayScenePage: View {
             }
         }
         .padding(.horizontal, SipSpace.floatingMargin)
+        // Inactive while the finger pours: dimmed, and out of the accessibility tree like disabled chrome.
         .opacity(pour == nil ? 1 : 0.28)
+        .accessibilityHidden(pour != nil)
     }
 
     /// Quick add and the pour hint, just above the tab bar.
@@ -280,6 +307,8 @@ private struct TodayScenePage: View {
                     .accessibilityIdentifier("04.other")
             }
             .opacity(pour == nil ? 1 : 0.28)
+            .allowsHitTesting(pour == nil)
+            .accessibilityHidden(pour != nil)
             if pourCount < PourSession.hintPours || !canPour {
                 Text(canPour ? "Hold the water to pour" : "Use the buttons below to add a drink")
                     .sipText(.footnote).foregroundStyle(onDark ? Color.white.opacity(0.85) : Color.white)
@@ -505,11 +534,13 @@ private struct TodayDive: View {
         let entries = Array(model.todayEntries.reversed())
         if !entries.isEmpty {
             HStack {
-                Text("Today's sips").sipText(.rowTitle).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
+                Text("Today's sips").sipText(.rowTitle).foregroundStyle(SipColor.ink).accessibilityAddTraits(.isHeader)
                 Spacer()
-                NavigationLink("See your day", value: Route.day(model.todayKey)).sipText(.chip).foregroundStyle(.white)
+                NavigationLink("See your day", value: Route.day(model.todayKey)).sipText(.chip).foregroundStyle(SipColor.link)
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .sipGlass(.light, in: .capsule)
             ForEach(entries) { entry in
                 Button { editing = entry } label: {
                     EntryRow(entry: entry)
