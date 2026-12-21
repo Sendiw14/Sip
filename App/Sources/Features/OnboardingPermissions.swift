@@ -14,17 +14,14 @@ struct PermissionsPrimerView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            BackBar(action: onBack)
+            OnboardingTopBar(onBack: onBack, index: 1)
             ScrollView {
-                VStack(alignment: .leading, spacing: SipSpace.xl) {
-                    VStack(alignment: .leading, spacing: SipSpace.s) {
-                        Text("Make your goal smarter.").font(SipFont.largeTitle).foregroundStyle(SipColor.textPrimary)
-                        Text("Turn on what helps. You can change these any time in You.")
-                            .font(SipFont.body).foregroundStyle(SipColor.textSecondary)
-                    }
-                    VStack(spacing: SipSpace.m) {
+                VStack(alignment: .leading, spacing: SipSpace.l) {
+                    OnboardingHeading(title: "Make your goal smarter.",
+                                      detail: "Turn on what helps. You can change these any time in You.")
+                    VStack(spacing: SipSpace.s) {
                         permissionRow(symbol: "bell.badge.fill", tint: SipColor.link, title: "Smart reminders",
-                                      detail: "A nudge only when it helps, never during your quiet hours.") {
+                                      detail: "A nudge only when it helps, never in quiet hours.") {
                             notificationControl
                         }
                         permissionRow(symbol: "heart.fill", tint: SipColor.danger, title: "Apple Health",
@@ -36,7 +33,7 @@ struct PermissionsPrimerView: View {
                         permissionRow(symbol: "sun.max.fill", tint: SipColor.warmth, title: "Local weather",
                                       detail: "Hot days raise your goal a little.") {
                             if model.profile.weatherOn, model.weather.status != .denied { onLabel } else if model.weather.status == .denied {
-                                Text("Off in Settings").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
+                                Text("Off in Settings").sipText(.caption).foregroundStyle(SipColor.textSecondary)
                             } else {
                                 allowButton {
                                     Task {
@@ -48,41 +45,46 @@ struct PermissionsPrimerView: View {
                             }
                         }
                     }
-                    Label("Your data stays on your iPhone. Sip never sells it.", systemImage: "lock.fill")
-                        .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+                    .environment(\.colorScheme, .light)
+                    .padding(.top, SipSpace.xxl)
                 }
-                .padding(.horizontal, SipSpace.margin)
+                .padding(.horizontal, SipSpace.floatingMargin)
+                .padding(.top, SipSpace.l)
             }
-            Button("Continue", action: onNext)
-                .buttonStyle(.sipPrimary)
-                .padding(.horizontal, SipSpace.margin).padding(.bottom, SipSpace.l)
-                .accessibilityIdentifier("13.continue")
+            .scrollBounceBehavior(.basedOnSize)
+            OnboardingFooter(title: "Continue", id: "13.continue",
+                             note: "Your data stays on your iPhone. Sip never sells it.", action: onNext)
         }
-        .background(SipColor.surface)
         .accessibilityIdentifier("screen.13")
         .task { notificationStatus = await model.nudges.status() }
     }
 
     private var onLabel: some View {
-        Label("On", systemImage: "checkmark.circle.fill").font(.subheadline.weight(.semibold)).foregroundStyle(SipColor.success)
+        Label("On", systemImage: "checkmark").sipText(.chip).foregroundStyle(SipColor.success)
+            .padding(.horizontal, 12).padding(.vertical, 6)
+            .background(SipColor.success.opacity(0.14), in: .capsule)
     }
 
     private func allowButton(_ action: @escaping () -> Void) -> some View {
-        Button("Allow", action: action).font(.subheadline.weight(.semibold)).buttonStyle(.borderedProminent).tint(SipColor.action)
+        Button(action: action) {
+            Text("Allow").sipText(.chip).foregroundStyle(.white)
+                .padding(.horizontal, 16).padding(.vertical, 8)
+                .background(SipColor.action, in: .capsule)
+        }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder private var notificationControl: some View {
         switch notificationStatus {
         case .authorized, .provisional, .ephemeral:
-            Label("On", systemImage: "checkmark.circle.fill").font(.subheadline.weight(.semibold))
-                .foregroundStyle(SipColor.success)
+            onLabel
         case .denied:
             Button("Settings") {
                 if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
             }
             .font(.subheadline.weight(.semibold))
         default:
-            Button("Allow") {
+            allowButton {
                 Task {
                     let granted = await model.nudges.requestPermission()
                     model.updateProfile { $0.reminders.enabled = granted }
@@ -90,8 +92,6 @@ struct PermissionsPrimerView: View {
                     model.replanNudges()
                 }
             }
-            .font(.subheadline.weight(.semibold))
-            .buttonStyle(.borderedProminent).tint(SipColor.action)
             .accessibilityIdentifier("13.allowReminders")
         }
     }
@@ -102,24 +102,22 @@ struct PermissionsPrimerView: View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: SipSpace.m))
             : AnyLayout(HStackLayout(alignment: .top, spacing: SipSpace.m))
-        return SipCard {
-            layout {
-                HStack(alignment: .top, spacing: SipSpace.m) {
-                    if !typeSize.isAccessibilitySize {
-                        Image(systemName: symbol).foregroundStyle(tint).font(.title3)
-                            .frame(width: 40, height: 40).background(tint.opacity(0.15), in: .rect(cornerRadius: 12))
-                            .accessibilityHidden(true)
-                    }
-                    VStack(alignment: .leading, spacing: SipSpace.xs) {
-                        Text(title).font(SipFont.headline).foregroundStyle(SipColor.textPrimary)
-                        Text(detail).font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
+        return layout {
+            HStack(alignment: .center, spacing: SipSpace.m) {
+                if !typeSize.isAccessibilitySize {
+                    IconTile(symbol: symbol, accent: tint)
                 }
-                Spacer(minLength: SipSpace.s)
-                control().frame(minHeight: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
+                    Text(detail).sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
+            Spacer(minLength: SipSpace.s)
+            control().frame(minHeight: 44)
         }
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
     }
 }
 
@@ -133,45 +131,56 @@ struct PlanSummaryView: View {
 
     var body: some View {
         let goal = model.goalML
+        let firstFishML = goal * SipConfig.firstFishPercent.value / 100
         let r = model.profile.reminders
         let items: [(String, String, String)] = [
             ("drop.fill", "\(goal.formatted()) ml a day", "\(goal / model.profile.glassML) glasses · from weight, activity and climate"),
             ("bell.fill", "Reminders that fit your day", "Wake \(clock(r.wakeMinutes)), sleep \(clock(r.bedtimeMinutes))"),
             ("fish.fill", "Your reef is ready", "First fish hatches at \(SipConfig.firstFishPercent.value)%"),
         ]
-        FitOrScroll {
-        VStack(alignment: .leading, spacing: SipSpace.xl) {
-            Text("BUILDING YOUR PLAN").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
-                .padding(.top, SipSpace.xxl)
-            VStack(spacing: SipSpace.m) {
-                ForEach(Array(items.enumerated()), id: \.offset) { i, item in
-                    SipCard {
-                        HStack(spacing: SipSpace.m) {
-                            Image(systemName: shown > i ? "checkmark.circle.fill" : item.0)
-                                .font(.title2).foregroundStyle(shown > i ? SipColor.success : SipColor.accentWater)
-                                .contentTransition(.symbolEffect(.replace))
-                                .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.1).font(SipFont.headline).foregroundStyle(SipColor.textPrimary)
-                                Text(item.2).font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+        VStack(spacing: 0) {
+            OnboardingTopBar(index: 3)
+            ScrollView {
+                VStack(alignment: .leading, spacing: SipSpace.l) {
+                    Text("Your plan is ready").sipText(.largeTitle).foregroundStyle(SipColor.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    VStack(spacing: SipSpace.s) {
+                        ForEach(Array(items.enumerated()), id: \.offset) { i, item in
+                            HStack(spacing: SipSpace.m) {
+                                Image(systemName: shown > i ? "checkmark.circle.fill" : item.0)
+                                    .font(.title2).foregroundStyle(shown > i ? SipColor.success : SipColor.accentWater)
+                                    .contentTransition(.symbolEffect(.replace))
+                                    .accessibilityHidden(true)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(item.1).sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
+                                    Text(item.2).sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                                }
+                                .fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 0)
                             }
-                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 14).padding(.vertical, 12)
+                            .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
+                            .accessibilityElement(children: .combine)
+                            .opacity(shown >= i ? 1 : 0)
+                            .offset(y: shown >= i || reduceMotion ? 0 : 12)
                         }
                     }
-                    .opacity(shown >= i ? 1 : 0)
-                    .offset(y: shown >= i || reduceMotion ? 0 : 12)
+                    .environment(\.colorScheme, .light)
+                    VStack(spacing: SipSpace.m) {
+                        Egg(width: 40)
+                        Text("Your first fish hatches at \(firstFishML.formatted()) ml").sipText(.caption).foregroundStyle(SipColor.ink)
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .sipGlass(.lightSolid, in: .capsule)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, SipSpace.xxl)
                 }
+                .padding(.horizontal, SipSpace.floatingMargin)
+                .padding(.top, SipSpace.l)
             }
-            GuidanceNote()
-            Spacer()
-            Button("Log your first glass", action: onDone)
-                .buttonStyle(.sipPrimary)
-                .accessibilityIdentifier("15.done")
+            .scrollBounceBehavior(.basedOnSize)
+            OnboardingFooter(title: "Log your first glass", id: "15.done", note: "General guidance, not medical advice.", action: onDone)
         }
-        .padding(.horizontal, SipSpace.margin)
-        .padding(.bottom, SipSpace.l)
-        }
-        .background(SipColor.surface)
         .accessibilityIdentifier("screen.15")
         .task {
             for i in 1...items.count {

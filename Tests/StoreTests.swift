@@ -89,3 +89,20 @@ final class StoreTests: XCTestCase {
         XCTAssertFalse(store.hasPlus)
     }
 }
+
+/// 4.10: the paywall never shows a trial the product does not have.
+final class PaywallWordingTests: XCTestCase {
+    func testTrialWording() {
+        let week = PaywallWording.length(value: 1, unit: .week)
+        XCTAssertEqual(week, "1 week")
+        XCTAssertEqual(PaywallWording.length(value: 3, unit: .day), "3 days")
+        XCTAssertEqual(PaywallWording.line(trial: week), "1 week free first")
+        XCTAssertEqual(PaywallWording.button(price: "$29.99", yearly: true, trial: week), "Try free, then $29.99 a year")
+    }
+
+    func testNoOfferWording() {
+        XCTAssertNil(PaywallWording.line(trial: nil))
+        XCTAssertEqual(PaywallWording.button(price: "$29.99", yearly: true, trial: nil), "Subscribe for $29.99 a year")
+        XCTAssertEqual(PaywallWording.button(price: "$3.99", yearly: false, trial: nil), "Subscribe for $3.99 a month")
+    }
+}

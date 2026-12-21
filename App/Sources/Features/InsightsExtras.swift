@@ -4,9 +4,12 @@ import SwiftUI
 
 // MARK: - 07 Weekly recap
 
-/// Last full week (Monday to Sunday) against the week before it.
+/// Last full week (Monday to Sunday) against the week before it. S0405: a short story page underwater.
 struct WeeklyRecapView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    /// True when it opens as its own sheet (a close button) rather than pushed (a back button).
+    var closes = false
 
     var body: some View {
         // On Sunday the week ending today is the recap; other days show the last full week.
@@ -19,21 +22,29 @@ struct WeeklyRecapView: View {
         let total = week.reduce(0) { $0 + $1.countedML }
         let delta = total - prev.reduce(0) { $0 + $1.countedML }
         let glasses = total / 300
+        let amount = model.fmtLong(total).split(separator: " ", maxSplits: 1).map(String.init)
         ScrollView {
-            VStack(alignment: .leading, spacing: SipSpace.l) {
-                Text("Your week · \(label(start)) to \(label(end))").font(SipFont.sectionHeader).foregroundStyle(SipColor.textSecondary)
-                Text("This week you drank").font(SipFont.title)
-                Text(model.fmtLong(total)).scaledFont(64, weight: .bold, design: .rounded).foregroundStyle(SipColor.textPrimary)
-                Text(prev.isEmpty ? "That's about \(glasses) glasses."
-                                  : "That's about \(glasses) glasses, and \(model.fmtLong(abs(delta))) \(delta >= 0 ? "more" : "less") than last week.")
-                    .font(SipFont.body).foregroundStyle(SipColor.textSecondary)
+            VStack(alignment: .leading, spacing: SipSpace.m) {
+                Text("YOUR WEEK · \(label(start).uppercased()) TO \(label(end).uppercased())").sipText(.goalLabel)
+                Text("This week you drank").sipText(.rowTitle)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(amount.first ?? "").sipText(.heroNumber).lineLimit(1).minimumScaleFactor(0.5)
+                    if amount.count > 1 { Text(amount[1]).sipText(.heroUnit) }
+                }
+                .accessibilityElement(children: .combine)
+                Text(prev.isEmpty ? "About \(glasses) glasses."
+                                  : "About \(glasses) glasses, and \(model.fmtLong(abs(delta))) \(delta >= 0 ? "more" : "less") than last week.")
+                    .sipText(.body)
+                    .fixedSize(horizontal: false, vertical: true)
                 Chart(week, id: \.dayKey) { day in
-                    BarMark(x: .value("Day", day.dayKey), y: .value("ml", day.countedML))
-                        .foregroundStyle(day.isGoalDay ? SipColor.action : SipColor.accentWater.opacity(0.55))
-                        .cornerRadius(6)
+                    BarMark(x: .value("Day", day.dayKey), y: .value("ml", day.countedML), width: .ratio(0.7))
+                        .foregroundStyle(.white.opacity(day.isGoalDay ? 0.95 : 0.55))
+                        .cornerRadius(10)
                 }
                 .chartXAxis(.hidden)
-                .frame(height: 160)
+                .chartYAxis(.hidden)
+                .frame(height: 120)
+                .padding(.top, SipSpace.s)
                 // One element that reads each day in words, instead of seven tiny bars named by key.
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Daily amounts for the week")
@@ -41,19 +52,38 @@ struct WeeklyRecapView: View {
                     let name = Calendar.current.weekdaySymbols[DayBucketing.weekday(of: day.dayKey) - 1]
                     return "\(name) \(model.fmt(day.countedML))\(day.isGoalDay ? ", goal" : "")"
                 }.joined(separator: ". "))
-                HStack(spacing: SipSpace.m) {
-                    StatTile(title: "Goal days", value: "\(week.filter(\.isGoalDay).count) of 7")
-                    StatTile(title: "Streak", value: "\(model.streak) day\(model.streak == 1 ? "" : "s")")
+                HStack(spacing: SipSpace.s) {
+                    chip("checkmark.circle.fill", "\(week.filter(\.isGoalDay).count) of 7 goal days")
+                    chip("flame.fill", "\(model.streak) day streak")
                 }
-                NavigationLink(value: Route.share(.streak)) { Label("Share", systemImage: "square.and.arrow.up") }
-                    .buttonStyle(.sipSecondary)
-                NavigationLink("Next", value: Route.year).buttonStyle(.sipPrimary)
             }
-            .padding(SipSpace.margin)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.top, SipSpace.s)
         }
-        .navigationTitle("Weekly recap")
-        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) {
+            HStack(spacing: SipSpace.s) {
+                NavigationLink(value: Route.share(.streak)) { Text("Share") }.buttonStyle(.sipOnScene)
+                NavigationLink(value: Route.year) { Text("Next") }.buttonStyle(.sipGlassDark)
+            }
+            .padding(.horizontal, SipSpace.floatingMargin).padding(.bottom, SipSpace.s)
+        }
+        .background { StoryBackdrop() }
+        .toolbar(.hidden, for: .navigationBar)
+        .safeAreaInset(edge: .top, alignment: .leading) {
+            RoundGlassButton(symbol: closes ? "xmark" : "chevron.left", label: closes ? "Close" : "Back") { dismiss() }
+                .padding(.horizontal, SipSpace.floatingMargin)
+        }
+        .environment(\.colorScheme, .dark)
         .accessibilityIdentifier("screen.07")
+    }
+
+    private func chip(_ symbol: String, _ text: String) -> some View {
+        Label(text, systemImage: symbol).sipText(.caption).foregroundStyle(.white)
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(GlassCapsuleButtonStyle.tint, in: .capsule)
+            .sipGlass(.dark, in: .capsule)
     }
 
     private func label(_ key: String) -> String {
@@ -236,32 +266,46 @@ struct EnergyCheckInView: View {
 
 // MARK: - 33 Your year in water
 
+/// 33 Your year (S0406): one number, one comparison, two stat cards and two buttons, underwater.
 struct YearInWaterView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         let y = year
         ScrollView {
-            VStack(alignment: .leading, spacing: SipSpace.l) {
-                Text("SIP \(String(y.year))").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
-                Text("This year you drank").font(SipFont.title)
-                Text("\(y.totalML / 1_000)").scaledFont(88, weight: .bold, design: .rounded)
-                Text("litres of water.").font(SipFont.title)
-                Text(y.bathtubs >= 1 ? "That's about \(bathtubWords(y.bathtubs)), filled one sip at a time."
-                                     : "That's \(Int(y.bathtubs * 100))% of a bathtub, filled one sip at a time.")
-                    .font(SipFont.body).foregroundStyle(SipColor.textSecondary)
-                HStack(spacing: SipSpace.m) {
-                    StatTile(title: "Best month", value: y.bestMonth.map { Calendar.current.monthSymbols[$0.month - 1] } ?? "–")
-                    StatTile(title: "Longest streak", value: "\(y.longestStreak) day\(y.longestStreak == 1 ? "" : "s")")
+            VStack(alignment: .leading, spacing: SipSpace.m) {
+                Text("SIP \(String(y.year))").sipText(.goalLabel)
+                Text("This year you drank").sipText(.rowTitle)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("\(y.totalML / 1_000)").sipText(.heroNumber).lineLimit(1).minimumScaleFactor(0.5)
+                    Text("litres").sipText(.heroUnit)
                 }
-                NavigationLink(value: Route.share(.year)) { Label("Share your year", systemImage: "square.and.arrow.up") }
-                    .buttonStyle(.sipPrimary)
-                NavigationLink("Your year in the reef", value: Route.yearReef).buttonStyle(.sipSecondary)
+                .accessibilityElement(children: .combine)
+                Text(y.bathtubs >= 1 ? "That's about \(bathtubWords(y.bathtubs)), filled one sip at a time."
+                                     : "That's \(Int(y.bathtubs * 100)) percent of a bathtub, filled one sip at a time.")
+                    .sipText(.body)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: SipSpace.s) {
+                    GlassStat(title: "Best month", value: y.bestMonth.map { Calendar.current.monthSymbols[$0.month - 1] } ?? "–")
+                    GlassStat(title: "Longest streak", value: "\(y.longestStreak) day\(y.longestStreak == 1 ? "" : "s")")
+                }
+                .padding(.top, SipSpace.s)
             }
-            .padding(SipSpace.margin)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.top, SipSpace.s)
         }
-        .navigationTitle("Your year")
-        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: SipSpace.s) {
+                NavigationLink(value: Route.share(.year)) { Text("Share your year") }.buttonStyle(.sipOnScene)
+                NavigationLink(value: Route.yearReef) { Text("Your year in the reef") }.buttonStyle(.sipGlassDark)
+            }
+            .padding(.horizontal, SipSpace.floatingMargin).padding(.bottom, SipSpace.s)
+        }
+        .background { StoryBackdrop() }
+        .glassBackBar(.dark)
+        .environment(\.colorScheme, .dark)
         .accessibilityIdentifier("screen.33")
     }
 
@@ -277,6 +321,7 @@ struct YearInWaterView: View {
 
 // MARK: - 62 Your year in the reef
 
+/// 62 Year in the reef (S0407): the reef rebuilt for the chosen month fills the screen; the card scrubs months.
 struct YearInReefView: View {
     @Environment(AppModel.self) private var model
     @State private var month = 1
@@ -287,33 +332,60 @@ struct YearInReefView: View {
         let y = YearReplay.year(Int(model.todayKey.prefix(4)) ?? 2026, history: model.history, entries: model.entries, pearlKeys: Set(model.pearlKeys))
         let upTo = y.months.prefix(month)
         let goalDays = upTo.reduce(0) { $0 + $1.goalDays }
-        VStack(alignment: .leading, spacing: SipSpace.l) {
-            Text("YOUR YEAR IN THE REEF").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
-            Text("From one shell to a lagoon").font(SipFont.largeTitle)
-            SceneView(camera: .garden, lighting: model.profile.reefTheme.sceneLighting, corals: min(goalDays / 5, 8))
-                .environment(world)
-                .frame(height: 260).clipShape(.rect(cornerRadius: SipRadius.bigCard))
-                .onChange(of: upTo.last?.fish ?? 0, initial: true) { _, fish in
-                    // Art is drawn at reef size, so a 260 pt frame holds six fish at most.
-                    world.sync(fishCount: min(fish, 6), foundIDs: model.reef.foundIDs)
+        let name = Calendar.current.monthSymbols[month - 1]
+        VStack(alignment: .leading, spacing: SipSpace.s) {
+            Text("YOUR YEAR IN THE REEF").sipText(.goalLabel)
+            Text("From one shell to a lagoon").sipText(.largeTitle).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: SipSpace.xl)
+            VStack(alignment: .leading, spacing: SipSpace.s) {
+                HStack {
+                    Text(name).sipText(.rowTitle)
+                    Spacer()
+                    Text("Drag to replay the year").sipText(.caption).foregroundStyle(SipColor.textSecondary)
                 }
-                .accessibilityElement()
-                .accessibilityLabel("Reef in \(Calendar.current.monthSymbols[month - 1])")
-            Text(Calendar.current.monthSymbols[month - 1]).font(SipFont.headline)
-            Slider(value: Binding(get: { Double(month) }, set: { month = Int($0.rounded()) }), in: 1...12, step: 1) { Text("Month") }
-                .accessibilityValue(Calendar.current.monthSymbols[month - 1])
-            HStack(spacing: SipSpace.m) {
-                StatTile(title: "goal days", value: "\(goalDays)")
-                StatTile(title: "fish", value: "\(upTo.reduce(0) { $0 + $1.fish })")
-                StatTile(title: "pearls", value: "\(upTo.reduce(0) { $0 + $1.pearls })")
+                Slider(value: Binding(get: { Double(month) }, set: { month = Int($0.rounded()) }), in: 1...12, step: 1) { Text("Month") }
+                    .tint(SipColor.action)
+                    .accessibilityValue(name)
+                HStack(spacing: SipSpace.s) {
+                    stat("goal days", "\(goalDays)")
+                    stat("fish", "\(upTo.reduce(0) { $0 + $1.fish })")
+                    stat("pearls", "\(upTo.reduce(0) { $0 + $1.pearls })")
+                }
             }
-            Spacer()
+            .foregroundStyle(SipColor.ink)
+            .padding(SipSpace.l)
+            .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
+            .environment(\.colorScheme, .light)
         }
-        .padding(SipSpace.margin)
-        .navigationTitle("Year in the reef")
-        .navigationBarTitleDisplayMode(.inline)
+        .foregroundStyle(.white)
+        .padding(.horizontal, SipSpace.floatingMargin)
+        .padding(.top, SipSpace.s)
+        .padding(.bottom, SipSpace.m)
+        .background {
+            ZStack(alignment: .top) {
+                SceneView(camera: .garden, lighting: model.profile.reefTheme.sceneLighting, corals: min(goalDays / 5, 8))
+                    .onChange(of: upTo.last?.fish ?? 0, initial: true) { _, fish in
+                        world.sync(fishCount: min(fish, 6), foundIDs: model.reef.foundIDs)
+                    }
+                LinearGradient(colors: [Color(hex: 0x0B2A6B).opacity(0.6), .clear], startPoint: .top, endPoint: .center)
+            }
+            .environment(world)
+            .ignoresSafeArea()
+            .accessibilityElement()
+            .accessibilityLabel("Reef in \(name)")
+        }
+        .glassBackBar(.dark)
         .onAppear { month = Int(model.todayKey.dropFirst(5).prefix(2)) ?? 12 }
         .accessibilityIdentifier("screen.62")
+    }
+
+    private func stat(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).sipText(.caption).foregroundStyle(SipColor.textSecondary)
+            Text(value).sipText(.statValue)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -334,6 +406,9 @@ struct ShareCardView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: SipSpace.l) {
+                Text("Share your \(initial.title.lowercased())").sipText(.largeTitle).foregroundStyle(SipColor.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
                 card.frame(width: 300, height: 400).clipShape(.rect(cornerRadius: 28)).shadow(radius: 12, y: 6)
                     .accessibilityElement(children: .combine)
                 Picker("Style", selection: $style) {
@@ -349,10 +424,12 @@ struct ShareCardView: View {
                         .buttonStyle(.sipPrimary)
                 }
             }
-            .padding(SipSpace.margin)
+            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.top, SipSpace.s)
         }
-        .navigationTitle("Share your \(initial.title.lowercased())")
-        .navigationBarTitleDisplayMode(.inline)
+        .background { SkyBackdrop() }
+        .glassBackBar()
+        .environment(\.colorScheme, .light)
         .accessibilityIdentifier("screen.34")
     }
 
@@ -362,11 +439,29 @@ struct ShareCardView: View {
         return renderer.uiImage.map { Image(uiImage: $0) }
     }
 
+    /// S0803: a still of the person's reef from the pack art: coral and kelp at the foot, two of their fish.
+    /// Plain images, so `ImageRenderer` draws it the same as the screen (the live scene caches layers asynchronously).
+    private var reefArt: some View {
+        let found = ReefCatalog.species.filter { model.reef.foundIDs.contains($0.id) }.compactMap { species -> String? in
+            if case .art(let name) = ArtRegistry.source(for: species.id) { return name } else { return nil }
+        }
+        let fish = Array((found + ["blue-tang", "clown-fish"]).prefix(2))
+        return ZStack {
+            Image("kelp").resizable().scaledToFit().frame(height: 190).position(x: 275, y: 330)
+            Image("staghorn-pink").resizable().scaledToFit().frame(width: 96).position(x: 48, y: 352)
+            Image(fish[0]).resizable().scaledToFit().frame(width: 64).position(x: 222, y: 262)
+            Image(fish[1]).resizable().scaledToFit().frame(width: 38).position(x: 84, y: 300)
+        }
+        .frame(width: 300, height: 400)
+        .accessibilityHidden(true)
+    }
+
     private var card: some View {
         let s = Self.styles[style]
         let name = model.profile.displayName
         return ZStack {
             LinearGradient(colors: s.bg.map { Color(hex: $0) }, startPoint: .top, endPoint: .bottom)
+            reefArt
             VStack(spacing: SipSpace.m) {
                 Text("sip").scaledFont(28, weight: .heavy, design: .rounded)
                 Spacer()

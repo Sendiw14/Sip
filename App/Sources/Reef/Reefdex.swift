@@ -197,14 +197,45 @@ struct SpeciesDetail: View {
 struct RoundGlassButton: View {
     let symbol: String
     let label: String
+    /// Dark glass on deep water, light glass on the sky.
+    var recipe: SipGlass = .dark
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol).font(.body.weight(.semibold)).frame(width: 44, height: 44)
         }
-        .foregroundStyle(.white)
-        .sipGlass(.dark, in: .circle)
+        .foregroundStyle(recipe == .dark ? Color.white : SipColor.ink)
+        .sipGlass(recipe, in: .circle)
         .accessibilityLabel(label)
+    }
+}
+
+/// Hides the system bar on a scene or hybrid page and puts a 44 pt glass back button on top (D-47).
+struct GlassBackBar: ViewModifier {
+    var recipe: SipGlass
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content
+            .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .top, alignment: .leading) {
+                RoundGlassButton(symbol: "chevron.left", label: "Back", recipe: recipe) { dismiss() }
+                    .padding(.horizontal, SipSpace.floatingMargin)
+            }
+    }
+}
+
+extension View {
+    func glassBackBar(_ recipe: SipGlass = .light) -> some View { modifier(GlassBackBar(recipe: recipe)) }
+}
+
+/// The hybrid tier's sky behind Duo, Invite and Challenges (S0601 to S0605).
+struct SkyBackdrop: View {
+    var body: some View {
+        LinearGradient(stops: [.init(color: Color(hex: 0xBDE3FF), location: 0), .init(color: Color(hex: 0xE6F3FF), location: 0.3),
+                               .init(color: Color(hex: 0xF7FAFF), location: 0.6)],
+                       startPoint: .top, endPoint: .bottom)
+            .ignoresSafeArea()
     }
 }

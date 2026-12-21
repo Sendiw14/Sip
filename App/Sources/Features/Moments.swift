@@ -25,7 +25,7 @@ struct MomentRouter: ViewModifier {
         case .safety: TooMuchWaterView()
         case .streakRisk: StreakRiskView()
         case .splash: SplashReceivedView().presentationDetents([.medium, .large])
-        case .recap: NavigationStack { WeeklyRecapView().sipRoutes() }
+        case .recap: NavigationStack { WeeklyRecapView(closes: true).sipRoutes() }
         case .energy: NavigationStack { EnergyCheckInView().sipRoutes() }
         case .connectHealth: ConnectHealthView()
         default: EmptyView()
@@ -58,17 +58,19 @@ struct StreakRiskView: View {
         let needed = StreakEngine.neededForStreak(countedML: model.countedToday, goalML: model.goalML)
         let minutesLeft = max(0, model.profile.reminders.quietFromMinutes - model.minuteOfDay)
         let glasses = Int((Double(needed) / 250).rounded(.up))
-        VStack(spacing: SipSpace.l) {
-            Text(model.now.formatted(date: .omitted, time: .shortened)).font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-            FlameBadge(days: model.streakYesterday).scaleEffect(1.6).padding(.vertical, SipSpace.l)
-            Text("DAY STREAK").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
+        // S0901: a calm sheet over Today: the streak, what it takes and the time left, then two buttons.
+        VStack(spacing: SipSpace.m) {
+            FlameBadge(days: model.streakYesterday)
+                .accessibilityLabel("\(model.streakYesterday) day streak, at \(model.now.formatted(date: .omitted, time: .shortened))")
             Text(needed == 0 ? "Your streak is safe" : "\(glasses == 1 ? "One glass" : "\(glasses) glasses") to keep it alive")
-                .font(SipFont.largeTitle).multilineTextAlignment(.center)
+                .sipText(.pageTitle).foregroundStyle(SipColor.textPrimary).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             if needed > 0 {
                 Text("You are at \(model.percentToday)% with \(minutesLeft / 60) hours \(minutesLeft % 60) minutes left. \(model.fmt(needed)) gets you over \(SipConfig.streakThresholdPercent.value)%.")
-                    .font(SipFont.body).multilineTextAlignment(.center).foregroundStyle(SipColor.textSecondary)
+                    .sipText(.body).multilineTextAlignment(.center).foregroundStyle(SipColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer()
+            Spacer(minLength: 0)
             if needed > 0 {
                 Button("Log \(model.fmt(GoalEngine.round50(max(needed, 250)))) now") {
                     model.log(.water, volumeML: GoalEngine.round50(max(needed, 250)))
@@ -83,7 +85,11 @@ struct StreakRiskView: View {
                 Button("Done") { dismiss() }.buttonStyle(.sipPrimary)
             }
         }
-        .padding(SipSpace.xl)
+        .padding(.horizontal, SipSpace.floatingMargin)
+        .padding(.top, SipSpace.xl)
+        .padding(.bottom, SipSpace.m)
+        // Solid, so text never sits on the scene (U-08).
+        .presentationBackground(SipColor.surface)
         .accessibilityIdentifier("screen.24")
     }
 }
@@ -97,8 +103,14 @@ struct TooMuchWaterView: View {
     var body: some View {
         let recent = SafetyLimiter.lastWindowML(model.todayEntries, now: model.now)
         ScrollView {
+            // S0902: plain and still. No animation, no celebration, no sound (8.6).
             VStack(alignment: .leading, spacing: SipSpace.l) {
-                Text("That is a lot of water").font(SipFont.largeTitle)
+                Image(systemName: "exclamationmark.triangle.fill").font(.title2).foregroundStyle(SipColor.warmth)
+                    .frame(width: 48, height: 48)
+                    .background(SipColor.warmth.opacity(0.15), in: .rect(cornerRadius: 14))
+                    .accessibilityHidden(true)
+                Text("That is a lot of water").sipText(.pageTitle).foregroundStyle(SipColor.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
                 Text("You logged \(model.fmtLong(recent)) in the last 3 hours.").font(SipFont.headline)
                 Text("Drinking a lot very fast can lower the salt in your blood. Spreading it out through the day is safer.")
                     .font(SipFont.body).foregroundStyle(SipColor.textSecondary)
@@ -123,6 +135,7 @@ struct TooMuchWaterView: View {
             .padding(SipSpace.xl)
         }
         .interactiveDismissDisabled()
+        .presentationBackground(SipColor.surface)
         .accessibilityIdentifier("screen.69")
     }
 
@@ -133,6 +146,25 @@ struct TooMuchWaterView: View {
 }
 
 // MARK: - 50 Run mode
+
+/// S0307: underwater gradient with still light shafts and no creatures, for legibility while moving.
+private struct RunBackdrop: View {
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color(hex: 0x1E6FD8), Color(hex: 0x0B3F9E), Color(hex: 0x072A6E)], startPoint: .top, endPoint: .bottom)
+            GeometryReader { g in
+                ForEach(0..<5, id: \.self) { i in
+                    LinearGradient(colors: [.white.opacity(0.12), .clear], startPoint: .top, endPoint: .bottom)
+                        .frame(width: g.size.width * 0.12, height: g.size.height * 0.75)
+                        .rotationEffect(.degrees(14), anchor: .top)
+                        .position(x: g.size.width * (0.1 + 0.2 * Double(i)), y: g.size.height * 0.36)
+                }
+            }
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+}
 
 /// Phone-side run mode: elapsed time and an estimated sweat loss from weather. Distance and pace come
 /// from the Watch workout when one is running; without it they are not shown.
@@ -145,52 +177,72 @@ struct RunModeView: View {
     var body: some View {
         let temp = model.weather.snapshot?.maxTempC ?? 22
         let humid = model.weather.snapshot?.humid ?? false
-        NavigationStack {
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                let seconds = ctx.date.timeIntervalSince(start)
-                let loss = ended ?? RunEstimator.lossML(tempC: temp, humid: humid, seconds: seconds)
-                ScrollView {
-                    VStack(alignment: .leading, spacing: SipSpace.l) {
-                        Text(ended == nil ? "RUN MODE · LIVE" : "RUN MODE · DONE").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
-                        Text("Your run").font(SipFont.largeTitle)
-                        Text("Started \(start.formatted(date: .omitted, time: .shortened))").font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-                        HStack(alignment: .firstTextBaseline) {
-                            Text("\(loss)").scaledFont(72, weight: .bold, design: .rounded).monospacedDigit()
-                            VStack(alignment: .leading) {
-                                Text("ml lost to sweat").font(SipFont.headline)
-                                Text("estimate").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
-                            }
+        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            let seconds = ctx.date.timeIntervalSince(start)
+            let loss = ended ?? RunEstimator.lossML(tempC: temp, humid: humid, seconds: seconds)
+            ScrollView {
+                VStack(alignment: .leading, spacing: SipSpace.m) {
+                    Text(ended == nil ? "RUN MODE · LIVE" : "RUN MODE · DONE").sipText(.goalLabel)
+                    Text("Your run").sipText(.largeTitle).accessibilityAddTraits(.isHeader)
+                    Text("Started \(start.formatted(date: .omitted, time: .shortened))").sipText(.footnote)
+                    HStack(alignment: .firstTextBaseline, spacing: SipSpace.s) {
+                        Text("\(loss)").sipText(.heroNumber).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("ml lost to sweat").sipText(.rowTitle)
+                            Text("estimate").sipText(.caption)
                         }
-                        HStack(spacing: SipSpace.m) {
-                            StatTile(title: "time", value: Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond)))
-                            StatTile(title: humid ? "humid" : "dry", value: "\(Int(temp.rounded()))°")
-                        }
-                        if ended == nil {
-                            SipCard {
-                                VStack(alignment: .leading) {
-                                    Text("Sip 150 ml every 5 km").font(SipFont.headline)
-                                    Text("With Sip on Apple Watch, your wrist taps at each mark. Raise it and press +150.").font(SipFont.footnote)
-                                }
-                            }
-                            Button("+150 ml") { model.log(.water, volumeML: 150, source: .manual, note: "During run") }.buttonStyle(.sipSecondary)
-                            Button("End run") { ended = loss; Task { await SipActivityController.endAll() } }.buttonStyle(.sipPrimary)
-                        } else {
-                            let recovery = RunEstimator.recoveryML(lossML: loss)
-                            SectionHeader(title: "After the run")
-                            Text("Drink \(model.fmt(recovery)) in the next hour").font(SipFont.title)
-                            Text("Sip adds it to today and moves your nudges.").font(SipFont.footnote)
-                            Button("Log \(model.fmt(recovery)) now") { model.log(.water, volumeML: recovery, note: "Run recovery"); dismiss() }
-                                .buttonStyle(.sipPrimary)
-                            Button("Later") { dismiss() }.frame(maxWidth: .infinity)
-                        }
-                        Text("Sweat loss is an estimate from time and weather. Not medical advice.")
-                            .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
                     }
-                    .padding(SipSpace.xl)
+                    .accessibilityElement(children: .combine)
+                    HStack(spacing: SipSpace.s) {
+                        GlassStat(title: "Time", value: Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond)))
+                        GlassStat(title: "Feels like", value: "\(Int(temp.rounded()))° \(humid ? "humid" : "dry")")
+                    }
+                    if ended == nil {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Sip 150 ml every 5 km").sipText(.rowTitle)
+                            Text("With Sip on Apple Watch, your wrist taps at each mark. Raise it and press +150.").sipText(.footnote)
+                        }
+                        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(GlassCapsuleButtonStyle.tint, in: .rect(cornerRadius: SipRadius.glassCard))
+                        .sipGlass(.dark, in: .rect(cornerRadius: SipRadius.glassCard))
+                        .accessibilityElement(children: .combine)
+                    } else {
+                        let recovery = RunEstimator.recoveryML(lossML: loss)
+                        Text("After the run").sipText(.rowTitle).accessibilityAddTraits(.isHeader)
+                        Text("Drink \(model.fmt(recovery)) in the next hour").sipText(.sheetTitle)
+                        Text("Sip adds it to today and moves your nudges.").sipText(.footnote)
+                    }
                 }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, SipSpace.floatingMargin)
+                .padding(.top, SipSpace.s)
             }
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: SipSpace.s) {
+                    if ended == nil {
+                        Button("+150 ml") { model.log(.water, volumeML: 150, source: .manual, note: "During run") }.buttonStyle(.sipOnScene)
+                        Button("End run") { ended = loss; Task { await SipActivityController.endAll() } }.buttonStyle(.sipGlassDark)
+                    } else {
+                        let recovery = RunEstimator.recoveryML(lossML: loss)
+                        Button("Log \(model.fmt(recovery)) now") { model.log(.water, volumeML: recovery, note: "Run recovery"); dismiss() }
+                            .buttonStyle(.sipOnScene)
+                        Button("Later") { dismiss() }.buttonStyle(.sipGlassDark)
+                    }
+                    Text("Sweat loss is an estimate from time and weather. Not medical advice.")
+                        .sipText(.caption).foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, SipSpace.floatingMargin).padding(.bottom, SipSpace.s)
+            }
         }
+        .background { RunBackdrop() }
+        .safeAreaInset(edge: .top, alignment: .leading) {
+            RoundGlassButton(symbol: "xmark", label: "Close") { dismiss() }
+                .padding(.horizontal, SipSpace.floatingMargin)
+        }
+        .environment(\.colorScheme, .dark)
         .task {
             start = .now
             model.updateProfile { $0.runAt = start }

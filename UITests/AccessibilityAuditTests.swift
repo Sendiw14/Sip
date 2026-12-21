@@ -15,7 +15,8 @@ final class AccessibilityAuditTests: XCTestCase {
 
     private func launch(_ fixture: String = "figmaDay", plus: Bool = true, open: String? = nil, offline: Bool = false, clock: String? = nil) {
         app = XCUIApplication()
-        app.launchArguments = ["-SipFixture", fixture, "-SipPlus", plus ? "YES" : "NO"]
+        // Scenes held at one time, so text over a moving reef is measured on the same frame every run (D-57).
+        app.launchArguments = ["-SipFixture", fixture, "-SipPlus", plus ? "YES" : "NO", "-SipSceneTime", "4"]
         if let clock { app.launchArguments += ["-SipClock", clock] }
         if offline { app.launchArguments += ["-SipOffline", "YES"] }
         if let open { app.launchArguments += ["-SipOpen", open] }
@@ -91,7 +92,9 @@ final class AccessibilityAuditTests: XCTestCase {
     }
 
     private func back() {
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        // Scene and hybrid pages hide the system bar and show a glass Back button (D-47).
+        let bar = app.navigationBars.buttons.element(boundBy: 0)
+        if bar.exists { bar.tap() } else { app.buttons["Back"].firstMatch.tap() }
         sleep(2)
     }
 
@@ -149,7 +152,7 @@ final class AccessibilityAuditTests: XCTestCase {
         tab("You")
         guard tap("Duo") else { return }
         visit("Pearls", as: "61 Pearls")
-        visit("Challenges", as: "30 Challenges")
+        visit("This week", as: "30 Challenges")
         visit("+ Invite", as: "29 Invite")
     }
 
@@ -351,7 +354,9 @@ final class AccessibilityAuditTests: XCTestCase {
 
     func testOnboarding() {
         launch("fresh")
-        sleep(4)
+        // A held scene keeps the splash on its last frame; a tap skips it, as a person can.
+        app.tap()
+        sleep(2)
         audit("02 Welcome")
         if tap("Get started") { audit("03 Goal") }
         if tap("Start sipping") { audit("13 Permissions") }
