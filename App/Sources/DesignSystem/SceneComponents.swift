@@ -187,6 +187,7 @@ struct GlassChip: View {
         .foregroundStyle(recipe.foreground)
         .padding(.horizontal, 12)
         .frame(minHeight: 30)
+        .background(recipe == .dark ? GlassCapsuleButtonStyle.tint : .clear, in: .capsule)
         .sipGlass(recipe, in: .capsule)
     }
 }
