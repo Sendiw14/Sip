@@ -93,11 +93,13 @@ struct InsightsView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Daily average").sipText(.footnote).foregroundStyle(SipColor.textSecondary)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text((Double(summary.averageML) / 1_000).formatted(.number.precision(.fractionLength(1))))
+                        // Follows the unit setting (4.4): "2.3 L", "81 oz", "10.1 cups".
+                        let average = model.fmtLong(summary.averageML).split(separator: " ", maxSplits: 1).map(String.init)
+                        Text(average[0])
                             .sipText(.statHero).foregroundStyle(SipColor.textPrimary)
                             .contentTransition(.numericText(value: Double(summary.averageML)))
                             .animation(reduceMotion ? nil : SipMotion.rise, value: summary.averageML)
-                        Text("L").sipText(.heroUnit).foregroundStyle(SipColor.textPrimary)
+                        Text(average.count > 1 ? average[1] : "").sipText(.heroUnit).foregroundStyle(SipColor.textPrimary)
                     }
                 }
                 Spacer(minLength: SipSpace.s)
@@ -266,9 +268,7 @@ struct InsightsView: View {
         ["S", "M", "T", "W", "T", "F", "S"][DayBucketing.weekday(of: key) - 1]
     }
 
-    private func litres(_ ml: Int) -> String {
-        "\((Double(ml) / 1_000).formatted(.number.precision(.fractionLength(1)))) L"
-    }
+    private func litres(_ ml: Int) -> String { model.fmtLong(ml) }
 
     private func hourLabel(_ h: Int) -> String { clock(h * 60) }
 }
