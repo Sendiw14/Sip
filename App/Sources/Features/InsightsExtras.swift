@@ -114,7 +114,7 @@ struct RhythmView: View {
                     .accessibilityElement(children: .combine)
                 }
             } header: {
-                Text("Nudges planned around your day, workouts and the weather")
+                ListNote("Nudges planned around your day, workouts and the weather", header: true)
             }
             Section {
                 Text("Quiet after \(clock(model.profile.reminders.quietFromMinutes)) for better sleep")
@@ -123,10 +123,11 @@ struct RhythmView: View {
                 Toggle("Adapt to heat and workouts", isOn: Binding(get: { model.profile.reminders.adaptToHeat },
                                                                     set: { v in model.updateProfile { $0.reminders.adaptToHeat = v } }))
             } footer: {
-                Text("Meetings are held quietly when Focus is on. Sip does not read your calendar.")
+                ListNote("Meetings are held quietly when Focus is on. Sip does not read your calendar.")
             }
         }
         .navigationTitle("Rhythm")
+        .plainList()
         .accessibilityIdentifier("screen.20")
     }
 }

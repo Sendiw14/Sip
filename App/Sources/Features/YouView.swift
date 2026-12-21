@@ -7,64 +7,76 @@ struct YouView: View {
     @Environment(AppModel.self) private var model
     @State private var editingName = false
     @State private var nameDraft = ""
+    /// Held at one time: the banner is a still, not a running scene (TU5.02).
+    @State private var bannerWorld = ReefWorld(fixedTime: 4)
 
     var body: some View {
         NavigationStack {
-            List {
-                Section { header }
-                if !model.hasPlus {
-                    Section { PlusCard() }
-                }
-                Section("Your plan") {
-                    NavigationLink(value: Route.goalBody) {
-                        SipRow(symbol: "target", title: "Daily goal", subtitle: model.fmt(model.goalML)) { EmptyView() }
-                    }
-                    NavigationLink(value: Route.reminders) {
-                        SipRow(symbol: "bell.fill", tint: SipColor.link, title: "Reminders",
-                               subtitle: model.profile.reminders.enabled ? "\(model.profile.reminders.style.displayName) · wake \(clock(model.profile.reminders.wakeMinutes))" : "Off") { EmptyView() }
-                    }
-                    NavigationLink(value: Route.duo) {
-                        SipRow(symbol: "person.2.fill", tint: SipColor.success, title: "Duo",
-                               subtitle: model.duo.partners.first.map { "With \($0.snapshot.displayName)" } ?? "Hydrate with someone") { EmptyView() }
-                    }
-                    NavigationLink(value: Route.rhythm) {
-                        SipRow(symbol: "waveform.path.ecg", tint: SipColor.warmth, title: "Your rhythm") { EmptyView() }
-                    }
-                    Button { model.open(.forecast) } label: {
-                        SipRow(symbol: "sun.max.fill", tint: SipColor.warmth, title: "Thirst forecast", subtitle: model.hasPlus ? nil : "Sip Plus") { EmptyView() }
-                    }
-                    .buttonStyle(.plain)
-                }
-                Section {
-                    Toggle(isOn: Binding(get: { model.profile.healthWrite }, set: { on in
-                        if on { model.moment = .connectHealth } else { model.updateProfile { $0.healthWrite = false } }
-                    })) { SipRow(symbol: "heart.fill", tint: SipColor.danger, title: "Apple Health") }
-                    Toggle(isOn: Binding(get: { model.profile.weatherOn }, set: { on in
-                        Task {
-                            if on { await model.weather.requestPermission() }
-                            model.updateProfile { $0.weatherOn = on }
-                            await model.weather.refresh(enabled: on)
+            ScrollView {
+                VStack(spacing: SipSpace.m) {
+                    banner
+                    VStack(spacing: SipSpace.m) {
+                        stats
+                        if !model.hasPlus { PlusCard() }
+                        ListCard(fill: SipColor.cardSoft) {
+                            row(.goalBody, "target", SipColor.action, "Daily goal", model.fmt(model.goalML))
+                            Divider().padding(.leading, 48)
+                            row(.reminders, "bell.fill", SipColor.action, "Reminders",
+                                model.profile.reminders.enabled ? model.profile.reminders.style.displayName : "Off")
+                            Divider().padding(.leading, 48)
+                            row(.duo, "person.2.fill", SipColor.action, "Duo",
+                                model.duo.partners.first.map { "With \($0.snapshot.displayName)" } ?? "Invite")
+                            Divider().padding(.leading, 48)
+                            row(.rhythm, "waveform.path.ecg", SipColor.action, "Your rhythm", nil)
+                            Divider().padding(.leading, 48)
+                            Button { model.open(.forecast) } label: {
+                                rowLabel("sun.max.fill", SipColor.action, "Thirst forecast", model.hasPlus ? nil : "Plus")
+                            }
+                            .buttonStyle(.plain)
                         }
-                    })) { SipRow(symbol: "sun.max.fill", tint: SipColor.warmth, title: "Local weather") }
-                    Toggle(isOn: Binding(get: { model.profile.sleepOn }, set: { on in
-                        model.updateProfile { $0.sleepOn = on }
-                        if on { Task { _ = await model.health.requestAuthorization(sleep: true) } }
-                    })) { SipRow(symbol: "bed.double.fill", tint: SipColor.link, title: "Sleep", subtitle: "Off by default") }
-                } header: {
-                    Text("Smart sources")
-                } footer: {
-                    Text("Sources only adjust your goal and nudges. Weather: \(weatherStatus).")
+                        VStack(alignment: .leading, spacing: SipSpace.s) {
+                            Text("Smart sources").sipText(.rowTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
+                                .padding(.leading, 4)
+                            ListCard(fill: SipColor.cardSoft) {
+                                Toggle(isOn: Binding(get: { model.profile.healthWrite }, set: { on in
+                                    if on { model.moment = .connectHealth } else { model.updateProfile { $0.healthWrite = false } }
+                                })) { SipRow(symbol: "heart.fill", tint: SipColor.danger, title: "Apple Health") }
+                                Divider().padding(.leading, 48)
+                                Toggle(isOn: Binding(get: { model.profile.weatherOn }, set: { on in
+                                    Task {
+                                        if on { await model.weather.requestPermission() }
+                                        model.updateProfile { $0.weatherOn = on }
+                                        await model.weather.refresh(enabled: on)
+                                    }
+                                })) { SipRow(symbol: "sun.max.fill", tint: SipColor.warmth, title: "Local weather") }
+                                Divider().padding(.leading, 48)
+                                Toggle(isOn: Binding(get: { model.profile.sleepOn }, set: { on in
+                                    model.updateProfile { $0.sleepOn = on }
+                                    if on { Task { _ = await model.health.requestAuthorization(sleep: true) } }
+                                })) { SipRow(symbol: "bed.double.fill", tint: SipColor.link, title: "Sleep", subtitle: "Off by default") }
+                            }
+                            .tint(SipColor.action)
+                            Text("Sources only adjust your goal and nudges. Weather: \(weatherStatus).")
+                                .sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                                .padding(.horizontal, 4)
+                        }
+                        ListCard(fill: SipColor.cardSoft) {
+                            row(.settings, "gearshape.fill", SipColor.action, "Settings", nil)
+                            Divider().padding(.leading, 48)
+                            row(.privacy, "lock.fill", SipColor.action, "Privacy and data", nil)
+                            Divider().padding(.leading, 48)
+                            row(.goalExplainer, "questionmark.circle.fill", SipColor.action, "How your goal works", nil)
+                            Divider().padding(.leading, 48)
+                            row(.drinkFactors, "cup.and.saucer.fill", SipColor.action, "How drinks count", nil)
+                        }
+                    }
+                    .padding(.horizontal, SipSpace.margin)
                 }
-                Section {
-                    NavigationLink(value: Route.settings) { SipRow(symbol: "gearshape.fill", tint: SipColor.textSecondary, title: "All settings") }
-                    NavigationLink(value: Route.privacy) { SipRow(symbol: "lock.fill", tint: SipColor.textSecondary, title: "Privacy and data") }
-                    NavigationLink(value: Route.goalExplainer) { SipRow(symbol: "questionmark.circle.fill", title: "How your goal works") }
-                    NavigationLink(value: Route.drinkFactors) { SipRow(symbol: "cup.and.saucer.fill", tint: SipColor.warmth, title: "How drinks count") }
-                }
+                .padding(.bottom, 100)
             }
-            .scrollContentBackground(.hidden)
+            .ignoresSafeArea(edges: .top)
             .background(SipColor.surface)
-            .navigationTitle("You")
+            .toolbar(.hidden, for: .navigationBar)
             .sipRoutes()
             .alert("Your name", isPresented: $editingName) {
                 TextField("Name", text: $nameDraft)
@@ -75,6 +87,84 @@ struct YouView: View {
             }
         }
         .accessibilityIdentifier("screen.10")
+    }
+
+    /// S0701: the reef as one held frame (no live scene here), the avatar and the since line in white.
+    private var banner: some View {
+        let name = model.profile.displayName
+        return ZStack(alignment: .bottomLeading) {
+            SceneView(camera: .dive(0.9), lighting: model.profile.reefTheme.sceneLighting, corals: min(model.reef.corals, 4))
+                .environment(bannerWorld)
+                .onAppear { bannerWorld.sync(fishCount: min(2, model.reef.foundIDs.count), foundIDs: model.reef.foundIDs) }
+                .accessibilityHidden(true)
+            LinearGradient(colors: [.clear, Color(hex: 0x0B2A6B).opacity(0.55)], startPoint: .center, endPoint: .bottom)
+                .accessibilityHidden(true)
+            Button {
+                nameDraft = name
+                editingName = true
+            } label: {
+                HStack(spacing: SipSpace.m) {
+                    if !typeSize.isAccessibilitySize {
+                        Text(name.first.map { String($0).uppercased() } ?? "S")
+                            .sipText(.statValue).foregroundStyle(SipColor.action)
+                            .frame(width: 64, height: 64)
+                            .background(.white, in: .circle)
+                            .overlay(Circle().stroke(.white.opacity(0.6), lineWidth: 4).padding(-4))
+                            .accessibilityHidden(true)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(name.isEmpty ? "Add your name" : name).sipText(.pageTitle)
+                        Text(sinceLine).sipText(.footnote)
+                    }
+                    .foregroundStyle(.white)
+                    Spacer(minLength: 0)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Double tap to edit your name")
+            .padding(.horizontal, SipSpace.margin)
+            .padding(.bottom, SipSpace.l)
+        }
+        .frame(height: 250)
+        .clipped()
+    }
+
+    private var stats: some View {
+        HStack(spacing: SipSpace.s) {
+            stat("flame.fill", SipColor.warmth, "\(model.streak)", "day streak")
+            stat("fish.fill", SipColor.action, "\(model.reef.foundIDs.count) of \(ReefCatalog.species.count)", "species")
+            stat("circle.fill", SipColor.violet, "\(model.pearlKeys.count)", "pearls")
+        }
+    }
+
+    private func stat(_ symbol: String, _ tint: Color, _ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                Image(systemName: symbol).foregroundStyle(tint).accessibilityHidden(true)
+                Text(value).sipText(.rowTitle).foregroundStyle(SipColor.textPrimary).fixedSize(horizontal: false, vertical: true)
+            }
+            Text(label).sipText(.caption).foregroundStyle(SipColor.textSecondary)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(SipColor.cardSoft, in: .rect(cornerRadius: 18))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func row(_ route: Route, _ symbol: String, _ tint: Color, _ title: String, _ value: String?) -> some View {
+        NavigationLink(value: route) { rowLabel(symbol, tint, title, value) }.buttonStyle(.plain)
+    }
+
+    private func rowLabel(_ symbol: String, _ tint: Color, _ title: String, _ value: String?) -> some View {
+        SipRow(symbol: symbol, tint: tint, title: title) {
+            HStack(spacing: 6) {
+                if let value { Text(value).sipText(.footnote).foregroundStyle(SipColor.textSecondary) }
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(SipColor.textSecondary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(minHeight: 54)
+        .contentShape(.rect)
     }
 
     private var weatherStatus: String {
@@ -89,31 +179,6 @@ struct YouView: View {
         }
     }
 
-    private var header: some View {
-        let name = model.profile.displayName
-        return Button {
-            nameDraft = name
-            editingName = true
-        } label: {
-            HStack(spacing: SipSpace.m) {
-                if !typeSize.isAccessibilitySize {
-                    Text(name.first.map { String($0).uppercased() } ?? "S")
-                        .font(SipFont.title).foregroundStyle(.white)
-                        .frame(width: 56, height: 56).background(SipColor.action, in: .circle)
-                        .accessibilityHidden(true)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name.isEmpty ? "Add your name" : name).font(SipFont.headline).foregroundStyle(SipColor.textPrimary)
-                    Text(sinceLine).font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
-                }
-                Spacer()
-                Image(systemName: "pencil").foregroundStyle(SipColor.textSecondary).accessibilityHidden(true)
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint("Double tap to edit your name")
-    }
-
     private var sinceLine: String {
         guard let first = model.entries.first?.loggedAt else { return "Your first glass is waiting" }
         return "Sipping since \(first.formatted(.dateTime.month(.wide))) · \(model.fmtLong(model.totalCountedML)) so far"
@@ -124,12 +189,13 @@ private struct PlusCard: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         VStack(alignment: .leading, spacing: SipSpace.s) {
-            Text("Sip Plus").font(SipFont.headline)
-            Text("Thirst forecast, Run mode, reef themes, widgets and Watch.").font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+            Text("Sip Plus").sipText(.rowTitle).foregroundStyle(SipColor.textPrimary)
+            Text("Thirst forecast, Run mode, reef themes, widgets and Watch.").sipText(.footnote).foregroundStyle(SipColor.textSecondary)
             Button(model.store.introEligible ? "Try free" : "See Plus") { model.moment = .paywall }
                 .buttonStyle(.sipPrimary)
         }
-        .padding(.vertical, SipSpace.s)
+        .padding(SipSpace.l)
+        .background(SipColor.cardSoft, in: .rect(cornerRadius: SipRadius.listCard))
     }
 }
 
@@ -191,8 +257,8 @@ struct GoalBodyView: View {
             .padding(.horizontal, SipSpace.margin)
             .padding(.bottom, 100)
         }
-        .background(SipColor.surface)
         .navigationTitle("Goal and body")
+        .plainList()
         .accessibilityIdentifier("screen.52")
     }
 }
@@ -208,9 +274,9 @@ struct GoalExplainerView: View {
             Section {
                 ForEach(model.goal.lines, id: \.self) { Text($0).font(SipFont.row) }
             } header: {
-                Text("Today: \(model.fmt(model.goalML))")
+                ListNote("Today: \(model.fmt(model.goalML))", header: true)
             } footer: {
-                Text("General guidance, not medical advice.")
+                ListNote("General guidance, not medical advice.")
             }
             Section {
                 Toggle("My doctor set my limit", isOn: Binding(
@@ -224,13 +290,14 @@ struct GoalExplainerView: View {
                     }), range: 500...6_000)
                 }
             } footer: {
-                Text("With a doctor's limit, Sip uses only your number and never adds extra.")
+                ListNote("With a doctor's limit, Sip uses only your number and never adds extra.")
             }
             Section {
                 NavigationLink("Set my own goal", value: Route.goalBody)
             }
         }
         .navigationTitle("How your goal works")
+        .plainList()
         .accessibilityIdentifier("screen.70")
     }
 }
@@ -251,14 +318,15 @@ struct DrinkFactorsView: View {
                     }
                 }
             } footer: {
-                Text("A simple rule of thumb, not a lab measurement.")
+                ListNote("A simple rule of thumb, not a lab measurement.")
             }
-            Section("Example") {
+            Section(plain: "Example") {
                 let coffee = model.profile.presets.first { $0.kind == .coffee }?.factorPercent ?? 80
                 Text("A 250 ml coffee counts as \(model.fmt(HydrationCatalog.counted(volumeML: 250, factorPercent: coffee))) of water at \(coffee)%.")
             }
         }
         .navigationTitle("How drinks count")
+        .plainList()
         .accessibilityIdentifier("screen.71")
     }
 }
@@ -288,9 +356,9 @@ struct RemindersView: View {
                     }
                 }
             } footer: {
-                Text("Long-press any Sip reminder to log without opening the app.")
+                ListNote("Long-press any Sip reminder to log without opening the app.")
             }
-            Section("Style") {
+            Section(plain: "Style") {
                 Picker("Style", selection: Binding(get: { r.style }, set: { s in model.updateProfile { $0.reminders.style = s } })) {
                     ForEach(ReminderStyle.allCases) { Text($0.displayName).tag($0) }
                 }
@@ -309,11 +377,11 @@ struct RemindersView: View {
                 }
                 .padding(SipSpace.s)
             }
-            Section("Your day") {
+            Section(plain: "Your day") {
                 TimeRow(title: "Wake", minutes: r.wakeMinutes) { m in model.updateProfile { $0.reminders.wakeMinutes = m; $0.reminders.quietUntilMinutes = m } }
                 TimeRow(title: "Bedtime", minutes: r.bedtimeMinutes) { m in model.updateProfile { $0.reminders.bedtimeMinutes = m } }
             }
-            Section("Stay quiet") {
+            Section(plain: "Stay quiet") {
                 Toggle("After my goal is done", isOn: bind(\.quietAfterGoal))
                 Toggle("Only when I am behind", isOn: bind(\.onlyWhenBehind))
                 Toggle("Streak reminder in the evening", isOn: bind(\.streakRiskOn))
@@ -325,6 +393,7 @@ struct RemindersView: View {
             }
         }
         .navigationTitle("Reminders")
+        .plainList()
         .onChange(of: model.profile.reminders) { model.replanNudges() }
         .accessibilityIdentifier("screen.51")
     }
@@ -365,19 +434,20 @@ struct NudgeLimitsView: View {
                 Text("Today: \(model.nudgesSentToday) of \(r.maxPerDay) nudges sent").font(SipFont.headline)
                 Button(model.nudgesPaused ? "Resume nudges today" : "Stop for today") { model.pauseNudgesToday(!model.nudgesPaused) }
             } footer: {
-                Text("Stop for today lasts until tomorrow morning. Siri and Control Center can do it too.")
+                ListNote("Stop for today lasts until tomorrow morning. Siri and Control Center can do it too.")
             }
-            Section("Limits") {
+            Section(plain: "Limits") {
                 Stepper("At most \(r.maxPerDay) a day", value: Binding(get: { r.maxPerDay }, set: { v in model.updateProfile { $0.reminders.maxPerDay = v } }), in: 1...10)
                 Stepper("At least \(r.minGapMinutes) min apart", value: Binding(get: { r.minGapMinutes }, set: { v in model.updateProfile { $0.reminders.minGapMinutes = v } }), in: 30...240, step: 15)
                 Toggle("Only when I am behind", isOn: Binding(get: { r.onlyWhenBehind }, set: { v in model.updateProfile { $0.reminders.onlyWhenBehind = v } }))
             }
-            Section("Quiet hours") {
+            Section(plain: "Quiet hours") {
                 TimeRow(title: "Quiet from", minutes: r.quietFromMinutes) { m in model.updateProfile { $0.reminders.quietFromMinutes = m } }
                 TimeRow(title: "Quiet until", minutes: r.quietUntilMinutes) { m in model.updateProfile { $0.reminders.quietUntilMinutes = m } }
             }
         }
         .navigationTitle("Nudge limits")
+        .plainList()
         .onChange(of: model.profile.reminders) { model.replanNudges() }
         .task { model.nudgesSentToday = await model.nudges.deliveredToday(now: model.now, timeZone: model.timeZone) }
         .accessibilityIdentifier("screen.76")

@@ -15,7 +15,7 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("Appearance") {
+            Section(plain: "Appearance") {
                 Picker("Appearance", selection: Binding(get: { model.profile.appearance }, set: { v in model.updateProfile { $0.appearance = v } })) {
                     ForEach(Appearance.allCases) { Text($0.displayName).tag($0) }
                 }
@@ -40,32 +40,42 @@ struct SettingsView: View {
                     }
                     .padding(.vertical, SipSpace.s)
                 }
-                NavigationLink("Reef theme", value: Route.themes)
+                link(.themes, "paintpalette.fill", SipColor.violet, "Reef theme", model.profile.reefTheme.displayName)
             }
-            Section("Hydration") {
-                NavigationLink(value: Route.goalBody) { LabeledContent("Goal and body", value: model.fmt(model.goalML)) }
-                NavigationLink(value: Route.reminders) { LabeledContent("Reminders", value: model.profile.reminders.enabled ? "On" : "Off") }
-                NavigationLink(value: Route.drinks) { LabeledContent("Drinks and cups", value: "\(model.profile.presets.count)") }
-                NavigationLink(value: Route.units) { LabeledContent("Units", value: model.unit.displayName) }
-                NavigationLink("Shortcuts and Siri", value: Route.shortcuts)
+            Section(plain: "Hydration") {
+                link(.goalBody, "target", SipColor.action, "Goal and body", model.fmt(model.goalML))
+                link(.reminders, "bell.fill", SipColor.action, "Reminders",
+                     model.profile.reminders.enabled ? model.profile.reminders.style.displayName : "Off")
+                link(.drinks, "cup.and.saucer.fill", SipColor.warmth, "Drinks and cups", "\(model.profile.presets.count)")
+                link(.units, "ruler.fill", SipColor.success, "Units", model.unit.displayName)
+                link(.shortcuts, "mic.fill", SipColor.violet, "Shortcuts and Siri")
             }
-            Section("Connected") {
-                NavigationLink(value: Route.connectHealth) {
-                    LabeledContent("Apple Health", value: healthText)
-                }
+            Section(plain: "Connected") {
+                link(.connectHealth, "heart.fill", SipColor.danger, "Apple Health", healthText)
                 #if DEBUG
                 NavigationLink("Smart bottle", value: Route.smartBottle)
                 #endif
             }
             Section {
-                NavigationLink("Privacy and data", value: Route.privacy)
-                NavigationLink("Help and feedback", value: Route.help)
+                link(.privacy, "lock.fill", SipColor.success, "Privacy and data")
+                link(.help, "questionmark.circle.fill", SipColor.action, "Help and feedback")
             } footer: {
-                Text("Sip \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
+                ListNote("Sip \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
             }
         }
         .navigationTitle("Settings")
+        .plainList()
         .accessibilityIdentifier("screen.11")
+    }
+
+    private func link(_ route: Route, _ symbol: String, _ tint: Color, _ title: String, _ value: String? = nil) -> some View {
+        NavigationLink(value: route) {
+            SipRow(symbol: symbol, tint: tint, title: title) {
+                if let value { Text(value).sipText(.footnote).foregroundStyle(SipColor.textSecondary) }
+            }
+        }
+        // The row already holds its 54 pt height; the list's own vertical inset would double it.
+        .listRowInsets(EdgeInsets(top: 0, leading: SipSpace.l, bottom: 0, trailing: SipSpace.l))
     }
 
     private var healthText: String {
@@ -84,7 +94,7 @@ struct UnitsView: View {
 
     var body: some View {
         Form {
-            Section("Volume") {
+            Section(plain: "Volume") {
                 Picker("Volume", selection: Binding(get: { model.unit }, set: { v in model.updateProfile { $0.volumeUnit = v } })) {
                     ForEach(VolumeUnit.allCases) { Text($0.displayName).tag($0) }
                 }
@@ -96,14 +106,15 @@ struct UnitsView: View {
                     ForEach(ProgressStyle.allCases) { Text($0.displayName).tag($0) }
                 }
                 .pickerStyle(.segmented)
-            } header: { Text("Show progress as") }
+            } header: { ListNote("Show progress as", header: true) }
             Section {
                 TimeRow(title: "Day starts at", minutes: model.profile.dayStartMinutes) { model.changeDayStart($0) }
             } footer: {
-                Text("Drinks before this time count toward the day before. A US cup is 237 ml.")
+                ListNote("Drinks before this time count toward the day before. A US cup is 237 ml.")
             }
         }
         .navigationTitle("Units")
+        .plainList()
         .accessibilityIdentifier("screen.37")
     }
 }
@@ -117,23 +128,23 @@ struct ShortcutsView: View {
                          "Start run mode in Sip", "Open Pour in Sip", "Scan a bottle in Sip", "Undo last drink in Sip"], id: \.self) {
                     Label("\u{201C}\($0)\u{201D}", systemImage: "mic.fill").font(SipFont.row)
                 }
-            } header: { Text("Say to Siri") }
+            } header: { ListNote("Say to Siri", header: true) }
             Section {
                 SipRow(symbol: "drop.fill", title: "Add a glass", subtitle: "Logs 250 ml without opening Sip")
                 SipRow(symbol: "iphone.gen3.radiowaves.left.and.right", title: "Open Pour", subtitle: "Tilt to pour")
                 SipRow(symbol: "camera.viewfinder", title: "Scan a bottle", subtitle: "Measure what you drank")
             } header: {
-                Text("Action button")
+                ListNote("Action button", header: true)
             } footer: {
-                Text("Settings › Action Button › Shortcut, then pick a Sip action.")
+                ListNote("Settings › Action Button › Shortcut, then pick a Sip action.")
             }
             Section {
                 Text("1. Open Settings › Accessibility › Touch › Back Tap.\n2. Choose Double Tap or Triple Tap.\n3. Pick the \u{201C}Log a glass\u{201D} shortcut.")
                     .font(SipFont.body)
             } header: {
-                Text("Back Tap")
+                ListNote("Back Tap", header: true)
             } footer: {
-                Text("Back Tap is an iPhone setting. Sip cannot turn it on for you.")
+                ListNote("Back Tap is an iPhone setting. Sip cannot turn it on for you.")
             }
             Section {
                 SiriTipView(intent: LogGlassIntent())
@@ -141,6 +152,7 @@ struct ShortcutsView: View {
             }
         }
         .navigationTitle("Shortcuts")
+        .plainList()
         .accessibilityIdentifier("screen.38")
     }
 }
@@ -161,12 +173,12 @@ struct PrivacyDataView: View {
                     .disabled(!SharedStore.cloudKitSigned)
                 Toggle("Share with my duo", isOn: Binding(get: { model.profile.shareWithDuo }, set: { on in model.updateProfile { $0.shareWithDuo = on } }))
             } footer: {
-                Text("iCloud sync takes effect the next time Sip opens. Your duo sees your daily percent and streak only.")
+                ListNote("iCloud sync takes effect the next time Sip opens. Your duo sees your daily percent and streak only.")
             }
             if let error = SharedStore.defaults.string(forKey: SharedStore.Keys.syncError), model.profile.iCloudSync {
                 Section { Label("iCloud did not open: \(error). Drinks stay on this iPhone.", systemImage: "exclamationmark.icloud") }
             }
-            Section("Your data") {
+            Section(plain: "Your data") {
                 LabeledContent("Drinks", value: model.entries.count.formatted())
                 LabeledContent("Storage used", value: model.storeSizeText)
                 Button("Export everything (CSV)") { exportURL = model.exportCSV() }
@@ -178,6 +190,7 @@ struct PrivacyDataView: View {
             }
         }
         .navigationTitle("Privacy and data")
+        .plainList()
         .sheet(isPresented: $showDelete) { DeleteAllSheet() }
         .accessibilityIdentifier("screen.39")
     }
@@ -235,7 +248,7 @@ struct HelpView: View {
                         .font(SipFont.body)
                 }
             }
-            Section("Questions") {
+            Section(plain: "Questions") {
                 faq("Why is my goal 2,500 ml?", "It comes from your weight, activity and climate. See How your goal works for each line.")
                 faq("Does coffee count?", "Yes, at 80% by default. You can change any drink in Drinks and cups.")
                 faq("What does my duo see?", "Your daily percent and streak. Never what you drink.")
@@ -245,10 +258,11 @@ struct HelpView: View {
                 Button("Send feedback") { feedback = FeedbackItem(image: Self.snapshot()) }
                 Button("Rate Sip") { requestReview() }
             } footer: {
-                Text("Shake your iPhone anywhere in Sip to send feedback with a screenshot. Nothing is sent without you choosing where.")
+                ListNote("Shake your iPhone anywhere in Sip to send feedback with a screenshot. Nothing is sent without you choosing where.")
             }
         }
         .navigationTitle("Help")
+        .plainList()
         .sheet(item: $feedback) { item in FeedbackComposer(image: item.image) }
         .accessibilityIdentifier("screen.40")
     }
@@ -272,9 +286,9 @@ struct FeedbackComposer: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("What happened?") { TextEditor(text: $text).frame(minHeight: 120) }
+                Section(plain: "What happened?") { TextEditor(text: $text).frame(minHeight: 120) }
                 if let image {
-                    Section("Screenshot") { Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 240) }
+                    Section(plain: "Screenshot") { Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 240) }
                 }
                 Section {
                     if let image {
@@ -312,7 +326,7 @@ struct SmartBottleView: View {
                     Button("Pair a bottle") { paired = true }
                 }
             } footer: {
-                Text("Debug builds only. No real bottle is supported yet, so release builds hide this screen.")
+                ListNote("Debug builds only. No real bottle is supported yet, so release builds hide this screen.")
             }
         }
         .navigationTitle("Smart bottle")
@@ -333,10 +347,11 @@ struct PrivacyGlanceView: View {
                 NavigationLink("See all my data", value: Route.privacy)
                 Link("Privacy policy", destination: URL(string: "https://example.com/sip/privacy")!)
             } footer: {
-                Text("The privacy policy link is a placeholder until the owner publishes the real page.")
+                ListNote("The privacy policy link is a placeholder until the owner publishes the real page.")
             }
         }
         .navigationTitle("Privacy at a glance")
+        .plainList()
         .accessibilityIdentifier("screen.72")
     }
 }
@@ -415,9 +430,9 @@ struct LedgerConflictSheet: View {
                 Section {
                     ForEach(onlyOnWatch) { EntryRow(entry: $0) }
                 } header: {
-                    Text("On your Watch, not on this iPhone")
+                    ListNote("On your Watch, not on this iPhone", header: true)
                 } footer: {
-                    Text("Adding them never counts a drink twice: each drink has its own id.")
+                    ListNote("Adding them never counts a drink twice: each drink has its own id.")
                 }
                 Section {
                     Button("Add it to iPhone") {

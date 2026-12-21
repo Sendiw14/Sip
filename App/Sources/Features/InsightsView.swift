@@ -10,8 +10,6 @@ struct InsightsView: View {
     @State private var scope: SearchResults.Scope = .week
     /// M-16: columns fill from empty once; Reduce Motion shows them full at once.
     @State private var filled = false
-    /// M-16: the day under a finger while scrubbing the columns.
-    @State private var scrubbed: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     enum Period: String, CaseIterable { case week = "Week", month = "Month" }
@@ -185,7 +183,6 @@ struct InsightsView: View {
                             let level = Double(day.countedML) / top
                             WaterColumn(level: filled ? level : 0, corner: days.count > 7 ? 4 : 14)
                                 .opacity(day.dayKey == model.todayKey ? 0.6 : 1)
-                                .overlay { if scrubbed == day.dayKey { RoundedRectangle(cornerRadius: 14).stroke(SipColor.action, lineWidth: 2) } }
                                 .overlay(alignment: .top) {
                                     if day.isGoalDay && days.count <= 7 {
                                         Circle().fill(SipColor.coral).frame(width: 9, height: 9)
@@ -202,26 +199,9 @@ struct InsightsView: View {
                     Text("Goal").sipText(.caption).foregroundStyle(SipColor.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .offset(y: g.size.height * (1 - goalLevel) - 20)
-                    if let key = scrubbed, let day = days.first(where: { $0.dayKey == key }) {
-                        Text(litres(day.countedML)).sipText(.caption).foregroundStyle(.white)
-                            .padding(.horizontal, 8).padding(.vertical, 4)
-                            .background(SipColor.textPrimary, in: .capsule)
-                            .accessibilityHidden(true)
-                    }
                 }
-                .contentShape(.rect)
-                // Scrubbing only shows a value; the same values are read by VoiceOver from the chart element (U-07).
-                .simultaneousGesture(DragGesture(minimumDistance: 8)
-                    .onChanged { v in
-                        // Sideways scrubs; an up or down drag stays a scroll.
-                        guard scrubbed != nil || abs(v.translation.width) > abs(v.translation.height) else { return }
-                        let i = Int((v.location.x / max(g.size.width, 1)) * CGFloat(days.count))
-                        scrubbed = days[min(max(i, 0), days.count - 1)].dayKey
-                    }
-                    .onEnded { _ in scrubbed = nil })
             }
             .frame(height: 170)
-            .sensoryFeedback(.selection, trigger: scrubbed) { _, new in new != nil }
             .onAppear {
                 guard !filled else { return }
                 if reduceMotion { filled = true } else { withAnimation(.easeOut(duration: 0.7)) { filled = true } }

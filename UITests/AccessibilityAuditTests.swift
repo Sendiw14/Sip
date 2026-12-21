@@ -129,7 +129,7 @@ final class AccessibilityAuditTests: XCTestCase {
             visit("Privacy at a glance", as: "72 Glance")
             back()
         }
-        if tap("All settings") {
+        if tap("Settings") {
             audit("11 Settings")
             visit("Reef theme", as: "32 Themes")
             visit("Drinks and cups", as: "09 Drinks")
@@ -235,7 +235,7 @@ final class AccessibilityAuditTests: XCTestCase {
             visitShot("Privacy at a glance", "72 Privacy at a glance")
             back()
         }
-        if tap("All settings") {
+        if tap("Settings") {
             shot("11 Settings")
             visitShot("Reef theme", "32 Reef themes")
             if tap("Drinks and cups") {
@@ -340,7 +340,7 @@ final class AccessibilityAuditTests: XCTestCase {
         app.terminate()
         launch()
         tab("You")
-        if tap("All settings") { visitShot("Smart bottle", "41 Smart bottle") }
+        if tap("Settings") { visitShot("Smart bottle", "41 Smart bottle") }
         app.terminate()
 
         // First-day and offline states
