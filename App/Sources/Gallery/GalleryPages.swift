@@ -219,7 +219,14 @@ private struct TypePage: View {
 /// TU6.01 and TU6.02 evidence: every surface outside the app at its 8.3 size, from the same views the
 /// widget extension draws. Tinted shows the single-tone water of the tinted and clear Home Screen styles.
 struct SurfacesPage: View {
-    private let s = LedgerSnapshot.placeholder
+    /// `-SipSurfacePercent <0 to 100>` draws the widgets at another level.
+    private let s: LedgerSnapshot = {
+        var s = LedgerSnapshot.placeholder
+        if UserDefaults.standard.object(forKey: "SipSurfacePercent") != nil {
+            s.countedML = s.goalML * UserDefaults.standard.integer(forKey: "SipSurfacePercent") / 100
+        }
+        return s
+    }()
     private let state = SipActivityAttributes.ContentState(countedML: 1_450, goalML: 2_500, nextSip: "6:10 PM", runDrunkML: 0,
                                                            runTargetML: 0, minutesToRun: nil, phase: .day, unit: .ml)
 
