@@ -83,7 +83,8 @@ struct SettingsView: View {
         switch model.health.status {
         case .unavailable: "Not on this device"
         case .notDetermined: "Not connected"
-        case .authorized: "Connected"
+        // Allowed in Health, but Sip's own switch decides whether it writes.
+        case .authorized: model.profile.healthWrite ? "Connected" : "Off"
         case .denied: "Off in Settings"
         }
     }

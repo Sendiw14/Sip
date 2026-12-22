@@ -389,7 +389,7 @@ private struct TodayScenePage: View {
     private var hint: some View {
         HStack(spacing: 6) {
             if canPour { Image(systemName: "hand.tap.fill").accessibilityHidden(true) }
-            Text(canPour ? "Hold the water to pour" : "Use the buttons below to add a drink")
+            Text(canPour ? "Hold the water to pour" : "Use the buttons to add a drink")
         }
             .sipText(.footnote).foregroundStyle(onDark ? Color.white.opacity(0.85) : Color.white)
             // A2-01: white on the day water above the cards measured 2.72:1, so by day it sits on dark glass (6.98:1
