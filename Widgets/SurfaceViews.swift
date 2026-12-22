@@ -124,6 +124,7 @@ struct MediumSurface: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("\(s.percent)%" + (s.nextSipText.map { " · next sip \($0)" } ?? ""))
                         .font(.caption2.weight(.semibold)).foregroundStyle(style.accented ? Color.primary : .white)
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
                     HStack(spacing: 8) {
                         Spacer()
                         quick(.water, 250, "+\(Units.number(250, s.unit))")
@@ -151,6 +152,7 @@ struct MediumSurface: View {
 
 /// StandBy: a large total over a wide MiniWater with next sip. Tapping adds 250 ml, as before (47).
 struct StandBySurface: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let s: LedgerSnapshot
     let style: SurfaceStyle
 
@@ -162,9 +164,13 @@ struct StandBySurface: View {
                 if !style.accented { Color.black }
                 MiniWater(level: level, fish: [], corner: 0, track: .clear, tone: style.water)
                 GeometryReader { g in
-                    if !style.accented {
+                    // On the small square the text needs the room: the tang goes, and with large text the clownfish too.
+                    let wide = g.size.width > g.size.height * 1.4
+                    if !style.accented, wide || typeSize < .xLarge {
                         Image("clown-fish").resizable().scaledToFit().frame(width: g.size.height * 0.2)
                             .position(x: g.size.width * 0.5, y: g.size.height * 0.82)
+                    }
+                    if !style.accented, wide {
                         Image("blue-tang").resizable().scaledToFit().frame(width: g.size.height * 0.3)
                             .position(x: g.size.width * 0.7, y: g.size.height * 0.74)
                     }

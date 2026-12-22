@@ -165,19 +165,25 @@ struct ToastHost: View {
 struct UndoToast: View {
     let toast: Toast
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         // The model writes "+250 ml · A Blue Tang joined your reef"; the pack sets the two parts on two lines.
         let parts = toast.message.components(separatedBy: " · ")
-        HStack(spacing: SipSpace.m) {
-            IconTile(symbol: parts.count > 1 ? "fish.fill" : "drop.fill", accent: SipColor.action, size: SipSize.iconTileSmall)
+        // At accessibility sizes Undo goes under the words, and the tile gives them its room.
+        let large = typeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: SipSpace.m))
+        layout {
+            if !large {
+                IconTile(symbol: parts.count > 1 ? "fish.fill" : "drop.fill", accent: SipColor.action, size: SipSize.iconTileSmall)
+            }
             VStack(alignment: .leading, spacing: 0) {
                 Text(parts[0]).sipText(.rowTitleSmall).foregroundStyle(SipColor.ink)
                 if parts.count > 1 {
                     Text(parts.dropFirst().joined(separator: " · ")).sipText(.caption).foregroundStyle(SipColor.textSecondary)
                 }
             }
-            Spacer(minLength: 0)
+            if !large { Spacer(minLength: 0) }
             if let id = toast.entryID {
                 Button { withAnimation(SipMotion.tap) { model.undo(id) } } label: {
                     Text("Undo").sipText(.button).foregroundStyle(SipColor.action).minTapTarget()
@@ -185,9 +191,10 @@ struct UndoToast: View {
                     .accessibilityIdentifier("04b.undo")
             }
         }
-        .padding(.leading, SipSpace.s).padding(.trailing, SipSpace.s).padding(.vertical, SipSpace.xs)
+        .frame(maxWidth: large ? .infinity : nil, alignment: .leading)
+        .padding(.horizontal, large ? SipSpace.l : SipSpace.s).padding(.vertical, large ? SipSpace.s : SipSpace.xs)
         // glass.lightSolid: ink text passes 4.5:1 over anything behind it (F-03).
-        .sipGlass(.lightSolid, in: .capsule)
+        .sipGlass(.lightSolid, in: large ? AnyShape(.rect(cornerRadius: SipRadius.card)) : AnyShape(.capsule))
         .environment(\.colorScheme, .light)
         .accessibilityElement(children: .combine)
     }

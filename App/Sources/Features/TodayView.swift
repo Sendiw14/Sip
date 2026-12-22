@@ -8,6 +8,7 @@ import UIKit
 struct TodayView: View {
     @Environment(AppModel.self) private var model
     @Environment(ReefWorld.self) private var world
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var editing: DrinkEntry?
@@ -70,9 +71,10 @@ struct TodayView: View {
             .sipRoutes()
             .sheet(item: $editing) { EditEntrySheet(entry: $0) }
         }
-        // Under the surface and on pages pushed from Today the first page's toast is out of view; Undo stays in reach here.
+        // Under the surface, on pages pushed from Today and at accessibility sizes, where the page is a long stack, the first
+        // page's toast is out of view; Undo stays in reach here.
         .overlay(alignment: .bottom) {
-            if let toast = model.toast, dive > 0.5 || !path.isEmpty {
+            if let toast = model.toast, dive > 0.5 || !path.isEmpty || typeSize.isAccessibilitySize {
                 UndoToast(toast: toast)
                     .padding(.horizontal, SipSpace.margin)
                     .padding(.bottom, path.isEmpty ? 20 : 70)
@@ -229,9 +231,9 @@ private struct TodayScenePage: View {
     }
 
     /// M-02: the undo toast rests above the next-sip card (S0204), or under quick add when there is no room. It has its own
-    /// place, so it never moves the cards; only the stacked layout for accessibility sizes makes room for it.
+    /// place, so it never moves the cards. At accessibility sizes it floats above the tab bar instead.
     @ViewBuilder private var undoToast: some View {
-        if let toast = model.toast, !submerged {
+        if let toast = model.toast, !submerged, !typeSize.isAccessibilitySize {
             UndoToast(toast: toast)
                 .frame(maxWidth: 300).frame(maxWidth: .infinity)
                 .padding(.horizontal, SipSpace.floatingMargin)
