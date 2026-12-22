@@ -198,6 +198,11 @@ final class AppModel {
     var bestStreak: Int { StreakEngine.longestRun(history) { $0.countsForStreak || $0.frozen } }
     var goalDays: Int { history.filter(\.isGoalDay).count }
     var daysOfData: Int { firstKey.map { DayBucketing.days(from: $0, to: todayKey) + 1 } ?? 0 }
+    /// This calendar year: "Your year", the share card and the Insights row must agree.
+    var year: YearReplay.Year {
+        YearReplay.year(Int(todayKey.prefix(4)) ?? 2026, history: history, entries: entries, pearlKeys: Set(pearlKeys))
+    }
+    /// Since the first drink.
     var totalCountedML: Int { entries.reduce(0) { $0 + $1.countedML } }
 
     var reefProgress: ReefProgress {

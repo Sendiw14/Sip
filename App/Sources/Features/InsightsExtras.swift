@@ -296,14 +296,15 @@ struct EnergyCheckInView: View {
                     }
                     VStack(alignment: .leading, spacing: SipSpace.s) { chips(1...5) }
                 }
-                if let noticed = EnergyEngine.noticed(checkIns) {
+                let split = model.fmtLong(EnergyEngine.splitML.value)
+                if let noticed = EnergyEngine.noticed(checkIns, split: split) {
                     SipCard {
                         VStack(alignment: .leading, spacing: SipSpace.s) {
                             Text("WHAT SIP NOTICED").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
                             Text(noticed).font(SipFont.headline)
                             HStack {
-                                StatTile(title: "Below 1.5 L", value: avg(low))
-                                StatTile(title: "Above 1.5 L", value: avg(high))
+                                StatTile(title: "Below \(split)", value: avg(low))
+                                StatTile(title: "Above \(split)", value: avg(high))
                             }
                             Text("Based on \(checkIns.count) check-ins. A pattern, not medical advice.").font(SipFont.footnote)
                         }
@@ -393,7 +394,7 @@ struct YearInWaterView: View {
     }
 
     private var year: YearReplay.Year {
-        YearReplay.year(Int(model.todayKey.prefix(4)) ?? 2026, history: model.history, entries: model.entries, pearlKeys: Set(model.pearlKeys))
+        model.year
     }
 
     private func bathtubWords(_ n: Double) -> String {
@@ -595,7 +596,7 @@ struct ShareCardView: View {
                         .padding(.top, 12)
                     Text("day streak").font(.title2.weight(.semibold))
                 case .year:
-                    let total = Units.yearTotal(model.totalCountedML, model.unit)
+                    let total = Units.yearTotal(model.year.totalML, model.unit)
                     Text(total.number).scaledFont(96, weight: .heavy, design: .rounded)
                         .lineLimit(1).minimumScaleFactor(0.4)
                         .padding(.top, 24)
