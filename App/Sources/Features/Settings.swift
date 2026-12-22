@@ -682,7 +682,9 @@ struct LedgerConflictSheet: View {
                 }
                 Section {
                     Button("Add it to iPhone") {
-                        for e in onlyOnWatch { model.log(e.kind, volumeML: e.volumeML, at: e.loggedAt, source: .watch, note: e.note) }
+                        // By id: logging it again would make a new id and count the drink twice when the original lands.
+                        for e in onlyOnWatch { WatchLink.merge(e, in: model.context) }
+                        model.watchChangedLedger()
                         dismiss()
                     }
                     Button("Check each drink") { dismiss() }

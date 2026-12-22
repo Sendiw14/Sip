@@ -554,6 +554,12 @@ final class AppModel {
 
     // MARK: - Storage
 
+    /// A Watch drink landed or was undone: widgets, nudges and the Watch's total follow, as after a phone log.
+    func watchChangedLedger() {
+        reloadFromStore()
+        afterWrite()
+    }
+
     func reloadFromStore() {
         context.processPendingChanges()
         profile = loadProfile()

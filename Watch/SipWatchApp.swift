@@ -23,20 +23,26 @@ final class WatchModel {
     var lastLogged: DrinkEntry?
 
     init() {
-        // `-SipFixture <name>` (evidence only, TU6.03): an in-memory store with the phone fixture's six drinks today,
-        // counted 1,450 ml, so the Watch total can be checked against the phone's S0201.
-        let fixture = UserDefaults.standard.string(forKey: "SipFixture") != nil
-        container = fixture ? try! SharedStore.makeContainer(inMemory: true)
-            : (try? SharedStore.makeContainer(inMemory: false)) ?? (try! SharedStore.makeContainer(inMemory: true))
-        if fixture {
-            for (kind, ml) in [(DrinkKind.water, 250), (.coffee, 180), (.water, 300), (.tea, 240), (.water, 270), (.sparkling, 270)] {
-                _ = LedgerService.log(kind, volumeML: ml, source: .watch, in: container.mainContext)
-            }
-        }
+        container = Self.makeContainer()
         SharedStore.linkContext = container.mainContext
         WatchLink.shared.onReceive = { [weak self] in self?.reload() }
         WatchLink.shared.activate()
         reload()
+    }
+
+    private static func makeContainer() -> ModelContainer {
+        #if DEBUG
+        // `-SipFixture <name>` (evidence only, TU6.03): an in-memory store with the phone fixture's six drinks today,
+        // counted 1,450 ml, so the Watch total can be checked against the phone's S0201.
+        if UserDefaults.standard.string(forKey: "SipFixture") != nil {
+            let fixture = try! SharedStore.makeContainer(inMemory: true)
+            for (kind, ml) in [(DrinkKind.water, 250), (.coffee, 180), (.water, 300), (.tea, 240), (.water, 270), (.sparkling, 270)] {
+                _ = LedgerService.log(kind, volumeML: ml, source: .watch, in: fixture.mainContext)
+            }
+            return fixture
+        }
+        #endif
+        return (try? SharedStore.makeContainer(inMemory: false)) ?? (try! SharedStore.makeContainer(inMemory: true))
     }
 
     /// The phone's goal wins when it sent one today, so both rings agree.
@@ -63,7 +69,7 @@ final class WatchModel {
     }
 
     func undo() {
-        _ = LedgerService.undoLast(in: container.mainContext)
+        if let undone = LedgerService.undoLast(in: container.mainContext) { WatchLink.shared.send(undone, deleted: true) }
         lastLogged = nil
         reload()
     }

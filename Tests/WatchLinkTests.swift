@@ -16,6 +16,25 @@ final class WatchLinkTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<DrinkEntryRecord>()), 1)
     }
 
+    /// Undo on the Watch must win whichever way round the drink and its removal arrive.
+    func testUndoRemovesTheDrinkInAnyOrder() throws {
+        for removalFirst in [false, true] {
+            let container = try ModelContainer(for: Schema(SipSchema.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+            let context = container.mainContext
+            let entry = DrinkEntry(kind: .water, volumeML: 500, loggedAt: .now, timeZone: .current, dayStartMinutes: 0, source: .watch)
+
+            for deleted in removalFirst ? [true, false, true] : [false, true, false] {
+                WatchLink.merge(entry, deleted: deleted, in: context)
+            }
+            let records = try context.fetch(FetchDescriptor<DrinkEntryRecord>())
+            XCTAssertEqual(records.count, 1)
+            XCTAssertNotNil(records.first?.deletedAt)
+        }
+        let entry = DrinkEntry(kind: .water, volumeML: 250, loggedAt: .now, timeZone: .current, dayStartMinutes: 0)
+        XCTAssertEqual(WatchLink.Transfer(WatchLink.encode(entry, deleted: true))?.deleted, true)
+        XCTAssertEqual(WatchLink.Transfer(WatchLink.encode(entry))?.deleted, false)
+    }
+
     func testTransferRejectsBadPayloads() {
         let good = WatchLink.encode(DrinkEntry(kind: .water, volumeML: 250, loggedAt: .now, timeZone: .current, dayStartMinutes: 0))
         XCTAssertNotNil(WatchLink.Transfer(good))
