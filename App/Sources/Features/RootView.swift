@@ -88,11 +88,14 @@ extension UIWindow {
 
 struct MainTabs: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.colorScheme) private var scheme
 
     /// By day the tab bar on Today and Reef stands on bright water and sand in Dark Mode too, where its white labels
-    /// measured 2.45:1. The night scene keeps the system's choice.
+    /// measured 2.45:1. The night scene keeps the system's choice, and so does light mode: a scheme set here drops the
+    /// blue of the selected tab.
     private var sceneBar: ColorScheme? {
-        LightingClock.lighting(minute: model.minuteOfDay, appearance: model.profile.appearance, hotDay: model.isHotDay).chromeOnDark > 0.5 ? nil : .light
+        guard scheme == .dark else { return nil }
+        return LightingClock.lighting(minute: model.minuteOfDay, appearance: model.profile.appearance, hotDay: model.isHotDay).chromeOnDark > 0.5 ? nil : .light
     }
 
     var body: some View {

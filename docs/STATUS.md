@@ -124,4 +124,16 @@ U6 Surfaces verify full: passed 2026-12-21 (audit 91, limit lowered from 92 to 9
 | TU7c.A to G | The 63 failing screens changed to the pack, in seven groups | Implemented; Partially verified (simulator, by eye) | `fidelity/`: 1 match, 68 accepted deviations, 0 fail. D-70 to D-104, awaiting approval |
 | TU7c.H | Whole-branch review and its fixes | Implemented | D-105 to D-111: undo toast, heat wording, dark Duo percent, tap targets, large text on Today and the species screen, over-goal label |
 
-U7c verify full: PENDING
+U7c verify full: passed 2026-12-22 on `7b566c4` (audit 70, limit 91).
+
+### U7d Review fixes and known gaps
+
+| Task | What | Status | Evidence |
+|---|---|---|---|
+| TU7d.H | Scan bottle, Point at a drink and Ask Sip to the pack | Implemented; Partially verified (simulator). No camera feed tried | D-120, D-121, `CaptureTests` |
+| TU7d.J | Energy sheet, one yearly total in the unit setting, widget water range | Implemented and verified (simulator, by eye) | D-115 to D-117 |
+| TU7d.K | Launch arguments out of Release, dial detent test | Implemented and verified (simulator) | D-118, `VolumeDialTests` |
+| TU7d.L, M | Dark Mode on scenes and the largest text size on every screen | Implemented; Partially verified (simulator, by eye) | D-112 to D-114 |
+| TU7d | Watch undo reaches the iPhone; early Watch drinks are kept | Implemented; merge tested, no real Watch tried | D-119, `WatchLinkTests` |
+
+U7d verify full: passed 2026-12-22 on `2f27560` (audit 85, limit lowered from 91 to 85). The first run failed on the audit (109); part-height sheets were audited without being pulled up, see "Tests before and after" in gate-D.md. After the pass only documents and captures changed.

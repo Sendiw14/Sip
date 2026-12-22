@@ -1,4 +1,4 @@
-# Sip upgrade 02 report · 2026-12-22 · after U7c, the fidelity fixes (see `git log -1` on main)
+# Sip upgrade 02 report · 2026-12-22 · after U7c and U7d, the fidelity fixes and their review (see `git log -1` on main)
 
 ## In three lines
 
@@ -10,7 +10,7 @@ The 63 screens that failed against the pack were changed. The notes now read 1 m
 
 `scripts/evidence.py --sip2`: **69 ids, 69 Partially verified.** None is Verified: that needs the owner's own check.
 
-Each screen has a note in `fidelity/<id>.md`, written by comparing the light Gallery capture in `fidelity/captures/<id>.png` (simulator, 402 by 874 pt) with the pack image. The first pass, on 2026-12-21, gave 63 fails. U7c changed those screens and captured all 69 again on the merged build.
+Each screen has a note in `fidelity/<id>.md`, written by comparing the light Gallery capture in `fidelity/captures/<id>.png` (simulator, 402 by 874 pt) with the pack image. The first pass, on 2026-12-21, gave 63 fails. U7c changed those screens. After U7d all 69 were captured again from the verified build.
 
 - **Match (1):** S0203.
 - **Accepted deviation (68):** every other id. "Accepted" is the builder's judgement under U-13, not the owner's. Each note names its DD or D id.
@@ -77,20 +77,23 @@ Mint Wrasse, Coral Puff, Night Tetra, Sea Glass, Reef Ray, Lantern Fish, Amber G
 
 ## Tests before and after
 
-| Suite | Before (3cecb69) | After (U7) |
+| Suite | Before (3cecb69) | After (U7d) |
 |---|---|---|
-| SipCore (Swift Testing) | 47 | 72 |
-| SipTests (unit) | 12 | 26 |
-| SipUITests | 11 | 25 |
+| SipCore (Swift Testing) | 47 | 74 |
+| SipTests (unit) | 12 | 32 |
+| SipUITests | 11 | 29 |
 
-- No test was deleted or weakened: the diff of `Tests` and `Packages/SipCore/Tests` has insertions only.
+- No test was deleted. Two were changed in U7d:
+  - The mint text pair in `TokenContrastTests` is measured on the card, not on fixed white: 5.3:1 in light, 7.2:1 in dark. Dark mint text is drawn only on the dark card (D-113).
+  - The audit pulls all seven part-height sheets to full height for the text checks (D-111), and looks for text VoiceOver cannot reach at full height only, since the dimmed page behind a sheet is hidden on purpose.
+- Skipped in the last run: `HealthTests.testSaveReplaceAndDeleteWater`, because the simulator has not granted Health access.
 - One test is skipped by design: `LaunchMetricTests`, which runs only with `TEST_RUNNER_SIP_LAUNCH_METRIC=1`.
 - The `StoreTests` expiry test has been flaky in earlier runs. It passed in this one.
 
 ## Open defects and risks
 
 1. **Fidelity.** No note says fail, but 68 screens rest on deviations the owner has not approved (see Screens).
-2. **Accessibility audit.** It does not pass on every screen (11.4): there are 91 issues, held by the ratchet. Most are the type scale's Dynamic Type flag on `sipText` and known false positives.
+2. **Accessibility audit.** It does not pass on every screen (11.4): there are 85 issues, held by the ratchet. The run before U7d gave 70. The 15 new ones are six Dynamic Type flags on Duo, Goal and Privacy rows; one line on Plus welcome, which scrolls at large text; and eight contrast flags on the paywall, Run, Scan and the disabled "Save check-in". The flagged paywall, Run and Scan text measured 9.9:1 or more on the pixels; "Started" on Run and the disabled button were not measured. Most of the rest are the type scale's Dynamic Type flag on `sipText` and known false positives.
 3. **Gates B and C.** No owner sign-off is recorded.
 4. **U1 verify log.** It is incomplete; U1 is listed as Partially verified.
 5. **Dial haptics.** Closed in U7d: `Tests/VolumeDialTests.swift` counts one step for each 10 ml detent. The real haptic is Unverified until tried on a phone.
