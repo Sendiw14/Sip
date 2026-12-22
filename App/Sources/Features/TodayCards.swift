@@ -15,7 +15,7 @@ struct EntryRow: View {
 
     var body: some View {
         Group {
-            if style == .standard {
+            if style == .standard, !typeSize.isAccessibilitySize {
                 SipRow(symbol: entry.kind.symbolName, title: entry.kind.displayName, subtitle: subtitle) {
                     Text(model.fmt(entry.volumeML)).font(.subheadline.weight(.semibold).monospacedDigit())
                         .foregroundStyle(SipColor.textPrimary)
@@ -38,6 +38,7 @@ struct EntryRow: View {
                     Text(model.fmt(entry.volumeML)).sipText(style == .search ? .body : .rowTitleSmall).monospacedDigit()
                         .foregroundStyle(style == .search ? SipColor.textSecondary : SipColor.textPrimary)
                 }
+                .padding(.vertical, typeSize.isAccessibilitySize ? 6 : 0)
                 .frame(minHeight: style == .search ? 59 : 52)
                 .contentShape(.rect)
             }

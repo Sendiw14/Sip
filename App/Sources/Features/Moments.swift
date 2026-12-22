@@ -237,6 +237,8 @@ struct RunModeView: View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
             let seconds = ctx.date.timeIntervalSince(start)
             let loss = ended ?? RunEstimator.lossML(tempC: temp, humid: humid, seconds: seconds)
+            // Stacked, not inset: large text must stop above the buttons, not scroll on behind them.
+            VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: SipSpace.m) {
                     Text(ended == nil ? "RUN MODE · LIVE" : "RUN MODE · DONE").sipText(.goalLabel)
@@ -279,7 +281,6 @@ struct RunModeView: View {
                 .padding(.horizontal, SipSpace.floatingMargin)
                 .padding(.top, SipSpace.s)
             }
-            .safeAreaInset(edge: .bottom) {
                 VStack(spacing: SipSpace.s) {
                     if ended == nil {
                         Button("+150 ml") { model.log(.water, volumeML: 150, source: .manual, note: "During run") }.buttonStyle(.sipOnScene)

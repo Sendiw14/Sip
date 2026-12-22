@@ -78,7 +78,7 @@ struct OnboardingTopBar: View {
             HStack {
                 if let onBack {
                     Button(action: onBack) {
-                        Image(systemName: "chevron.left").font(.body.weight(.semibold)).frame(width: 44, height: 44)
+                        Image(systemName: "chevron.left").font(.body.weight(.semibold)).dynamicTypeSize(...DynamicTypeSize.xxxLarge).frame(width: 44, height: 44)
                     }
                     .foregroundStyle(SipColor.ink)
                     .sipGlass(.light, in: .circle)
@@ -291,6 +291,8 @@ struct WelcomeView: View {
     let onStart: () -> Void
 
     var body: some View {
+        // Stacked, not inset: large text must stop above the footer, not scroll on behind its words.
+        VStack(spacing: 0) {
         FitOrScroll {
         VStack(alignment: .leading, spacing: SipSpace.m) {
             VStack(alignment: .leading, spacing: SipSpace.m) {
@@ -326,9 +328,8 @@ struct WelcomeView: View {
         .padding(.horizontal, 28)
         .padding(.top, SipSpace.m)
         }
-        .safeAreaInset(edge: .bottom) {
-            OnboardingFooter(title: "Get started", id: "02.getStarted",
-                             note: "No account needed. Your data stays on your iPhone.", action: onStart)
+        OnboardingFooter(title: "Get started", id: "02.getStarted",
+                         note: "No account needed. Your data stays on your iPhone.", action: onStart)
         }
         .accessibilityIdentifier("screen.02")
     }

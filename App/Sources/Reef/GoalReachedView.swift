@@ -52,7 +52,7 @@ struct GoalReachedView: View {
                 VStack(spacing: SipSpace.m) {
                     Spacer().frame(height: 100 * size.height / 874)
                     Text("GOAL REACHED · \(celebration.reachedAt.formatted(date: .omitted, time: .shortened))")
-                        .sipText(.tag).tracking(1).foregroundStyle(.white)
+                        .sipText(.tag).tracking(1).foregroundStyle(.white).multilineTextAlignment(.center)
                     Text(Units.number(celebration.countedML, model.unit))
                         .sipText(.floodNumber).monospacedDigit().foregroundStyle(.white)
                         .minimumScaleFactor(0.5).lineLimit(1)
