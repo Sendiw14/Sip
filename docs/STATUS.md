@@ -136,4 +136,4 @@ U7c verify full: passed 2026-12-22 on `7b566c4` (audit 70, limit 91).
 | TU7d.L, M | Dark Mode on scenes and the largest text size on every screen | Implemented; Partially verified (simulator, by eye) | D-112 to D-114 |
 | TU7d | Watch undo reaches the iPhone; early Watch drinks are kept | Implemented; merge tested, no real Watch tried | D-119, `WatchLinkTests` |
 
-U7d verify full: passed 2026-12-22 on `2f27560` (audit 85, limit lowered from 91 to 85). The first run failed on the audit (109); part-height sheets were audited without being pulled up, see "Tests before and after" in gate-D.md. After the pass only documents and captures changed.
+U7d verify full: passed 2026-12-22 on `f116a3e` (audit 85, limit lowered from 91 to 85). The first run failed on the audit (109); part-height sheets were audited without being pulled up, see "Tests before and after" in gate-D.md. After the pass only this line changed.
