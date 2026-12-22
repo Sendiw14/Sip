@@ -60,7 +60,7 @@ struct PermissionsPrimerView: View {
     }
 
     private var onLabel: some View {
-        Label("On", systemImage: "checkmark").sipText(.chip).foregroundStyle(SipColor.success)
+        Label("On", systemImage: "checkmark").sipText(.chip).foregroundStyle(SipColor.mintText)
             .padding(.horizontal, 12).padding(.vertical, 6)
             .background(SipColor.success.opacity(0.14), in: .capsule)
     }

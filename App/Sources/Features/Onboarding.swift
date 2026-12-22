@@ -30,6 +30,8 @@ struct OnboardingFlow: View {
             }
         }
         .environment(world)
+        // The sky is always the day's, so its text keeps the light colours in Dark Mode too.
+        .environment(\.colorScheme, .light)
         .animation(.easeInOut(duration: 0.3), value: model.profile.onboardingStep)
         // Sample fish show what the reef becomes; the plan step shows the egg the first fish hatches from.
         .onChange(of: step, initial: true) { _, step in
@@ -107,6 +109,24 @@ struct OnboardingHeading: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .skyTextGround()
+    }
+}
+
+extension View {
+    /// Text that stands on the sky runs down over the water at accessibility sizes, so there it gets a light card.
+    func skyTextGround() -> some View { modifier(SkyTextGround()) }
+}
+
+private struct SkyTextGround: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        if typeSize.isAccessibilitySize {
+            content.padding(SipSpace.l).sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
+        } else {
+            content
+        }
     }
 }
 
@@ -271,7 +291,9 @@ struct WelcomeView: View {
     let onStart: () -> Void
 
     var body: some View {
+        FitOrScroll {
         VStack(alignment: .leading, spacing: SipSpace.m) {
+            VStack(alignment: .leading, spacing: SipSpace.m) {
             Text("sip")
                 .sipText(SipTextStyle(size: 76, weight: .heavy, relativeTo: .largeTitle, tracking: -0.02))
                 .foregroundStyle(SipColor.action)
@@ -287,6 +309,8 @@ struct WelcomeView: View {
                 .foregroundStyle(SipColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
+            }
+            .skyTextGround()
             Spacer(minLength: 0)
             HStack(spacing: 8) {
                 Circle().fill(SipColor.action).frame(width: 8, height: 8).accessibilityHidden(true)
@@ -301,6 +325,7 @@ struct WelcomeView: View {
         }
         .padding(.horizontal, 28)
         .padding(.top, SipSpace.m)
+        }
         .safeAreaInset(edge: .bottom) {
             OnboardingFooter(title: "Get started", id: "02.getStarted",
                              note: "No account needed. Your data stays on your iPhone.", action: onStart)
@@ -341,6 +366,7 @@ struct GoalSetupView: View {
                         .foregroundStyle(SipColor.ink)
                         .animation(SipMotion.tap, value: goal)
                     }
+                    .skyTextGround()
                     .padding(.top, 48)
                     .padding(.bottom, 6)
                     .accessibilityElement(children: .combine)

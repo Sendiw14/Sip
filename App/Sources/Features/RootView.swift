@@ -89,12 +89,18 @@ extension UIWindow {
 struct MainTabs: View {
     @Environment(AppModel.self) private var model
 
+    /// By day the tab bar on Today and Reef stands on bright water and sand in Dark Mode too, where its white labels
+    /// measured 2.45:1. The night scene keeps the system's choice.
+    private var sceneBar: ColorScheme? {
+        LightingClock.lighting(minute: model.minuteOfDay, appearance: model.profile.appearance, hotDay: model.isHotDay).chromeOnDark > 0.5 ? nil : .light
+    }
+
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.selectedTab) {
-            Tab("Today", systemImage: "drop.fill", value: AppTab.today) { TodayView() }
+            Tab("Today", systemImage: "drop.fill", value: AppTab.today) { TodayView().toolbarColorScheme(sceneBar, for: .tabBar) }
             Tab("Insights", systemImage: "chart.bar.fill", value: AppTab.insights) { InsightsView() }
-            Tab("Reef", systemImage: "fish.fill", value: AppTab.reef) { ReefView() }
+            Tab("Reef", systemImage: "fish.fill", value: AppTab.reef) { ReefView().toolbarColorScheme(sceneBar, for: .tabBar) }
             Tab("You", systemImage: "person.fill", value: AppTab.you) { YouView() }
         }
         .tabBarMinimizeBehavior(.onScrollDown)

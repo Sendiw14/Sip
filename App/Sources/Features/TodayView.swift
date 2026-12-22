@@ -617,6 +617,7 @@ private struct ScenePageLayout: Layout {
 private struct TodayDive: View {
     @Binding var editing: DrinkEntry?
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: SipSpace.cardGap) {
@@ -635,17 +636,23 @@ private struct TodayDive: View {
         let entries = Array(model.todayEntries.reversed())
         if !entries.isEmpty {
             // White on the deep water, as S0206 draws it (measured in the contrast probe).
-            HStack {
+            let stacked = typeSize.isAccessibilitySize
+            let row = stacked ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+            row {
                 Text("Today's sips").sipText(.button).accessibilityAddTraits(.isHeader)
-                Spacer()
+                if !stacked { Spacer() }
                 NavigationLink("See your day", value: Route.day(model.todayKey)).sipText(.chip).minTapTarget()
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 14).padding(.vertical, stacked ? 12 : 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
             // A2-01: bare white on the day dive measured 3.80:1, so the heading sits on dark glass.
-            .background { Capsule().fill(.clear).sipGlass(.dark, in: .capsule).frame(height: 36) }
+            .background {
+                let shape = RoundedRectangle(cornerRadius: stacked ? SipRadius.glassCard : 18)
+                shape.fill(.clear).sipGlass(.dark, in: shape).frame(height: stacked ? nil : 36)
+            }
             // The link's 44 pt row is mostly empty target: pull it up so the heading's text sits where S0206 sets it.
-            .padding(.top, -16).padding(.bottom, -8)
+            .padding(.top, stacked ? 0 : -16).padding(.bottom, stacked ? 0 : -8)
             VStack(spacing: SipSpace.s) {
             ForEach(entries) { entry in
                 Button { editing = entry } label: {
@@ -678,11 +685,15 @@ private struct TodayDive: View {
 private struct CollapsedHeader: View {
     let lighting: SceneLighting
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: SipSpace.m) {
-            Text("Today").sipText(.button).accessibilityAddTraits(.isHeader)
-            Spacer()
+            // At accessibility sizes the two numbers need the row.
+            if !typeSize.isAccessibilitySize {
+                Text("Today").sipText(.button).accessibilityAddTraits(.isHeader)
+                Spacer()
+            }
             Text(model.fmt(model.countedToday)).sipText(.chip).monospacedDigit()
             Text("\(model.percentToday)%").sipText(.chip).monospacedDigit().foregroundStyle(SipColor.action)
         }

@@ -19,9 +19,23 @@ struct TiltPourView: View {
     @State private var motion = CMMotionManager()
 
     private var pouring: Bool { tilt > 25 }
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var hasMotion: Bool { Gallery.pourStill || (motion.isDeviceMotionAvailable && !reduceMotion) }
 
     @State private var world = ReefWorld.fromLaunchArguments()
+
+    private func number(_ ml: Int) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(Units.number(ml, model.unit)).sipText(.heroNumber).monospacedDigit().lineLimit(1).minimumScaleFactor(0.4)
+                .contentTransition(.numericText(value: Double(ml)))
+            Text(Units.suffix(model.unit)).sipText(.heroUnit).lineLimit(1)
+        }
+        .foregroundStyle(SipColor.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .animation(.spring(duration: 0.5, bounce: 0.15), value: ml)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Poured \(ml) millilitres")
+    }
 
     /// The water stands a quarter up with nothing poured and rises with the pour (S0303).
     private func level(_ ml: Int) -> Double { 0.25 + 0.4 * min(Double(ml) / 1_000, 1) }
@@ -50,18 +64,9 @@ struct TiltPourView: View {
                         .accessibilityHidden(true)
                 }
                 // The number rides the surface.
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(Units.number(ml, model.unit)).sipText(.heroNumber).monospacedDigit()
-                        .contentTransition(.numericText(value: Double(ml)))
-                    Text(Units.suffix(model.unit)).sipText(.heroUnit)
+                if !typeSize.isAccessibilitySize {
+                    number(ml).padding(.horizontal, SipSpace.floatingMargin).offset(y: surface - 120)
                 }
-                .foregroundStyle(SipColor.ink)
-                .padding(.horizontal, SipSpace.floatingMargin)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .offset(y: surface - 120)
-                .animation(.spring(duration: 0.5, bounce: 0.15), value: ml)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Poured \(ml) millilitres")
             }
             .environment(world)
         }
@@ -71,10 +76,18 @@ struct TiltPourView: View {
             VStack(alignment: .leading, spacing: SipSpace.s) {
                 RoundGlassButton(symbol: "xmark", label: "Close", recipe: .light) { dismiss() }
                     .padding(.bottom, SipSpace.s)
-                Text("TILT YOUR PHONE").sipText(.goalLabel).foregroundStyle(SipColor.textOnSky)
-                Text("Pour it in").sipText(.largeTitle).foregroundStyle(SipColor.ink).accessibilityAddTraits(.isHeader)
-                Text(hasMotion ? "Tip the phone like a glass. The water follows." : "Drag to set how much you poured.")
-                    .sipText(.body).foregroundStyle(SipColor.textOnSky)
+                VStack(alignment: .leading, spacing: SipSpace.s) {
+                    Text("TILT YOUR PHONE").sipText(.goalLabel).foregroundStyle(SipColor.textOnSky)
+                    Text("Pour it in").sipText(.largeTitle).foregroundStyle(SipColor.ink).accessibilityAddTraits(.isHeader)
+                    // At accessibility sizes the number stands here, and the line by the buttons says what to do.
+                    if typeSize.isAccessibilitySize {
+                        number(ml)
+                    } else {
+                        Text(hasMotion ? "Tip the phone like a glass. The water follows." : "Drag to set how much you poured.")
+                            .sipText(.body).foregroundStyle(SipColor.textOnSky)
+                    }
+                }
+                .skyTextGround()
             }
             .padding(.horizontal, SipSpace.floatingMargin)
         }

@@ -20,6 +20,7 @@ struct GoalReachedView: View {
     @State private var burstStart: Date?
     @State private var shown = false
     @State private var haptics = FloodHaptics()
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         GeometryReader { proxy in
@@ -37,13 +38,17 @@ struct GoalReachedView: View {
                 } else {
                     SceneView(camera: .dive(flood), progress: 1, flood: flood, lighting: lighting, corals: corals)
                 }
-                // The flooded top is the brightest water; a deep veil under the text keeps it at 4.5:1 (U-08).
-                LinearGradient(stops: [.init(color: SipColor.deep.opacity(0.9), location: 0), .init(color: SipColor.deep.opacity(0.75), location: 0.42),
-                                       .init(color: .clear, location: 0.7)],
+                // The flooded top is the brightest water; a deep veil under the text keeps it at 4.5:1 (U-08). At
+                // accessibility sizes the text runs down over the new coral, so the veil covers that too.
+                let tall = typeSize.isAccessibilitySize
+                if tall { coralBloom(size: size, insets: proxy.safeAreaInsets) }
+                LinearGradient(stops: [.init(color: SipColor.deep.opacity(0.9), location: 0),
+                                       .init(color: SipColor.deep.opacity(tall ? 0.85 : 0.75), location: tall ? 0.75 : 0.42),
+                                       .init(color: .clear, location: tall ? 0.95 : 0.7)],
                                startPoint: .top, endPoint: .bottom)
                     .opacity(textShown ? 1 : 0)
                 if let burstStart, !reduceMotion, !lowPower { BubbleBurst(start: burstStart) }
-                coralBloom(size: size, insets: proxy.safeAreaInsets)
+                if !tall { coralBloom(size: size, insets: proxy.safeAreaInsets) }
                 VStack(spacing: SipSpace.m) {
                     Spacer().frame(height: 100 * size.height / 874)
                     Text("GOAL REACHED · \(celebration.reachedAt.formatted(date: .omitted, time: .shortened))")

@@ -222,8 +222,16 @@ struct RunModeView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var start = Date()
     @State private var ended: Int?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var note: some View {
+        Text("Sweat loss is an estimate from time and weather. Not medical advice.")
+            .sipText(.micro).foregroundStyle(.white)
+            .fixedSize(horizontal: false, vertical: true)
+    }
 
     var body: some View {
+        let stats = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: SipSpace.s)) : AnyLayout(HStackLayout(spacing: SipSpace.s))
         let temp = model.weather.snapshot?.maxTempC ?? 22
         let humid = model.weather.snapshot?.humid ?? false
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
@@ -241,7 +249,7 @@ struct RunModeView: View {
                         }
                     }
                     .accessibilityElement(children: .combine)
-                    HStack(spacing: SipSpace.s) {
+                    stats {
                         GlassStat(title: "Time", value: Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond)))
                         GlassStat(title: "Feels like", value: "\(Int(temp.rounded()))° \(humid ? "humid" : "dry")")
                     }
@@ -263,6 +271,8 @@ struct RunModeView: View {
                         Text("Drink \(model.fmt(recovery)) in the next hour").sipText(.sheetTitle)
                         Text("Sip adds it to today and moves your nudges.").sipText(.footnote)
                     }
+                    // Pinned under the buttons it would cover the cards at accessibility sizes.
+                    if typeSize.isAccessibilitySize { note }
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -280,10 +290,7 @@ struct RunModeView: View {
                             .buttonStyle(.sipOnScene)
                         Button("Later") { dismiss() }.buttonStyle(.sipGlassDark)
                     }
-                    Text("Sweat loss is an estimate from time and weather. Not medical advice.")
-                        .sipText(.micro).foregroundStyle(.white)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if !typeSize.isAccessibilitySize { note.multilineTextAlignment(.center) }
                 }
                 .padding(.horizontal, SipSpace.floatingMargin).padding(.bottom, SipSpace.s)
             }
