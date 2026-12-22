@@ -89,7 +89,7 @@ final class TodayTests: XCTestCase {
     /// The room for it differs at every water level, least of all on a 667 pt screen.
     func testUndoToastCoversNothingAtAnyWaterLevel() throws {
         app.terminate()
-        app.launchArguments = ["-SipFixture", "newUser", "-SipClock", "2026-12-14T13:10:00"]
+        app.launchArguments = ["-SipFixture", "newUser", "-SipClock", "2026-12-14T13:10:00", "-SipHoldToast", "YES"]
         app.launch()
         let quick = app.buttons["04.quickAdd250"]
         XCTAssert(quick.waitForExistence(timeout: 10))
