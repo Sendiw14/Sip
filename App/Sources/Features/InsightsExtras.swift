@@ -270,19 +270,26 @@ struct ThirstForecastView: View {
 struct EnergyCheckInView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @State private var level: Int?
+    @State private var level = Gallery.energyLevel
 
     var body: some View {
         let checkIns = model.profile.energyCheckIns
         let high = checkIns.filter { $0.countedBy2PM >= EnergyEngine.splitML.value }.map(\.level)
         let low = checkIns.filter { $0.countedBy2PM < EnergyEngine.splitML.value }.map(\.level)
-        ScrollView {
-            VStack(alignment: .leading, spacing: SipSpace.l) {
-                Text("3:00 PM CHECK-IN").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
-                Text("How is your energy right now?").font(SipFont.largeTitle)
-                // One row when the words fit whole, otherwise 3 + 2, otherwise one per line.
+        // S0409: a part-height sheet over Today. Insights also pushes it, where the sheet modifiers do nothing.
+        FittedSheet {
+            VStack(alignment: .leading, spacing: SipSpace.m) {
+                Text("3:00 PM CHECK-IN").sipText(.goalLabel).foregroundStyle(SipColor.textSecondary)
+                Text("How is your energy right now?").sipText(.statValue).foregroundStyle(SipColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                // One row when the words fit whole, otherwise 4 + 1 as drawn, 3 + 2, or one per line.
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: SipSpace.s) { chips(1...5) }
+                    VStack(alignment: .leading, spacing: SipSpace.s) {
+                        HStack(spacing: SipSpace.s) { chips(1...4) }
+                        chips(5...5)
+                    }
                     VStack(alignment: .leading, spacing: SipSpace.s) {
                         HStack(spacing: SipSpace.s) { chips(1...3) }
                         HStack(spacing: SipSpace.s) { chips(4...5) }
@@ -303,13 +310,17 @@ struct EnergyCheckInView: View {
                     }
                 } else {
                     Text("After \(EnergyEngine.minCheckIns.value) check-ins, Sip shows whether your water and energy move together. \(checkIns.count) so far.")
-                        .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+                        .sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Button("Save check-in") { save(logGlass: false) }.buttonStyle(.sipPrimary).disabled(level == nil)
                 Button("Log a glass and save") { save(logGlass: true) }.buttonStyle(.sipSecondary).disabled(level == nil)
             }
-            .padding(SipSpace.margin)
+            .padding(.horizontal, SipSpace.margin)
+            .padding(.top, SipSpace.l)
         }
+        .presentationDragIndicator(.visible)
+        .presentationBackground(SipColor.surface)
         .navigationTitle("Energy")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("screen.22")
