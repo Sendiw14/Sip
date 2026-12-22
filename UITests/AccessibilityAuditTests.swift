@@ -32,9 +32,12 @@ final class AccessibilityAuditTests: XCTestCase {
             // The Dynamic Type checks change the text size while they run, which moves frames for the
             // other checks, so they run last in a second pass.
             let sizeChecks: XCUIAccessibilityAuditType = [.dynamicType, .textClipped]
-            for types in [XCUIAccessibilityAuditType.all.subtracting(sizeChecks), sizeChecks] {
-            // Contrast, labels and hit regions are checked at the height the sheet opens at.
-            if sheet, types == sizeChecks { expandSheet() }
+            // Contrast, labels and hit regions are checked at the height a sheet opens at. The search for text that VoiceOver
+            // cannot reach waits for full height: over a part-height sheet it finds the dimmed page behind, which a modal hides.
+            let atRest = XCUIAccessibilityAuditType.all.subtracting(sizeChecks)
+            let passes = sheet ? [atRest.subtracting(.elementDetection), .elementDetection, sizeChecks] : [atRest, sizeChecks]
+            for types in passes {
+            if sheet, types == .elementDetection { expandSheet() }
             try app.performAccessibilityAudit(for: types) { issue in
                 let frame = issue.element?.frame ?? .null
                 // The contrast audit cannot read text through system Liquid Glass (the floating tab bar
@@ -172,7 +175,7 @@ final class AccessibilityAuditTests: XCTestCase {
         for moment in ["log", "askSip", "forecast", "paywall", "splash", "streak", "recap", "energy", "connectHealth",
                        "pour", "scan", "camera", "run", "plusWelcome"] {
             launch(open: moment)
-            audit("moment \(moment)", sheet: ["log", "streak"].contains(moment))
+            audit("moment \(moment)", sheet: ["log", "askSip", "splash", "streak", "energy", "connectHealth"].contains(moment))
             app.terminate()
         }
         launch(plus: false, open: "paywall")
