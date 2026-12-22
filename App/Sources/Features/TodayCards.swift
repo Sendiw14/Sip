@@ -21,8 +21,11 @@ struct EntryRow: View {
                         .foregroundStyle(SipColor.textPrimary)
                 }
             } else {
-                HStack(spacing: SipSpace.m) {
-                    // The decorative icon gives its width to the text at accessibility sizes.
+                // At accessibility sizes the amount goes under the name, which then keeps its words whole.
+                let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                    : AnyLayout(HStackLayout(spacing: SipSpace.m))
+                row {
+                    // The decorative icon gives its width to the text there.
                     if !typeSize.isAccessibilitySize {
                         IconTile(symbol: entry.kind.symbolName, accent: style == .search ? Self.accent(entry.kind) : SipColor.action,
                                  size: style == .search ? SipSize.iconTile : SipSize.iconTileSmall + 2)

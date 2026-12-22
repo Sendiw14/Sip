@@ -446,6 +446,7 @@ struct DrinkFactorsView: View {
 /// 51 Reminders: style, preview, your day, staying quiet, and limits (76).
 struct RemindersView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var denied = false
 
     var body: some View {
@@ -480,7 +481,8 @@ struct RemindersView: View {
                 VStack(alignment: .leading, spacing: SipSpace.s) {
                     SettingLabel(symbol: "drop.fill", title: "Time for a sip",
                                  subtitle: "Today \(model.fmt(model.countedToday)) of \(model.fmt(model.goalML)). \(model.fmt(model.nextNudge?.suggestedML ?? 250)) keeps you on pace.")
-                    HStack {
+                    let pills = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+                    pills {
                         Button("+250 ml") { model.log(.water, volumeML: 250, source: .notification) }
                         Button("+500 ml") { model.log(.water, volumeML: 500, source: .notification) }
                         Button("Snooze") { model.nudges.snooze() }

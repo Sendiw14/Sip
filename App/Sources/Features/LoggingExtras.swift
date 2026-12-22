@@ -524,6 +524,7 @@ struct DrinksAndCupsView: View {
     var body: some View {
         let presets = model.profile.presets.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
         List {
+            ListTitle("Drinks and cups")
             Section {
                 ForEach(presets) { p in
                     NavigationLink(value: Route.editPreset(p.id)) {
@@ -555,7 +556,7 @@ struct DrinksAndCupsView: View {
         .searchable(text: $search, prompt: "Search drinks")
         .searchToolbarBehavior(.minimize)
         .navigationTitle("Drinks and cups")
-        .plainList()
+        .plainList(titleInPage: true)
         .settingList()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

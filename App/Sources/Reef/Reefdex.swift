@@ -279,7 +279,8 @@ struct RoundGlassButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.body.weight(.semibold)).frame(width: 44, height: 44)
+            // The circle is 44 pt at every text size, so its symbol stops growing before it spills out.
+            Image(systemName: symbol).font(.body.weight(.semibold)).dynamicTypeSize(...DynamicTypeSize.xxxLarge).frame(width: 44, height: 44)
         }
         .foregroundStyle(recipe == .dark ? Color.white : SipColor.ink)
         .sipGlass(recipe, in: .circle)
