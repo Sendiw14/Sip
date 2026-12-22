@@ -523,7 +523,7 @@ private struct TodayScenePage: View {
     /// The Gallery still of S0203 (or `-SipPourPreview <seconds>`): a pour held mid-way.
     private func applyPreviewArgument() {
         // 1.8 s pours 180 ml, the amount S0203 draws.
-        let held = Gallery.todayStill == .pour ? 1.8 : UserDefaults.standard.double(forKey: "SipPourPreview")
+        let held = Gallery.todayStill == .pour ? 1.8 : LaunchOptions.arguments?.double(forKey: "SipPourPreview") ?? 0
         guard held > 0, pour == nil, size.height > 0 else { return }
         var s = PourSession()
         _ = s.advance(by: held)

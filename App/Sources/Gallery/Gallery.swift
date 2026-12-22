@@ -120,9 +120,9 @@ enum Gallery {
     ]
 
     /// The entry named by `-SipFixture`, read once at launch.
-    static let launch: GalleryEntry? = UserDefaults.standard.string(forKey: "SipFixture").flatMap { entries[$0] }
+    static let launch: GalleryEntry? = LaunchOptions.arguments?.string(forKey: "SipFixture").flatMap { entries[$0] }
     /// `-SipGallery <page>`.
-    static let page: String? = UserDefaults.standard.string(forKey: "SipGallery")
+    static let page: String? = LaunchOptions.arguments?.string(forKey: "SipGallery")
     /// S0903: the delete sheet held up over Today, as drawn (a person opens it from Privacy and data).
     static var opensDeleteSheet: Bool { fixtureID == "S0903" }
     /// S0303: the drawn tilt state (620 ml, tipped), since the Simulator has no motion data.
@@ -131,13 +131,13 @@ enum Gallery {
     static var runElapsed: TimeInterval { fixtureID == "S0307" ? 24 * 60 + 10 : 0 }
     /// S0106 draws the signed-in state; the simulator is not signed in to iCloud, so the Gallery says it is.
     static var cloudPreview: String? { fixtureID == "S0106" ? "Signed in to iCloud." : nil }
-    private static var fixtureID: String? { UserDefaults.standard.string(forKey: "SipFixture") }
+    private static var fixtureID: String? { LaunchOptions.arguments?.string(forKey: "SipFixture") }
 
     /// S0503 is a Gallery entry; the tapped-fish still (M-10 evidence) is `-SipReefStill tag` on S0501, since the
     /// Gallery holds only screens.json ids.
     static var reefStill: GalleryEntry.ReefStill? {
         if case .reefStill(let still) = launch?.show { return still }
-        if UserDefaults.standard.string(forKey: "SipReefStill") == "tag" { return .tag }
+        if LaunchOptions.arguments?.string(forKey: "SipReefStill") == "tag" { return .tag }
         return nil
     }
 
@@ -192,7 +192,7 @@ struct GalleryRouteHost: View {
         }
         .onAppear {
             // S0710 draws Edit drink for Water, so the Gallery opens the first preset, not a new drink.
-            if case .editPreset(nil) = Gallery.launchRoute, UserDefaults.standard.string(forKey: "SipFixture") == "S0710" {
+            if case .editPreset(nil) = Gallery.launchRoute, LaunchOptions.arguments?.string(forKey: "SipFixture") == "S0710" {
                 path = [.editPreset(model.profile.presets.first?.id)]
             } else if let route = Gallery.launchRoute { path = [route] }
             else if case .today = Gallery.launch?.show { path = [.day(model.todayKey)] }
