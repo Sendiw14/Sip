@@ -167,15 +167,23 @@ struct SettingPicker<Value: Hashable, Options: View>: View {
     let value: String
     @Binding var selection: Value
     @ViewBuilder let options: Options
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Menu {
             Picker(title, selection: $selection) { options }
         } label: {
+            // At accessibility sizes the value goes under the title, which then keeps its words whole.
+            let stacked = typeSize.isAccessibilitySize
+            let pair = stacked ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
             HStack {
-                SettingLabel(title: title)
-                Spacer(minLength: SipSpace.s)
-                SettingValue(value)
+                pair {
+                    SettingLabel(title: title)
+                    if !stacked { Spacer(minLength: SipSpace.s) }
+                    SettingValue(value)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .multilineTextAlignment(.leading)
                 SettingChevron()
             }
             .rowTapArea()
