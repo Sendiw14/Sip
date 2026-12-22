@@ -91,8 +91,11 @@ final class AccessibilityAuditTests: XCTestCase {
         let grabber = app.buttons["Sheet Grabber"].firstMatch
         guard grabber.waitForExistence(timeout: 5) else { return XCTFail("the sheet has no grabber to pull it up by") }
         let start = grabber.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        start.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)))
-        sleep(2)
+        let before = grabber.frame.minY
+        for _ in 0..<3 where grabber.frame.minY > before - 40 {  // a busy Mac can miss the drag
+            start.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)))
+            sleep(2)
+        }
     }
 
     private func element(_ prefix: String) -> XCUIElement {

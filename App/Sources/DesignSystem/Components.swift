@@ -250,37 +250,44 @@ extension Section where Parent == ListNote, Footer == EmptyView, Content: View {
 extension View {
     /// TU5.03: the plain-tier list template, white cards on the raised page under a large title.
     /// Flat, not the top wash: notes over the wash measured 5.4:1 by pixel but the audit read them as failing.
-    /// `titleInPage` goes with a `ListTitle` as the list's first row.
-    func plainList(titleInPage: Bool = false) -> some View {
+    /// `titleInPage` goes with a `ListTitle` as the list's first row; `always` on both is for a title too long for one line.
+    func plainList(titleInPage: Bool = false, always: Bool = false) -> some View {
         scrollContentBackground(.hidden).background { SipColor.surfaceRaised.ignoresSafeArea() }
-            .modifier(PlainListTitle(inPage: titleInPage))
+            .modifier(PlainListTitle(inPage: titleInPage, always: always))
     }
 }
 
 /// The system large title is one line, so a longer one truncates at accessibility sizes. There `ListTitle` shows it.
 private struct PlainListTitle: ViewModifier {
     let inPage: Bool
+    let always: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
     func body(content: Content) -> some View {
-        let moved = inPage && typeSize.isAccessibilitySize
+        let moved = inPage && (always || typeSize.isAccessibilitySize)
         content.navigationBarTitleDisplayMode(moved ? .inline : .large).toolbar(removing: moved ? .title : nil)
     }
 }
 
-/// A page title that wraps, as the first row of a plain list. Accessibility sizes only; nothing at standard sizes.
+/// A page title that wraps, at the top of a plain list. Accessibility sizes only, unless `always`.
 struct ListTitle: View {
     let text: String
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(_ text: String) { self.text = text }
+    private let always: Bool
+
+    init(_ text: String, always: Bool = false) {
+        self.text = text
+        self.always = always
+    }
 
     var body: some View {
-        if typeSize.isAccessibilitySize {
-            Section {
-                Text(text).font(.largeTitle.bold()).foregroundStyle(SipColor.textPrimary)
+        if always || typeSize.isAccessibilitySize {
+            // A header, not a row: the list clips a row to its rounded card, which cut into the first letters.
+            Section {} header: {
+                Text(text).font(.largeTitle.bold()).foregroundStyle(SipColor.textPrimary).textCase(nil)
                     .accessibilityAddTraits(.isHeader)
-                    .listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(EdgeInsets())
+                    .listRowInsets(EdgeInsets())
             }
         }
     }

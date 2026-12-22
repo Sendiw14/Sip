@@ -255,7 +255,7 @@ struct EditEntrySheet: View {
                 .buttonStyle(.sipPrimary)
                 .accessibilityIdentifier("74.save")
                 Button(role: .destructive) { confirmDelete = true } label: {
-                    Text("Delete drink").foregroundStyle(SipColor.danger)
+                    Text("Delete drink").foregroundStyle(SipColor.dangerText)
                 }
                 .buttonStyle(.sipSecondary)
                 // U-07: the swipe down keeps a button.

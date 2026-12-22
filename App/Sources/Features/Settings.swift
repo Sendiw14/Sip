@@ -366,7 +366,7 @@ struct PrivacyDataView: View {
                 .settingRow()
             }
             Section {
-                Button(role: .destructive) { showDelete = true } label: { Text("Delete all my data").font(.settingTitle) }.settingRow()
+                Button(role: .destructive) { showDelete = true } label: { Text("Delete all my data").font(.settingTitle).foregroundStyle(SipColor.dangerText) }.settingRow()
             }
         }
         .navigationTitle("Privacy and data")
@@ -542,7 +542,7 @@ struct SmartBottleView: View {
                     Slider(value: $level, in: 0...1)
                     LabeledContent("Battery", value: "84%")
                     Toggle("Glow when it is time to sip", isOn: $glow)
-                    Button("Forget bottle", role: .destructive) { paired = false }
+                    Button("Forget bottle", role: .destructive) { paired = false }.foregroundStyle(SipColor.dangerText)
                 } else {
                     Button("Pair a bottle") { paired = true }
                 }
@@ -674,7 +674,7 @@ struct LedgerConflictSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                ListTitle("Watch and iPhone differ")
+                ListTitle("Watch and iPhone differ", always: true)
                 Section {
                     ForEach(model.onlyOnWatch) { entry in
                         if checking {
@@ -702,7 +702,7 @@ struct LedgerConflictSheet: View {
                 }
             }
             .navigationTitle("Watch and iPhone differ")
-            .plainList(titleInPage: true)
+            .plainList(titleInPage: true, always: true)
         }
         .accessibilityIdentifier("screen.77")
     }

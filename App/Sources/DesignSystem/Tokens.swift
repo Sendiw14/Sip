@@ -25,6 +25,8 @@ enum SipColor {
     static let success = dynamic(0x1AA873, 0x2BC48A)
     /// Destructive actions only. White on it is 4.4:1, so only bold text of 17 pt and up (large text).
     static let danger = dynamic(0xE0334E, 0xE0334E)  // dark was #FF6F80: white on it measured 2.68:1
+    /// Red words on a card or page: 5.5:1 in light, 6.3:1 in dark. The system's own red is 3.6:1 on white.
+    static let dangerText = dynamic(0xC9243F, 0xFF8A97)
     /// Sun: streak flame, warmth.
     static let warmth = dynamic(0xFFB22E, 0xFFB45C)
 

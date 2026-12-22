@@ -49,7 +49,7 @@ D-33 (Today seabed mapping), D-45 (ghost sharpening), D-61 (the dark values of t
 
 From U7c, the ones that change behaviour: D-79 with D-105 (undo toast), D-86 (weekly recap and forecast open as full-screen covers), D-90 (the Reef swim hint shows on every swim), D-100 (the own-goal ring moved to a sheet), D-106 (heat is claimed only when it raised the goal).
 
-Also D-31 to D-126 as a whole. They were taken under U-13 after Gate A and none is approved yet (`DECISIONS.md` header).
+Also D-31 to D-128 as a whole. They were taken under U-13 after Gate A and none is approved yet (`DECISIONS.md` header).
 
 ## Sample values in force
 
@@ -110,7 +110,7 @@ Mint Wrasse, Coral Puff, Night Tetra, Sea Glass, Reef Ray, Lantern Fish, Amber G
 
 ## Owner steps in order
 
-1. Read this report, then approve or change D-31 to D-126, the derived rules above first.
+1. Read this report, then approve or change D-31 to D-128, the derived rules above first.
 2. **Gate B:** install from Xcode and try Today on the phone. The list is in `OWNER_TODO.md`; add the U4 and U6 items to the same session.
 3. **Gate C:** walk the Gallery in light and dark (`OWNER_TODO.md`, "Gate C").
 4. Decide on the fallback species art.
