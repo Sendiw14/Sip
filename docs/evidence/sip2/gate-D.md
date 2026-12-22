@@ -77,11 +77,11 @@ Mint Wrasse, Coral Puff, Night Tetra, Sea Glass, Reef Ray, Lantern Fish, Amber G
 
 ## Tests before and after
 
-| Suite | Before (3cecb69) | After (U7d) |
+| Suite | Before (3cecb69) | After (U7e) |
 |---|---|---|
 | SipCore (Swift Testing) | 47 | 74 |
-| SipTests (unit) | 12 | 32 |
-| SipUITests | 11 | 29 |
+| SipTests (unit) | 12 | 37 |
+| SipUITests | 11 | 30 |
 
 - No test was deleted. Two were changed in U7d:
   - The mint text pair in `TokenContrastTests` is measured on the card, not on fixed white: 5.3:1 in light, 7.2:1 in dark. Dark mint text is drawn only on the dark card (D-113).
@@ -93,7 +93,11 @@ Mint Wrasse, Coral Puff, Night Tetra, Sea Glass, Reef Ray, Lantern Fish, Amber G
 ## Open defects and risks
 
 1. **Fidelity.** No note says fail, but 68 screens rest on deviations the owner has not approved (see Screens).
-2. **Accessibility audit.** It does not pass on every screen (11.4): there are 85 issues, held by the ratchet. The run before U7d gave 70. The 15 new ones are six Dynamic Type flags on Duo, Goal and Privacy rows; one line on Plus welcome, which scrolls at large text; and eight contrast flags on the paywall, Run, Scan and the disabled "Save check-in". The flagged paywall, Run and Scan text measured 9.9:1 or more on the pixels; "Started" on Run and the disabled button were not measured. Most of the rest are the type scale's Dynamic Type flag on `sipText` and known false positives.
+2. **Accessibility audit.** It does not report zero (11.4): there are 83 issues, held by the ratchet (limit 85). U7e checked them:
+   - Contrast (37). Every one was measured on its own pixels (`TEST_RUNNER_MEASURE_DIR`). 35 read 4.6:1 or better. "Save check-in" reads 2.1:1 because the button is disabled, which the contrast rule exempts. "Stop sharing with Maya" lies under the home bar in the picture; its colour is 5.5:1. The measuring found three real faults, now fixed (D-127).
+   - Dynamic Type (35). Each text was compared at the default and at the largest standard size (`TEST_RUNNER_MEASURE_SIZE`). Of the 35 flagged in U7d, 28 grow. The other 7 were not proven by measuring: 4 are rows and headers with a minimum height, 3 are links and notes the list does not report. All 7 use scaling fonts in the code. The two buttons new on screen 77 were seen growing.
+   - Hidden text (2). By design: the weekday letters and coming days on Month, and the axis of the Forecast chart, which VoiceOver reads as one sentence.
+   - Clipped text (9). Not each proven. Five have no place on the screen, two are the system search field, one is the empty Ask Sip field and one is a line on Plus welcome, which scrolls at large text.
 3. **Gates B and C.** No owner sign-off is recorded.
 4. **U1 verify log.** It is incomplete; U1 is listed as Partially verified.
 5. **Dial haptics.** Closed in U7d: `Tests/VolumeDialTests.swift` counts one step for each 10 ml detent. The real haptic is Unverified until tried on a phone.
@@ -106,7 +110,8 @@ Mint Wrasse, Coral Puff, Night Tetra, Sea Glass, Reef Ray, Lantern Fish, Amber G
 12. **Release launch arguments.** Closed in U7d (D-118). The Gallery code still ships in the binary, but nothing opens it.
 13. **Apple Health.** Closed in U7e (D-122): every drink is written, whoever logged it, and the write switch is obeyed. Tested against the simulator's Health store, the widget's button included. A drink logged while Sip is not running goes in when Sip next runs. Locked-phone retries and a real Watch are Unverified.
 14. **Watch on real devices.** Undo and early drinks are fixed in code and tested on the merge (D-119), but no real Watch and iPhone pair was used.
-15. **667 pt screens.** At the largest standard text size, the second line of the undo message goes under the tab bar on Today. Undo stays reachable.
+15. **667 pt screens.** Closed in U7e (D-125): the undo message is whole at every text size, looked at on an iPhone SE simulator.
+16. **Selected tab in Dark Mode by day.** It stays black, not blue; iOS 26 ignores the tint there (D-126).
 
 ## Owner steps in order
 

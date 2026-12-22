@@ -139,5 +139,6 @@ U7c verify full: passed 2026-12-22 on `7b566c4` (audit 70, limit 91).
 | TU7e | "Watch and iPhone differ" (77) appears | Implemented; Partially verified (unit test, sheet by eye); no real Watch tried | D-124, `WatchLinkTests` |
 | TU7e | Largest text on the smallest widgets, StandBy, the day list and short screens | Implemented and verified (simulator, by eye) | D-125, `WidgetSizeTests` |
 | TU7e | Blue selected tab in Dark Mode by day | Blocked by iOS 26; the tab stays black | D-126 |
+| TU7e | Every audit warning looked at; red words, Duo amount and clipped titles fixed; full verify | Implemented and verified (simulator); full verify passed on 59ad429 | D-127, D-128, `gate-D.md` defect 2 |
 
 U7d verify full: passed 2026-12-22 on `f116a3e` (audit 85, limit lowered from 91 to 85). The first run failed on the audit (109); part-height sheets were audited without being pulled up, see "Tests before and after" in gate-D.md. After the pass only this line changed.
