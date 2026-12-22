@@ -24,6 +24,7 @@ extension SharedStore {
     /// Awaited, so an intent run in the background finishes the Live Activity update before iOS suspends the app.
     @MainActor static func didWrite() async {
         WidgetCenter.shared.reloadAllTimelines()
+        ControlCenter.shared.reloadAllControls()
         NotificationCenter.default.post(name: .sipLedgerChanged, object: nil)
         await SipActivityController.update(LedgerService.snapshot(in: shared.mainContext))
         await syncHealth?()
@@ -133,7 +134,8 @@ struct QuickAddIntent: AppIntent, LiveActivityIntent {
     }
 }
 
-struct UndoLastLogIntent: AppIntent {
+/// Runs in the app, like `QuickAddIntent`, so the reminders and the Watch follow at once.
+struct UndoLastLogIntent: AppIntent, LiveActivityIntent {
     static let title: LocalizedStringResource = "Undo last drink"
     static let description = IntentDescription("Removes the most recent drink logged today.")
 
@@ -142,7 +144,8 @@ struct UndoLastLogIntent: AppIntent {
         let undone = LedgerService.undoLast(in: SharedStore.shared.mainContext)
         await SharedStore.didWrite()
         guard let undone else { return .result(dialog: "Nothing to undo today.") }
-        return .result(dialog: "Removed \(undone.volumeML) ml of \(undone.kind.displayName.lowercased()).")
+        let unit = LedgerService.profile(in: SharedStore.shared.mainContext).volumeUnit
+        return .result(dialog: "Removed \(Units.amount(undone.volumeML, unit)) of \(undone.kind.displayName.lowercased()).")
     }
 }
 
@@ -171,8 +174,9 @@ struct PauseNudgesIntent: AppIntent {
     }
 }
 
-/// Control Center toggle bound to the pause state (11.3).
-struct SetNudgesPausedIntent: SetValueIntent {
+/// Control Center toggle bound to the pause state (11.3). A LiveActivityIntent runs in the app, which takes back the
+/// notifications already scheduled; the widget process cannot.
+struct SetNudgesPausedIntent: SetValueIntent, LiveActivityIntent {
     static let title: LocalizedStringResource = "Pause reminders"
     @Parameter(title: "Paused") var value: Bool
 
@@ -211,7 +215,12 @@ struct StartRunModeIntent: AppIntent {
 struct SnoozeNudgeIntent: AppIntent, LiveActivityIntent {
     static let title: LocalizedStringResource = "Snooze 15 min"
     static let isDiscoverable = false
-    func perform() async throws -> some IntentResult { .result() }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        SharedStore.snoozeNudge?(15)
+        return .result()
+    }
 }
 
 /// Screens the app opens from widgets, controls, notifications and intents.

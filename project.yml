@@ -56,13 +56,15 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         ITSAppUsesNonExemptEncryption: false
         NSSupportsLiveActivities: true
+        # Lets iOS open a Duo invite link in Sip.
+        CKSharingSupported: true
         # Whether this build is signed with iCloud; CloudKit traps at launch without the entitlement.
         SipCloudKit: $(SIP_CLOUDKIT_$(SIP_SIGNING))
         CFBundleURLTypes:
           - CFBundleURLName: $(SIP_ID_PREFIX).sip
             CFBundleURLSchemes: [sip]
-        NSHealthShareUsageDescription: Sip reads your workouts and body weight to set your daily goal, and saves the water you log to Health.
-        NSHealthUpdateUsageDescription: Sip reads your workouts and body weight to set your daily goal, and saves the water you log to Health.
+        NSHealthShareUsageDescription: Sip reads your body weight to set your daily goal, and saves the water you log to Health.
+        NSHealthUpdateUsageDescription: Sip reads your body weight to set your daily goal, and saves the water you log to Health.
         NSCameraUsageDescription: Sip uses the camera to measure a bottle or recognise a drink. Photos are never saved or sent.
         NSLocationWhenInUseUsageDescription: Sip uses your approximate location to adjust your goal on hot days.
         NSMotionUsageDescription: Sip uses motion to pour water when you tilt your phone.

@@ -119,20 +119,16 @@ struct RhythmView: View {
                     .settingRow()
                 }
             } header: {
-                ListNote("Nudges planned around your day, workouts and the weather.")
+                ListNote("Nudges planned around your day and the weather.")
             }
             Section {
                 Group {
                     // A statement, not a switch: quiet hours are set in Nudge limits (D-102).
                     SettingLabel(title: "Quiet after \(clock(model.profile.reminders.quietFromMinutes)) for better sleep")
-                    SettingToggle("Quiet during meetings and Focus", isOn: Binding(get: { model.profile.reminders.quietInMeetings },
-                                                                                set: { v in model.updateProfile { $0.reminders.quietInMeetings = v } }))
-                    SettingToggle("Adapt to heat and workouts", isOn: Binding(get: { model.profile.reminders.adaptToHeat },
-                                                                           set: { v in model.updateProfile { $0.reminders.adaptToHeat = v } }))
+                    SettingToggle("Adapt to heat", isOn: Binding(get: { model.profile.reminders.adaptToHeat },
+                                                                 set: { v in model.updateProfile { $0.reminders.adaptToHeat = v } }))
                 }
                 .settingRow()
-            } footer: {
-                ListNote("Meetings are held quietly when Focus is on. Sip does not read your calendar.")
             }
         }
         .navigationTitle("Rhythm")
@@ -146,7 +142,7 @@ struct RhythmView: View {
         if held { return ("calendar", SipColor.textSecondary) }
         if reason.hasPrefix("Wake") { return ("sunrise.fill", SipColor.warmth) }
         if reason.hasPrefix("Last") { return ("moon.fill", SipColor.violet) }
-        if reason.contains("run") || reason.contains("workout") || reason == "Recovery" { return ("figure.run", SipColor.coral) }
+        if reason.contains("run") || reason == "Recovery" { return ("figure.run", SipColor.coral) }
         return ("drop.fill", SipColor.action)
     }
 }
@@ -178,7 +174,7 @@ struct ThirstForecastView: View {
                             }
                             if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
                             if f.deltaML != 0 {
-                                Label("\(f.deltaML > 0 ? "+" : "−")\(abs(f.deltaML)) today", systemImage: "sun.max.fill")
+                                Label("\(f.deltaML > 0 ? "+" : "−")\(model.fmt(abs(f.deltaML))) today", systemImage: "sun.max.fill")
                                     .sipText(.caption).foregroundStyle(SipColor.ink)
                                     .padding(.horizontal, 10).padding(.vertical, 6)
                                     .background(Color(hex: 0xFFF1D6), in: .capsule)
@@ -237,6 +233,7 @@ struct ThirstForecastView: View {
                                 .frame(minHeight: 54)
                                 .accessibilityElement(children: .combine)
                             }
+                            PlannedRunRow()
                         }
                         WeatherAttribution()
                     } else {
@@ -246,11 +243,11 @@ struct ThirstForecastView: View {
                             Task {
                                 await model.weather.requestPermission()
                                 model.updateProfile { $0.weatherOn = true }
-                                await model.weather.refresh(enabled: true)
+                                await model.refreshWeather()
                             }
                         }
                     }
-                    Text("Uses weather and Apple Health on your iPhone. General guidance, not medical advice.")
+                    Text("Uses your local weather and daily goal. General guidance, not medical advice.")
                         .sipText(.footnote).foregroundStyle(SipColor.textSecondary)
                 }
                 .padding(.horizontal, SipSpace.margin)
@@ -288,7 +285,7 @@ struct EnergyCheckInView: View {
         // S0409: a part-height sheet over Today. Insights also pushes it, where the sheet modifiers do nothing.
         FittedSheet {
             VStack(alignment: .leading, spacing: SipSpace.m) {
-                Text("3:00 PM CHECK-IN").sipText(.goalLabel).foregroundStyle(SipColor.textSecondary)
+                Text("ENERGY CHECK-IN").sipText(.goalLabel).foregroundStyle(SipColor.textSecondary)
                 Text("How is your energy right now?").sipText(.statValue).foregroundStyle(SipColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)

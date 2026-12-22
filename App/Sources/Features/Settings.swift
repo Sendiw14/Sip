@@ -332,7 +332,7 @@ struct ShortcutsView: View {
 /// 39 Privacy and data: toggles, export, storage and delete.
 struct PrivacyDataView: View {
     @Environment(AppModel.self) private var model
-    @State private var exportURL: URL?
+    @State private var exportURLs: [URL] = []
     @State private var showDelete = false
 
     var body: some View {
@@ -346,11 +346,14 @@ struct PrivacyDataView: View {
                     SettingToggle("iCloud sync", symbol: "icloud.fill", isOn: Binding(get: { model.profile.iCloudSync }, set: { on in model.updateProfile { $0.iCloudSync = on } }))
                         .disabled(!SharedStore.cloudKitSigned)
                     SettingToggle("Share with my duo", symbol: "person.2.fill", tint: SipColor.success,
-                                  isOn: Binding(get: { model.profile.shareWithDuo }, set: { on in model.updateProfile { $0.shareWithDuo = on } }))
+                                  isOn: Binding(get: { model.profile.shareWithDuo }, set: { on in
+                                      model.updateProfile { $0.shareWithDuo = on }
+                                      Task { await model.publishDuo() }
+                                  }))
                 }
                 .settingRow()
             } footer: {
-                ListNote("iCloud sync takes effect the next time Sip opens. Your duo sees your daily percent and streak only.")
+                ListNote("iCloud sync takes effect the next time Sip opens. Your duo sees only your name, daily percent and streak.")
             }
             if let error = SharedStore.defaults.string(forKey: SharedStore.Keys.syncError), model.profile.iCloudSync {
                 Section { Label("iCloud did not open: \(error). Drinks stay on this iPhone.", systemImage: "exclamationmark.icloud") }
@@ -359,8 +362,8 @@ struct PrivacyDataView: View {
                 Group {
                     LabeledContent { SettingValue(model.entries.count.formatted()) } label: { SettingLabel(title: "Drinks") }
                     LabeledContent { SettingValue(model.storeSizeText) } label: { SettingLabel(title: "Storage used") }
-                    Button { exportURL = model.exportCSV() } label: { Text("Export everything (CSV)").font(.settingTitle).foregroundStyle(SipColor.link) }
-                    if let exportURL { ShareLink(item: exportURL) { Text("Share export").font(.settingTitle).foregroundStyle(SipColor.link) } }
+                    Button { exportURLs = model.exportCSV() } label: { Text("Export everything (CSV files)").font(.settingTitle).foregroundStyle(SipColor.link) }
+                    if !exportURLs.isEmpty { ShareLink(items: exportURLs) { Text("Share your CSV files").font(.settingTitle).foregroundStyle(SipColor.link) } }
                     NavigationLink(value: Route.privacyGlance) { SettingLabel(title: "Privacy at a glance") }
                 }
                 .settingRow()
@@ -381,7 +384,7 @@ struct PrivacyDataView: View {
 struct DeleteAllSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @State private var exportURL: URL?
+    @State private var exportURLs: [URL] = []
     @State private var deleting = false
 
     var body: some View {
@@ -393,10 +396,10 @@ struct DeleteAllSheet: View {
                     .sipText(.body).foregroundStyle(SipColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, SipSpace.xs)
-                if let exportURL {
-                    ShareLink("Share your CSV", item: exportURL).buttonStyle(.sipSecondary)
+                if !exportURLs.isEmpty {
+                    ShareLink("Share your CSV files", items: exportURLs).buttonStyle(.sipSecondary)
                 } else {
-                    Button("Export a CSV first") { exportURL = model.exportCSV() }.buttonStyle(.sipSecondary)
+                    Button("Export CSV files first") { exportURLs = model.exportCSV() }.buttonStyle(.sipSecondary)
                 }
                 Button(deleting ? "Deleting…" : "Delete everything", role: .destructive) {
                     deleting = true
@@ -442,7 +445,7 @@ struct HelpView: View {
                 Group {
                     faq("Why is my goal 2,500 ml?", "It comes from your weight, activity and climate. See How your goal works for each line.")
                     faq("Does coffee count?", "Yes, at 80% by default. You can change any drink in Drinks and cups.")
-                    faq("What does my duo see?", "Your daily percent and streak. Never what you drink.")
+                    faq("What does my duo see?", "Your name, daily percent and streak. Never what you drink.")
                     faq("Can I use Sip without an account?", "Yes. Sip works fully on your phone. iCloud sync is optional.")
                 }
                 .settingRow()
@@ -611,7 +614,7 @@ struct ConnectHealthView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text("Sip asks for exactly this:").sipText(.body).foregroundStyle(SipColor.textSecondary)
                 VStack(spacing: 0) {
-                    ForEach(PrivacyInventory.healthTypes(sleepOn: model.profile.sleepOn), id: \.name) { item in
+                    ForEach(PrivacyInventory.healthTypes(), id: \.name) { item in
                         HStack {
                             Text(item.name).sipText(.body).foregroundStyle(SipColor.textSecondary)
                             Spacer()
@@ -627,9 +630,9 @@ struct ConnectHealthView: View {
                 if let result { statusLine(result) }
                 Button("Continue") {
                     Task {
-                        let status = await model.health.requestAuthorization(sleep: model.profile.sleepOn)
+                        let status = await model.health.requestAuthorization()
                         result = status
-                        model.updateProfile { $0.healthWrite = status == .authorized; $0.useWorkouts = status == .authorized }
+                        model.updateProfile { $0.healthWrite = status == .authorized }
                         if status == .authorized {
                             if let kg = await model.health.latestWeightKg() { model.updateProfile { $0.weightKg = kg.rounded() } }
                             dismiss()

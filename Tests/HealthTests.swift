@@ -31,16 +31,41 @@ final class HealthTests: XCTestCase {
         }
         let watch = DrinkEntry(kind: .tea, volumeML: 240, loggedAt: start, timeZone: .current, dayStartMinutes: 0, source: .watch)
         WatchLink.merge(watch, in: context, now: start.addingTimeInterval(60))
-        func saved(_ writes: Bool = true, since: Date) -> [EntrySource] {
-            HealthService.changes(in: context, since: since, writes: writes).compactMap { if case .save(let e, _) = $0 { e.source } else { nil } }
+        func saved(_ writes: Bool = true, since: Date) throws -> [EntrySource] {
+            try HealthService.changes(in: context, since: since, writes: writes).compactMap { if case .save(let e, _) = $0 { e.source } else { nil } }
         }
-        XCTAssertEqual(saved(since: start), [.manual, .widget, .siri, .notification, .watch])
-        XCTAssertEqual(saved(since: start.addingTimeInterval(30)), [.notification, .watch])
-        XCTAssertEqual(saved(false, since: start), [], "Write water to Health is off")
+        XCTAssertEqual(try saved(since: start), [.manual, .widget, .siri, .notification, .watch])
+        XCTAssertEqual(try saved(since: start.addingTimeInterval(30)), [.notification, .watch])
+        XCTAssertEqual(try saved(false, since: start), [], "Write water to Health is off")
 
         WatchLink.merge(watch, deleted: true, in: context, now: start.addingTimeInterval(120))
         let beer = try XCTUnwrap(LedgerService.log(.alcohol, volumeML: 330, source: .siri, in: context, now: start.addingTimeInterval(130)))
-        XCTAssertEqual(HealthService.changes(in: context, since: start.addingTimeInterval(100), writes: false), [.delete(watch.id), .delete(beer.id)])
+        XCTAssertEqual(try HealthService.changes(in: context, since: start.addingTimeInterval(100), writes: false), [.delete(watch.id), .delete(beer.id)])
+    }
+
+    /// The widget and Siri write through their own container on the same file. The app already holds the drink in memory,
+    /// and must still see that it was removed there, or it stays in Health; and that nudges were paused there.
+    func testChangeInAnotherContainerIsSeen() throws {
+        let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).store")
+        defer { for end in ["", "-shm", "-wal"] { try? FileManager.default.removeItem(atPath: url.path + end) } }
+        func open() throws -> ModelContainer {
+            let schema = Schema(SipSchema.models)
+            return try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none))
+        }
+        let app = try open(), widget = try open()
+        let start = Date.now
+        let entry = try XCTUnwrap(LedgerService.log(.water, volumeML: 250, source: .manual, in: app.mainContext, now: start))
+        LedgerService.save(Profile(), in: app.mainContext, now: start)
+        let held = try app.mainContext.fetch(FetchDescriptor<DrinkEntryRecord>())
+        let heldProfile = try app.mainContext.fetch(FetchDescriptor<ProfileRecord>())
+        XCTAssertEqual(held.map(\.deletedAt), [nil])
+        XCTAssertFalse(LedgerService.isPaused(in: app.mainContext))
+
+        LedgerService.undoLast(in: widget.mainContext, now: start.addingTimeInterval(5))
+        LedgerService.setPaused(true, in: widget.mainContext)
+        XCTAssertEqual(try HealthService.changes(in: app.mainContext, since: start.addingTimeInterval(-60), writes: true), [.delete(entry.id)])
+        XCTAssertTrue(LedgerService.isPaused(in: app.mainContext))
+        withExtendedLifetime((held, heldProfile)) {}
     }
 
     /// The same path end to end: a widget drink lands once, however often the sync runs, and an undo takes it out.

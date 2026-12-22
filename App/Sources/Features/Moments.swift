@@ -216,8 +216,8 @@ private struct RunBackdrop: View {
     }
 }
 
-/// Phone-side run mode: elapsed time and an estimated sweat loss from weather. Distance and pace come
-/// from the Watch workout when one is running; without it they are not shown.
+/// Phone-side run mode: elapsed time and an estimated sweat loss from weather. Distance and pace are not
+/// shown, because nothing measures them yet.
 struct RunModeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -233,8 +233,8 @@ struct RunModeView: View {
 
     var body: some View {
         let stats = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: SipSpace.s)) : AnyLayout(HStackLayout(spacing: SipSpace.s))
-        let temp = model.weather.snapshot?.maxTempC ?? 22
-        let humid = model.weather.snapshot?.humid ?? false
+        let temp = model.todayWeather?.maxTempC ?? 22
+        let humid = model.todayWeather?.humid ?? false
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
             let seconds = ctx.date.timeIntervalSince(start)
             let loss = ended ?? RunEstimator.lossML(tempC: temp, humid: humid, seconds: seconds)
@@ -245,9 +245,9 @@ struct RunModeView: View {
                     Text(ended == nil ? "RUN MODE · LIVE" : "RUN MODE · DONE").sipText(.goalLabel)
                     Text("Your run").sipText(.largeTitle).accessibilityAddTraits(.isHeader)
                     HStack(alignment: .center, spacing: SipSpace.s) {
-                        Text("\(loss)").sipText(.heroNumber).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+                        Text(Units.number(loss, model.unit)).sipText(.heroNumber).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
                         VStack(alignment: .leading, spacing: 0) {
-                            Text("ml lost to sweat").sipText(.rowTitle)
+                            Text("\(Units.suffix(model.unit)) lost to sweat").sipText(.rowTitle)
                             Text("estimate").sipText(.caption)
                         }
                     }
@@ -258,8 +258,8 @@ struct RunModeView: View {
                     }
                     if ended == nil {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Sip 150 ml every 5 km").sipText(.rowTitle)
-                            Text("With Sip on Apple Watch, your wrist taps at each mark. Raise it and press +150.").sipText(.footnote)
+                            Text("Sip \(model.fmt(150)) every 5 km").sipText(.rowTitle)
+                            Text("Press +\(model.fmt(150)) below each time, so it counts toward today.").sipText(.footnote)
                         }
                         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
                         .background(GlassCapsuleButtonStyle.tint, in: .rect(cornerRadius: SipRadius.glassCard))
@@ -284,7 +284,7 @@ struct RunModeView: View {
             }
                 VStack(spacing: SipSpace.s) {
                     if ended == nil {
-                        Button("+150 ml") { model.log(.water, volumeML: 150, source: .manual, note: "During run") }.buttonStyle(.sipOnScene)
+                        Button("+\(model.fmt(150))") { model.log(.water, volumeML: 150, source: .manual, note: "During run") }.buttonStyle(.sipOnScene)
                         Button("End run") { ended = loss; Task { await SipActivityController.endAll() } }.buttonStyle(.sipGlassDark)
                     } else {
                         let recovery = RunEstimator.recoveryML(lossML: loss)

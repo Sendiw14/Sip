@@ -63,6 +63,7 @@ final class AppModel {
     private(set) var onlyOnWatch: [DrinkEntry] = []
     private var watchList: [WatchLink.Transfer] = []
     @ObservationIgnored private var askedAboutWatch = false
+    @ObservationIgnored private var settingsChange: Task<Void, Never>?
     var notificationStatus: UNAuthorizationStatus = .notDetermined
     var nudgesSentToday = 0
     /// 42: drinks always save locally; this only drives the banner.
@@ -74,7 +75,7 @@ final class AppModel {
 
     private static let log = Logger(subsystem: "com.example.sip", category: "ledger")
 
-    init(inMemory: Bool, clock: @escaping () -> Date, timeZone: TimeZone = .current,
+    init(inMemory: Bool, clock: @escaping () -> Date, timeZone: TimeZone = .autoupdatingCurrent,
          weatherFixture: WeatherSnapshot? = nil, plusOverride: Bool? = nil, partners: [Partner]? = nil) {
         self.clock = clock
         self.timeZone = timeZone
@@ -104,6 +105,8 @@ final class AppModel {
         }
         profile = Profile()
         profile = loadProfile()
+        // The last forecast of today counts from the first moment, as it does in the widgets.
+        if !inMemory { weather.restore(day: todayKey) }
         reload()
         pathMonitor.pathUpdateHandler = { [weak self] path in
             let offline = path.status != .satisfied
@@ -155,14 +158,17 @@ final class AppModel {
     var hasPlus: Bool { store.hasPlus }
 
     /// Hot-day extra applies only when weather is on, the forecast is in, and the person did not set the goal.
+    /// Only today's forecast, by Sip's own day, as `SharedStore.cachedWeather` gives it to the widgets.
+    var todayWeather: WeatherSnapshot? { weather.dayKey == nil || weather.dayKey == todayKey ? weather.snapshot : nil }
+
     var goal: GoalResult {
         var input = profile.goalInput
-        if profile.weatherOn, profile.reminders.adaptToHeat, let w = weather.snapshot { input.forecastMaxC = w.maxTempC }
-        return GoalEngine.goal(input)
+        if profile.weatherOn, profile.reminders.adaptToHeat, let w = todayWeather { input.forecastMaxC = w.maxTempC }
+        return GoalEngine.goal(input, unit: unit)
     }
     var goalML: Int { goal.goalML }
     var baseGoalML: Int { GoalEngine.goal(profile.goalInput).goalML }
-    var isHotDay: Bool { (weather.snapshot?.maxTempC ?? 0) > 32 && profile.weatherOn }
+    var isHotDay: Bool { (todayWeather?.maxTempC ?? 0) > 32 && profile.weatherOn }
 
     func entries(on dayKey: String) -> [DrinkEntry] { entries.filter { $0.dayKey == dayKey } }
     func counted(on dayKey: String) -> Int { entries(on: dayKey).reduce(0) { $0 + $1.countedML } }
@@ -242,7 +248,11 @@ final class AppModel {
 
     var plan: [PlannedNudge] { ReminderPlanner.plan(profile.reminders, goalML: goalML, runAtMinute: runAtMinute) }
 
-    var preRun: PreRunPlan? { profile.runAt.map { PreRunPlan(runAt: $0, now: now, entries: todayEntries) } }
+    /// Only while the run is still ahead today; afterwards there is nothing to top up for.
+    var preRun: PreRunPlan? {
+        guard runAtMinute != nil, let run = profile.runAt, run > now else { return nil }
+        return PreRunPlan(runAt: run, now: now, entries: todayEntries)
+    }
 
     var phase: DayPhase {
         let m = minuteOfDay, r = profile.reminders
@@ -275,11 +285,12 @@ final class AppModel {
     var streakYesterday: Int { StreakEngine.currentStreak(Array(history.dropLast())) }
 
     var forecast: ForecastEngine.Forecast? {
-        guard let w = weather.snapshot else { return nil }
+        guard let w = todayWeather else { return nil }
         let coffees = todayEntries.filter { $0.kind == .coffee }.count
+        let coffee = todayEntries.last { $0.kind == .coffee }?.factorPercent ?? DrinkKind.coffee.defaultFactorPercent
         return ForecastEngine.forecast(input: profile.goalInput, weather: w,
                                        wakeHour: profile.reminders.wakeMinutes / 60, bedHour: profile.reminders.bedtimeMinutes / 60,
-                                       coffeesToday: coffees, runAt: profile.runAt)
+                                       coffeesToday: coffees, coffeePercent: coffee, runAt: runAtMinute == nil ? nil : profile.runAt, unit: unit)
     }
 
     var weekKeyStart: String { ChallengeEngine.weekStart(todayKey) }
@@ -392,6 +403,7 @@ final class AppModel {
         updateProfile { $0.reminders.pausedDayKey = paused ? todayKey : nil }
         replanNudges()
         WidgetCenter.shared.reloadAllTimelines()
+        ControlCenter.shared.reloadAllControls()
     }
 
     func saveCheckIn(level: Int) {
@@ -430,11 +442,17 @@ final class AppModel {
     private func afterWrite() {
         replanNudges()
         WidgetCenter.shared.reloadAllTimelines()
+        ControlCenter.shared.reloadAllControls()
         let snapshot = LedgerService.snapshot(in: context, now: now, timeZone: timeZone)
         Task { await SipActivityController.update(snapshot) }
         Task { await publishDuo() }
         Task { await syncHealth() }
-        WatchLink.shared.sendToday(goalML: goalML, countedML: countedToday, dayKey: todayKey)
+        sendToday()
+    }
+
+    func sendToday() {
+        guard !isFixture else { return }
+        WatchLink.shared.sendToday(goalML: goalML, countedML: countedToday, dayKey: todayKey, unit: unit, dayStartMinutes: profile.dayStartMinutes)
     }
 
     /// Fixtures stay out of Health: their drinks are made up and their clock is pinned.
@@ -444,7 +462,15 @@ final class AppModel {
     }
 
     func publishDuo() async {
-        guard profile.shareWithDuo else { return }
+        guard profile.shareWithDuo else {
+            // Tried again at each chance until the last shared day is gone.
+            if SharedStore.defaults.bool(forKey: SharedStore.Keys.duoPublished), await duo.stopPublishing(), !profile.shareWithDuo {
+                SharedStore.defaults.set(false, forKey: SharedStore.Keys.duoPublished)
+            }
+            return
+        }
+        guard !isFixture else { return }
+        SharedStore.defaults.set(true, forKey: SharedStore.Keys.duoPublished)
         await duo.publish(DaySnapshot(displayName: profile.duoDisplayName.isEmpty ? profile.displayName : profile.duoDisplayName,
                                       dayKey: todayKey, percent: percentToday, streak: streak, updatedAt: now))
     }
@@ -455,9 +481,21 @@ final class AppModel {
         var copy = profile
         change(&copy)
         guard copy != profile else { return }
+        let before = profile
         profile = copy
         saveProfile()
         SharedStore.defaults.set(profile.iCloudSync, forKey: SharedStore.Keys.iCloudSync)
+        // What nudges, widgets, the Live Activity and the Watch show, so they follow a setting without waiting for a drink.
+        if copy.onboardingDone, !before.onboardingDone || copy.goalInput != before.goalInput || copy.reminders != before.reminders
+            || copy.volumeUnit != before.volumeUnit || copy.runAt != before.runAt || copy.dayStartMinutes != before.dayStartMinutes
+            || copy.weatherOn != before.weatherOn {
+            settingsChange?.cancel()
+            settingsChange = Task {
+                // A held stepper changes the goal many times a second; only where it stops matters.
+                try? await Task.sleep(for: .milliseconds(400))
+                if !Task.isCancelled { afterWrite() }
+            }
+        }
     }
 
     func finishOnboarding() {
@@ -471,6 +509,8 @@ final class AppModel {
     /// Screen 53: removes every drink, the profile, Health samples Sip wrote, notifications,
     /// Live Activities, widget data and preferences, then returns to onboarding.
     func deleteAllData() async {
+        // Read first: a drink arriving while Health is being cleared reloads the profile, which is empty by then.
+        let hadCloud = profile.iCloudSync
         do {
             try context.delete(model: DrinkEntryRecord.self)
             try context.delete(model: ProfileRecord.self)
@@ -481,13 +521,15 @@ final class AppModel {
         // After the drinks, so a sync running now finds nothing to write again.
         await health.deleteAllWritten()
         nudges.cancelAll()
+        weather.forget()
         await SipActivityController.endAll()
         for key in [SharedStore.Keys.iCloudSync, SharedStore.Keys.pendingRoute, SharedStore.Keys.syncError,
-                    SharedStore.Keys.nudgesSentDay, SharedStore.Keys.nudgesSentCount] {
+                    SharedStore.Keys.nudgesSentDay, SharedStore.Keys.nudgesSentCount, SharedStore.Keys.weatherCache] {
             SharedStore.defaults.removeObject(forKey: key)
         }
-        if profile.iCloudSync { await deleteCloudZone() }
-        for partner in duo.partners { await duo.remove(partner) }
+        if hadCloud { await deleteCloudZone() }
+        // Offline, a partner could still read the last shared day, so this is finished when Sip next opens.
+        SharedStore.defaults.set(await !duo.endAll(), forKey: SharedStore.Keys.duoEndPending)
         profile = Profile()
         profile.createdAt = now
         saveProfile()
@@ -496,7 +538,9 @@ final class AppModel {
         moment = nil
         selectedTab = .today
         reload()
+        sendToday()
         WidgetCenter.shared.reloadAllTimelines()
+        if UIApplication.shared.alternateIconName != nil { try? await UIApplication.shared.setAlternateIconName(nil) }
     }
 
     /// The SwiftData mirror zone. Unverified until run against a real container (13.1).
@@ -527,12 +571,49 @@ final class AppModel {
         Task { notificationStatus = await nudges.status() }
     }
 
+    /// A new forecast can raise the goal, so what shows the goal outside the app follows.
+    func refreshWeather() async {
+        // After midnight Sip's day goes on until its start, and a new forecast would be for the next one.
+        let nextDayBegan = DayBucketing.dayKey(for: now, timeZone: timeZone, dayStartMinutes: 0) != todayKey
+        if profile.weatherOn, todayWeather != nil, nextDayBegan { return }
+        let before = todayWeather
+        await weather.refresh(enabled: profile.weatherOn)
+        if todayWeather != before { afterWrite() }
+    }
+
+    /// "Delete everything" while offline leaves circles open. They end before anything new is shared, or a new one would end with them.
+    func finishEndingDuo() async -> Bool {
+        guard SharedStore.defaults.bool(forKey: SharedStore.Keys.duoEndPending) else { return true }
+        guard await duo.endAll() else { return false }
+        SharedStore.defaults.set(false, forKey: SharedStore.Keys.duoEndPending)
+        return true
+    }
+
+    func refreshDuo() async {
+        guard await finishEndingDuo() else { return }
+        await duo.refresh()
+        // Shown in the app, so it needs no notification permission and wakes nobody in quiet hours.
+        if moment == nil, celebration == nil, canShowSheet, duo.takeSplash() { moment = .splash }
+        // What could not go out while offline goes now.
+        await publishDuo()
+    }
+
+    func acceptInvite(_ invite: CKShare.Metadata) async {
+        var joined = false
+        if await finishEndingDuo() { joined = await duo.accept(invite) }
+        if joined { await publishDuo() }
+        toast = Toast(message: joined ? "You joined the circle" : "The invite did not open. Check iCloud and your connection, then open the link again.",
+                      entryID: nil)
+    }
+
     func refreshServices() async {
         tick()
+        // Yesterday's pause is over.
+        ControlCenter.shared.reloadAllControls()
         notificationStatus = await nudges.status()
         nudgesSentToday = await nudges.deliveredToday(now: now, timeZone: timeZone)
-        await weather.refresh(enabled: profile.weatherOn)
-        await duo.refresh()
+        await refreshWeather()
+        await refreshDuo()
         await store.refresh()
         if store.justUnlocked, !profile.plusWelcomeShown {
             store.justUnlocked = false
@@ -550,14 +631,15 @@ final class AppModel {
         AppStore.requestReview(in: scene)
     }
 
-    func exportCSV() -> URL? {
+    /// The drinks and the energy check-ins, one file each; empty when they could not be written.
+    func exportCSV() -> [URL] {
         let url = URL.temporaryDirectory.appending(path: "Sip drinks \(todayKey).csv")
         let checkIns = URL.temporaryDirectory.appending(path: "Sip energy \(todayKey).csv")
         do {
             try CSVExport.entries(entries).write(to: url, atomically: true, encoding: .utf8)
             try CSVExport.checkIns(profile.energyCheckIns).write(to: checkIns, atomically: true, encoding: .utf8)
-            return url
-        } catch { return nil }
+            return [url, checkIns]
+        } catch { return [] }
     }
 
     var storeSizeText: String {
@@ -572,32 +654,46 @@ final class AppModel {
     func ledgerChangedOutside() {
         tick()
         reloadFromStore()
+        if !isFixture, !onlyOnWatch.isEmpty {
+            // The missing drink may just have arrived.
+            onlyOnWatch = WatchLink.unknown(watchList, in: context, now: now)
+            if onlyOnWatch.isEmpty, moment == .watchDiffers { moment = nil }
+        }
         afterWrite()
     }
 
     func watchListed(_ list: [WatchLink.Transfer]) {
         watchList = list
         onlyOnWatch = WatchLink.unknown(list, in: context, now: now)
+        askAboutWatch()
+    }
+
+    /// Only on screen, never over another sheet or during onboarding; asked again when the app is next opened.
+    func askAboutWatch() {
         guard !isFixture, !onlyOnWatch.isEmpty else { return }
         Task {
             // The drink itself may be a moment behind the list.
             try? await Task.sleep(for: .seconds(5))
-            askAboutWatch()
+            onlyOnWatch = WatchLink.unknown(watchList, in: context, now: now)
+            guard !onlyOnWatch.isEmpty, !askedAboutWatch, moment == nil, celebration == nil, profile.onboardingDone, canShowSheet else { return }
+            askedAboutWatch = true
+            moment = .watchDiffers
         }
     }
 
-    /// Never over another sheet or during onboarding; asked again when the app is next opened.
-    func askAboutWatch() {
-        guard !isFixture else { return }
-        onlyOnWatch = WatchLink.unknown(watchList, in: context, now: now)
-        guard !onlyOnWatch.isEmpty, !askedAboutWatch, moment == nil, celebration == nil, profile.onboardingDone else { return }
-        askedAboutWatch = true
-        moment = .watchDiffers
+    /// Edit, delete and other sheets live in their own views, so `moment` alone does not know about them.
+    private var canShowSheet: Bool {
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive }
+        return scene?.keyWindow?.rootViewController.map { $0.presentedViewController == nil } ?? false
     }
 
     /// The drinks to count are added by id; the others are remembered as removed, so they are not asked about again.
     func settleWatch(adding ids: Set<UUID>) {
-        for entry in onlyOnWatch { WatchLink.merge(entry, deleted: !ids.contains(entry.id), in: context, now: clock()) }
+        for entry in onlyOnWatch {
+            let leftOut = !ids.contains(entry.id)
+            WatchLink.merge(entry, deleted: leftOut, in: context, now: clock())
+            if leftOut, !isFixture { WatchLink.shared.send(entry, deleted: true) }
+        }
         onlyOnWatch = []
         ledgerChangedOutside()
     }
@@ -611,7 +707,14 @@ final class AppModel {
     private func reload() {
         let descriptor = FetchDescriptor<DrinkEntryRecord>(predicate: #Predicate { $0.deletedAt == nil },
                                                            sortBy: [SortDescriptor(\.loggedAt)])
+        let before = entries
         entries = ((try? context.fetch(descriptor)) ?? []).map(\.value)
+        guard !isFixture else { return }
+        // The Watch shows the larger of both totals, so a drink of its own that was removed or changed here must go there too.
+        for gone in before where gone.source == .watch && gone.dayKey == todayKey
+            && !entries.contains(where: { $0.id == gone.id && $0.countedML == gone.countedML && $0.loggedAt == gone.loggedAt }) {
+            WatchLink.shared.send(gone, deleted: true)
+        }
     }
 
     private func record(for id: UUID) -> DrinkEntryRecord? {

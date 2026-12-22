@@ -57,14 +57,16 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CKSharingSupported</key>
+	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Sip uses the camera to measure a bottle or recognise a drink. Photos are never saved or sent.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Sip reads your workouts and body weight to set your daily goal, and saves the water you log to Health.</string>
+	<string>Sip reads your body weight to set your daily goal, and saves the water you log to Health.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Sip reads your workouts and body weight to set your daily goal, and saves the water you log to Health.</string>
+	<string>Sip reads your body weight to set your daily goal, and saves the water you log to Health.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Sip uses your approximate location to adjust your goal on hot days.</string>
 	<key>NSMotionUsageDescription</key>

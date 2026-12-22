@@ -1,3 +1,4 @@
+import CloudKit
 import AppIntents
 import SipCore
 import SwiftUI
@@ -31,6 +32,19 @@ struct SipApp: App {
     }
 }
 
+/// iOS hands an opened Duo invite to the scene, not to SwiftUI.
+final class SceneDelegate: NSObject, UIWindowSceneDelegate {
+    static var onInvite: (@MainActor (CKShare.Metadata) async -> Void)?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        if let invite = options.cloudKitShareMetadata { Task { await Self.onInvite?(invite) } }
+    }
+
+    func windowScene(_ windowScene: UIWindowScene, userDidAcceptCloudKitShareWith invite: CKShare.Metadata) {
+        Task { await Self.onInvite?(invite) }
+    }
+}
+
 /// Owns the model so notification actions can log while the app is in the background.
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     let model: AppModel = LaunchOptions.makeModel()
@@ -40,13 +54,24 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         UNUserNotificationCenter.current().delegate = self
         model.nudges.registerCategories()
         model.store.start()
+        SceneDelegate.onInvite = { [model] in await model.acceptInvite($0) }
         SharedStore.linkContext = model.context
         SharedStore.syncHealth = { [model] in await model.syncHealth() }
         WatchLink.shared.onReceive = { [model] in model.ledgerChangedOutside() }
         WatchLink.shared.onWatchList = { [model] in model.watchListed($0) }
+        // A drink from a widget or Siri can come before the link is ready, so today's numbers go out again when it is.
+        WatchLink.shared.onActivate = { [model] in model.sendToday() }
+        SharedStore.snoozeNudge = { [model] in model.nudges.snooze(minutes: $0) }
         WatchLink.shared.activate()
         SipShortcuts.updateAppShortcutParameters()
         return true
+    }
+
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
+        configuration.delegateClass = SceneDelegate.self
+        return configuration
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {

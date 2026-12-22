@@ -52,8 +52,10 @@ public enum ForecastEngine {
         }
     }
 
+    /// `input.hotDayExtraOn` off means no heat term. `coffeePercent` is what the person's coffee counts at.
     public static func forecast(input: GoalInput, weather: WeatherSnapshot, wakeHour: Int = 7, bedHour: Int = 23,
-                                coffeesToday: Int = 0, runAt: Date? = nil) -> Forecast {
+                                coffeesToday: Int = 0, coffeePercent: Int = DrinkKind.coffee.defaultFactorPercent,
+                                runAt: Date? = nil, unit: VolumeUnit = .ml) -> Forecast {
         var base = input
         base.forecastMaxC = nil
         let baseGoal = GoalEngine.goal(base).goalML
@@ -68,10 +70,10 @@ public enum ForecastEngine {
         }
         if let runAt {
             let time = runAt.formatted(date: .omitted, time: .shortened)
-            rows.append(Row(title: "Run at \(time)", detail: "Top up \(PreRunPlan.targetML.value) ml before", deltaML: nil))
+            rows.append(Row(title: "Run at \(time)", detail: "Top up \(Units.amount(PreRunPlan.targetML.value, unit)) before", deltaML: nil))
         }
         if coffeesToday > 0 {
-            rows.append(Row(title: "\(coffeesToday) coffee\(coffeesToday == 1 ? "" : "s")", detail: "Counted at 80%", deltaML: nil))
+            rows.append(Row(title: "\(coffeesToday) coffee\(coffeesToday == 1 ? "" : "s")", detail: "Counted at \(coffeePercent)%", deltaML: nil))
         }
 
         let hours = Array(wakeHour..<max(wakeHour + 1, bedHour))

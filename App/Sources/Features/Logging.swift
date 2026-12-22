@@ -56,7 +56,7 @@ struct LogDrinkSheet: View {
                                 .accessibilityIdentifier("05.countsAs")
                         }
                     }
-                    VolumeDial(volume: $volume, range: 10...2_000)
+                    VolumeDial(volume: $volume, range: 10...2_000, unit: model.unit)
                     LazyVGrid(columns: columns, spacing: SipSpace.s) {
                         ForEach(SipConfig.sheetSizes.value, id: \.self) { ml in
                             SipPreset(title: model.fmt(ml), selected: volume == ml) { volume = ml }
@@ -172,7 +172,7 @@ struct VolumeStepper: View {
         .sensoryFeedback(.selection, trigger: volume) { _, new in new % 50 == 0 }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Amount")
-        .accessibilityValue("\(volume) millilitres")
+        .accessibilityValue(Units.spoken(volume, unit))
         .accessibilityAdjustableAction { direction in
             volume = clamp(volume + (direction == .increment ? 50 : -50))
         }
@@ -233,7 +233,7 @@ struct EditEntrySheet: View {
                                 .foregroundStyle(SipColor.textPrimary)
                                 .accessibilityHidden(true)
                         }
-                        VolumeDial(volume: $entry.volumeML, range: 10...2_000).padding(.bottom, SipSpace.s)
+                        VolumeDial(volume: $entry.volumeML, range: 10...2_000, unit: model.unit).padding(.bottom, SipSpace.s)
                     }
                     toggleRow("Time", timeText, .time)
                     if open == .time {
@@ -298,11 +298,11 @@ struct EditEntrySheet: View {
         .accessibilityHint(open == field ? "Closes the editor" : "Opens the editor")
     }
 
-    /// Changing the kind resets the factor to that kind's default; keeping it keeps the stored factor.
+    /// Changing the kind takes the person's own factor for it, as a new log does; keeping it keeps the stored factor.
     private var kindBinding: Binding<DrinkKind> {
-        Binding(get: { entry.kind }, set: {
-            entry.kind = $0
-            entry.factorPercent = $0.defaultFactorPercent
+        Binding(get: { entry.kind }, set: { kind in
+            entry.kind = kind
+            entry.factorPercent = model.profile.presets.first { $0.kind == kind }?.factorPercent ?? kind.defaultFactorPercent
         })
     }
 }

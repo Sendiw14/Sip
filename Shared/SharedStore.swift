@@ -33,6 +33,9 @@ enum SharedStore {
     /// another process goes in when the app next runs.
     @MainActor static var syncHealth: (() async -> Void)?
 
+    /// Schedules the reminder again after these minutes. Set by the app, which owns the notifications.
+    @MainActor static var snoozeNudge: (@MainActor (Int) -> Void)?
+
     static var storeURL: URL {
         let base = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)
             ?? URL.applicationSupportDirectory
@@ -69,6 +72,17 @@ enum SharedStore {
         static let healthSyncedThrough = "healthSyncedThrough"
         static let nudgesSentDay = "nudgesSentDay"
         static let nudgesSentCount = "nudgesSentCount"
+        static let weatherCache = "weatherCache"
+        static let phoneToday = "phoneToday"
+        static let duoPublished = "duoPublished"
+        static let duoEndPending = "duoEndPending"
+    }
+
+    /// The forecast the app last fetched, only when it is for that day; one saved without its day does not decode.
+    static func cachedWeather(on dayKey: String) -> WeatherSnapshot? {
+        guard let cached = defaults.data(forKey: Keys.weatherCache).flatMap({ try? JSONDecoder().decode(CachedWeather.self, from: $0) }),
+              cached.dayKey == dayKey else { return nil }
+        return cached.weather
     }
 
     /// Last known Plus entitlement, cached for widgets and offline use (13.3).
@@ -79,6 +93,64 @@ enum SharedStore {
             return true
         }
         set { defaults.set(newValue, forKey: Keys.hasPlus) }
+    }
+}
+
+/// The app's forecast for the widgets, Siri and the Live Activity: temperatures only, never the location.
+struct CachedWeather: Codable {
+    /// The calendar day the forecast is for.
+    let dayKey: String
+    let weather: WeatherSnapshot
+}
+
+/// Today's numbers and the settings behind them, as the phone sends them to the Watch.
+struct PhoneToday: Equatable, Sendable {
+    let goalML: Int
+    var countedML: Int
+    let dayKey: String
+    /// When the phone sent it: the Watch is handed the last message again at every launch.
+    var sentAt: Double?
+    /// nil from a phone whose Sip does not send them yet.
+    var unit: VolumeUnit?
+    var dayStartMinutes: Int?
+
+    var payload: [String: Any] {
+        var info: [String: Any] = ["goalML": goalML, "countedML": countedML, "dayKey": dayKey]
+        info["sentAt"] = sentAt
+        info["unit"] = unit?.rawValue
+        info["dayStartMinutes"] = dayStartMinutes
+        return info
+    }
+
+    /// The Watch app writes it, so a relaunch and the complication know the phone's numbers.
+    static var stored: PhoneToday? {
+        get { SharedStore.defaults.dictionary(forKey: SharedStore.Keys.phoneToday).flatMap(PhoneToday.init) }
+        set { SharedStore.defaults.set(newValue?.payload, forKey: SharedStore.Keys.phoneToday) }
+    }
+
+    /// Watch: keeps what the phone sent, unless it is the message already held, which may count newer drinks by now.
+    static func receive(_ today: PhoneToday) {
+        guard today.sentAt == nil || today.sentAt != stored?.sentAt else { return }
+        stored = today
+    }
+
+    /// Watch: a drink logged (or, negative, undone) here counts at once, also away from the phone. The phone's next message replaces it.
+    static func count(_ ml: Int, on dayKey: String) {
+        guard var today = stored, today.dayKey == dayKey else { return }
+        today.countedML = max(0, today.countedML + ml)
+        stored = today
+    }
+}
+
+extension PhoneToday {
+    /// Checked like a `Transfer`: without sound numbers there is nothing to show, and an unknown setting is left alone.
+    init?(_ info: [String: Any]) {
+        guard let goal = info["goalML"] as? Int, (1...10_000).contains(goal),
+              let counted = info["countedML"] as? Int, (0...100_000).contains(counted),
+              let day = info["dayKey"] as? String else { return nil }
+        self.init(goalML: goal, countedML: counted, dayKey: day, sentAt: info["sentAt"] as? Double,
+                  unit: (info["unit"] as? String).flatMap(VolumeUnit.init(rawValue:)),
+                  dayStartMinutes: (info["dayStartMinutes"] as? Int).flatMap { (0..<1_440).contains($0) ? $0 : nil })
     }
 }
 
@@ -195,13 +267,41 @@ enum LedgerService {
         try? context.save()
     }
 
-    static func snapshot(in context: ModelContext, now: Date = .now, timeZone: TimeZone = .current) -> LedgerSnapshot {
+    /// Watch: the phone's unit and day start become the Watch's own, so its log, ring and complication use them.
+    static func adopt(_ phone: PhoneToday, in context: ModelContext, now: Date = .now) {
+        var profile = profile(in: context)
+        let before = profile
+        profile.volumeUnit = phone.unit ?? profile.volumeUnit
+        profile.dayStartMinutes = phone.dayStartMinutes ?? profile.dayStartMinutes
+        guard profile != before else { return }
+        if profile.dayStartMinutes != before.dayStartMinutes {
+            // As on the phone, every drink moves to the day it now belongs to (37).
+            for record in (try? context.fetch(FetchDescriptor<DrinkEntryRecord>())) ?? [] {
+                record.dayKey = DayBucketing.dayKey(for: record.loggedAt, timeZone: TimeZone(identifier: record.tzID) ?? .current,
+                                                    dayStartMinutes: profile.dayStartMinutes)
+            }
+        }
+        save(profile, in: context, now: now)
+    }
+
+    /// The app's own rule (`AppModel.goal`): the day's heat counts only with weather and "Adapt to heat" on.
+    static func goalInput(_ profile: Profile, dayKey: String) -> GoalInput {
+        var input = profile.goalInput
+        input.hotDayExtraOn = profile.reminders.adaptToHeat
+        if profile.weatherOn { input.forecastMaxC = SharedStore.cachedWeather(on: dayKey)?.maxTempC }
+        return input
+    }
+
+    /// `phone` is given on the Watch only. Its last goal stays until it sends a new one, and its total counts for its own day.
+    static func snapshot(in context: ModelContext, now: Date = .now, timeZone: TimeZone = .current, phone: PhoneToday? = nil) -> LedgerSnapshot {
         let profile = profile(in: context)
         let today = DayBucketing.dayKey(for: now, timeZone: timeZone, dayStartMinutes: profile.dayStartMinutes)
         let all = entries(in: context)
         let todayEntries = all.filter { $0.dayKey == today }
-        let goal = GoalEngine.goal(profile.goalInput).goalML
-        let counted = todayEntries.reduce(0) { $0 + $1.countedML }
+        let goal = phone?.goalML ?? GoalEngine.goal(goalInput(profile, dayKey: today)).goalML
+        let baseGoal = phone?.goalML ?? GoalEngine.goal(profile.goalInput).goalML
+        // Without ids, what the phone has not counted yet is unknowable, so the larger total shows until both agree.
+        let counted = max(todayEntries.reduce(0) { $0 + $1.countedML }, phone?.dayKey == today ? phone?.countedML ?? 0 : 0)
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         let parts = calendar.dateComponents([.hour, .minute], from: now)
@@ -212,13 +312,17 @@ enum LedgerService {
         let first = all.map(\.dayKey).min() ?? today
         let days = (0...max(0, DayBucketing.days(from: first, to: today))).map {
             let key = DayBucketing.key(first, addingDays: $0)
-            return DayStatus(dayKey: key, countedML: totals[key] ?? 0, goalML: goal)
+            return DayStatus(dayKey: key, countedML: totals[key] ?? 0, goalML: key == today ? goal : baseGoal)
         }
         let frozen = FreezeEngine.apply(days, manual: Set(profile.frozenDayKeys), auto: profile.autoFreeze).frozenKeys
-        let streak = StreakEngine.currentStreak(days.map { DayStatus(dayKey: $0.dayKey, countedML: $0.countedML, goalML: goal, frozen: frozen.contains($0.dayKey)) })
+        let streak = StreakEngine.currentStreak(days.map { DayStatus(dayKey: $0.dayKey, countedML: $0.countedML, goalML: $0.goalML, frozen: frozen.contains($0.dayKey)) })
+
+        // As `AppModel.nudgesPaused`: no next sip on a paused day or past the safety limit.
+        let paused = profile.reminders.pausedDayKey == today
+            || SafetyLimiter.trips(todayEntries, doctorLimitML: profile.doctorLimitML, countedToday: counted)
 
         return LedgerSnapshot(countedML: counted, goalML: goal, entries: todayEntries,
-                              nextNudge: ReminderPlanner.next(after: minute, settings: profile.reminders, countedML: counted, goalML: goal),
+                              nextNudge: paused ? nil : ReminderPlanner.next(after: minute, settings: profile.reminders, countedML: counted, goalML: goal),
                               unit: profile.volumeUnit, streak: streak,
                               fish: ReefEngine.fishToday(todayEntries, goalML: goal, isFirstDay: first == today),
                               hasPlus: SharedStore.hasPlus, now: now)

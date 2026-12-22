@@ -52,6 +52,16 @@ public enum Units {
         }
     }
 
+    /// For VoiceOver: "1,450 millilitres", "49 ounces", "6.1 cups".
+    public static func spoken(_ ml: Int, _ unit: VolumeUnit) -> String {
+        let word = switch unit {
+        case .ml: "millilitres"
+        case .oz: "ounces"
+        case .cups: "cups"
+        }
+        return "\(number(ml, unit)) \(word)"
+    }
+
     /// Weekly and longer figures: "2.4 L", "81 oz", "10.1 cups".
     public static func long(_ ml: Int, _ unit: VolumeUnit) -> String {
         switch unit {

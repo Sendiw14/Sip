@@ -9,13 +9,13 @@ import UserNotifications
 final class NudgeScheduler {
     static let category = "nudge"
     static let streakCategory = "streak"
-    static let splashCategory = "splash"
     static let recapCategory = "recap"
     static let add250 = "nudge.add250"
     static let add500 = "nudge.add500"
     static let snooze = "nudge.snooze"
 
     private let center = UNUserNotificationCenter.current()
+    private var planning: Task<Void, Never>?
 
     func registerCategories() {
         let actions = [
@@ -26,7 +26,6 @@ final class NudgeScheduler {
         center.setNotificationCategories([
             UNNotificationCategory(identifier: Self.category, actions: actions, intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.streakCategory, actions: [actions[1]], intentIdentifiers: []),
-            UNNotificationCategory(identifier: Self.splashCategory, actions: [actions[0]], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.recapCategory, actions: [], intentIdentifiers: []),
         ])
     }
@@ -56,9 +55,18 @@ final class NudgeScheduler {
                 paused: Bool, streak: Int, streakNeeded: Int, runAtMinute: Int?, preRunRemaining: Int?) {
         let settings = profile.reminders
         let unit = profile.volumeUnit
-        Task {
+        // One plan at a time, and only the newest: an older one finishing late would bring back old numbers.
+        let previous = planning
+        previous?.cancel()
+        planning = Task {
+            await previous?.value
+            guard !Task.isCancelled else { return }
+            let goalDone = countedToday >= goalML
+            // A snoozed reminder outlives a new plan, unless reminders are off, paused or done for today.
+            let keepsSnooze = settings.enabled && !paused && !(goalDone && settings.quietAfterGoal)
             let pending = await center.pendingNotificationRequests().map(\.identifier)
                 .filter { $0.hasPrefix("nudge.") || $0.hasPrefix("streak.") || $0.hasPrefix("recap.") }
+                .filter { $0 != Self.snooze || !keepsSnooze }
             center.removePendingNotificationRequests(withIdentifiers: pending)
             guard settings.enabled, await status() == .authorized else { return }
 
@@ -67,10 +75,11 @@ final class NudgeScheduler {
             let startOfToday = calendar.startOfDay(for: now)
             let todayKey = DayBucketing.dayKey(for: now, timeZone: timeZone, dayStartMinutes: profile.dayStartMinutes)
             var requests: [UNNotificationRequest] = []
-            let goalDone = countedToday >= goalML
 
             if !paused, !(goalDone && settings.quietAfterGoal) {
-                let plan = ReminderPlanner.plan(settings, goalML: goalML, runAtMinute: runAtMinute).filter { $0.minuteOfDay > minuteOfDay }
+                let plan = ReminderPlanner.due(ReminderPlanner.plan(settings, goalML: goalML, runAtMinute: runAtMinute),
+                                               countedML: countedToday, goalML: goalML, settings: settings)
+                    .filter { $0.minuteOfDay > minuteOfDay && !($0.reason == "Before your run" && preRunRemaining == 0) }
                 for (i, nudge) in plan.enumerated() {
                     let left = max(0, goalML - countedToday)
                     let ml = min(nudge.suggestedML, max(left, 150))
@@ -97,7 +106,8 @@ final class NudgeScheduler {
             }
             if let startOfTomorrow = calendar.date(byAdding: .day, value: 1, to: startOfToday) {
                 let tomorrowKey = DayBucketing.key(todayKey, addingDays: 1)
-                for (i, nudge) in ReminderPlanner.plan(settings, goalML: goalML).enumerated() {
+                let plan = ReminderPlanner.due(ReminderPlanner.plan(settings, goalML: goalML), countedML: 0, goalML: goalML, settings: settings)
+                for (i, nudge) in plan.enumerated() {
                     let body = i == 0 ? "Start the day with a glass." : "A glass now keeps your day on pace."
                     requests.append(request(id: "nudge.\(tomorrowKey).\(i)", at: startOfTomorrow.addingTimeInterval(Double(nudge.minuteOfDay) * 60),
                                             title: i == 0 ? "Wake-up glass" : "Time for a sip", body: body,
@@ -111,7 +121,7 @@ final class NudgeScheduler {
                 }
             }
             // iOS keeps at most 64 pending requests.
-            for r in requests.prefix(60) { try? await center.add(r) }
+            for r in requests.prefix(60) where !Task.isCancelled { try? await center.add(r) }
         }
     }
 
@@ -122,19 +132,7 @@ final class NudgeScheduler {
         content.categoryIdentifier = Self.category
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: Double(minutes) * 60, repeats: false)
-        center.add(UNNotificationRequest(identifier: "nudge.snooze", content: content, trigger: trigger))
-    }
-
-    /// A splash from a partner (60). Respects quiet hours by being scheduled, not pushed, in this build.
-    func splashReceived(from name: String) {
-        let content = UNMutableNotificationContent()
-        content.title = "\(name) splashed you"
-        content.body = "A gentle tap to drink together."
-        content.categoryIdentifier = Self.splashCategory
-        content.userInfo = ["link": DeepLink.splash.rawValue]
-        content.sound = .default
-        center.add(UNNotificationRequest(identifier: "splash.\(UUID().uuidString)", content: content,
-                                         trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)))
+        center.add(UNNotificationRequest(identifier: Self.snooze, content: content, trigger: trigger))
     }
 
     private func request(id: String, at date: Date, title: String, body: String, category: String, thread: String,

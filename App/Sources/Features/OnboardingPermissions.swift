@@ -28,7 +28,7 @@ struct PermissionsPrimerView: View {
                         notificationControl
                     }
                     permissionRow(symbol: "heart.fill", tint: SipColor.danger, title: "Apple Health",
-                                  detail: "Workouts adjust how much you need today") {
+                                  detail: "Saves your water and reads your weight for your goal") {
                         if model.profile.healthWrite { onLabel } else {
                             allowButton { model.moment = .connectHealth }
                         }
@@ -42,7 +42,7 @@ struct PermissionsPrimerView: View {
                                 Task {
                                     await model.weather.requestPermission()
                                     model.updateProfile { $0.weatherOn = true }
-                                    await model.weather.refresh(enabled: true)
+                                    await model.refreshWeather()
                                 }
                             }
                         }

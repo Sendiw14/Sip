@@ -38,12 +38,10 @@ final class HealthService {
         }
     }
 
-    func requestAuthorization(sleep: Bool) async -> Status {
+    func requestAuthorization() async -> Status {
         guard isAvailable else { return .unavailable }
-        var read: Set<HKObjectType> = [water, weight, HKObjectType.workoutType()]
-        if sleep { read.insert(HKCategoryType(.sleepAnalysis)) }
         do {
-            try await store.requestAuthorization(toShare: [water], read: read)
+            try await store.requestAuthorization(toShare: [water], read: [water, weight])
         } catch {
             log.error("Health authorization failed: \(error.localizedDescription, privacy: .public)")
         }
@@ -68,7 +66,12 @@ final class HealthService {
     private func push(_ context: ModelContext, writes: Bool) async {
         guard status == .authorized else { return syncedThrough = .now }
         let started = Date.now
-        for change in Self.changes(in: context, since: syncedThrough.addingTimeInterval(-Self.overlap), writes: writes) {
+        let changes: [Change]
+        do { changes = try Self.changes(in: context, since: syncedThrough.addingTimeInterval(-Self.overlap), writes: writes) } catch {
+            // Not "nothing changed": the same time is looked at again next time.
+            return log.error("Ledger could not be read for Health: \(error.localizedDescription, privacy: .public)")
+        }
+        for change in changes {
             let done = switch change {
             case .save(let entry, let version): await save(entry, version: version)
             case .delete(let id): await delete(id)
@@ -80,9 +83,9 @@ final class HealthService {
     }
 
     /// What Health needs to hear about, oldest first. With writing turned off, only removals of drinks it already has.
-    static func changes(in context: ModelContext, since: Date, writes: Bool) -> [Change] {
+    static func changes(in context: ModelContext, since: Date, writes: Bool) throws -> [Change] {
         let descriptor = FetchDescriptor<DrinkEntryRecord>(predicate: #Predicate { $0.updatedAt >= since }, sortBy: [SortDescriptor(\.updatedAt)])
-        return ((try? context.fetch(descriptor)) ?? []).compactMap { record in
+        return try context.fetch(descriptor).compactMap { record in
             if record.deletedAt != nil || record.countedML == 0 { return .delete(record.id) }
             return writes ? .save(record.value, version: Int(record.updatedAt.timeIntervalSince1970 * 1_000)) : nil
         }
@@ -126,13 +129,5 @@ final class HealthService {
                                                  sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)], limit: 1)
         let sample = try? await descriptor.result(for: store).first
         return sample?.quantity.doubleValue(for: .gramUnit(with: .kilo))
-    }
-
-    func workoutMinutes(since start: Date) async -> Int {
-        guard isAvailable else { return 0 }
-        let descriptor = HKSampleQueryDescriptor(predicates: [.workout(HKQuery.predicateForSamples(withStart: start, end: nil))],
-                                                 sortDescriptors: [], limit: 50)
-        let workouts = (try? await descriptor.result(for: store)) ?? []
-        return Int(workouts.reduce(0) { $0 + $1.duration } / 60)
     }
 }

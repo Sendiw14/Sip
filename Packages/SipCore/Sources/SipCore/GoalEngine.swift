@@ -77,7 +77,9 @@ public enum GoalEngine {
         return min(max(raw, 0), SipConfig.hotDayCapML.value)
     }
 
-    public static func goal(_ input: GoalInput) -> GoalResult {
+    /// `unit` is only for the words in `lines`; the goal itself is always millilitres.
+    public static func goal(_ input: GoalInput, unit: VolumeUnit = .ml) -> GoalResult {
+        func ml(_ value: Int) -> String { Units.amount(value, unit) }
         let floor = SipConfig.goalFloorML.value, ceiling = SipConfig.goalCeilingML.value
         if let doctor = input.doctorLimitML {
             return GoalResult(goalML: doctor, source: .doctor, hotDayML: 0,
@@ -96,6 +98,7 @@ public enum GoalEngine {
         // What the heat really added: at the floor and the ceiling that is less than the forecast's extra.
         let added = total - goalML(0)
 
+        // The rate stays in ml: 35 ml a kilogram rounds to "1 oz" and the sum would read wrong.
         var lines = ["Body, \(Int(kg)) kg x \(SipConfig.bodyMLPerKg.value) ml = \(ml(body))"]
         let activityAdder = input.activity.adderML
         lines.append(activityAdder == 0
@@ -113,6 +116,4 @@ public enum GoalEngine {
         lines.append("\(ml(total)) a day, rounded")
         return GoalResult(goalML: total, source: .computed, hotDayML: added, lines: lines)
     }
-
-    private static func ml(_ value: Int) -> String { "\(value.formatted()) ml" }
 }

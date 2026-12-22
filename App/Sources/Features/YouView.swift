@@ -46,17 +46,12 @@ struct YouView: View {
                                     Task {
                                         if on { await model.weather.requestPermission() }
                                         model.updateProfile { $0.weatherOn = on }
-                                        await model.weather.refresh(enabled: on)
+                                        await model.refreshWeather()
                                     }
                                 })) { SipRow(symbol: "sun.max.fill", tint: SipColor.warmth, title: "Local weather") }
-                                Divider().padding(.leading, 48)
-                                Toggle(isOn: Binding(get: { model.profile.sleepOn }, set: { on in
-                                    model.updateProfile { $0.sleepOn = on }
-                                    if on { Task { _ = await model.health.requestAuthorization(sleep: true) } }
-                                })) { SipRow(symbol: "bed.double.fill", tint: SipColor.link, title: "Sleep", subtitle: "Off by default") }
                             }
                             .tint(SipColor.action)
-                            Text("Sources only adjust your goal and nudges. Weather: \(weatherStatus).")
+                            Text("Health saves your water and reads your weight for your goal. Weather: \(weatherStatus).")
                                 .sipText(.footnote).foregroundStyle(SipColor.textSecondary)
                                 .padding(.horizontal, 4)
                         }
@@ -307,7 +302,7 @@ private struct OwnGoalSheet: View {
                     })
                     .accessibilityElement()
                     .accessibilityLabel("Daily goal")
-                    .accessibilityValue("\(shown) millilitres")
+                    .accessibilityValue(Units.spoken(shown, model.unit))
                     .accessibilityAdjustableAction { direction in
                         let base = draft ?? model.goalML
                         draft = min(max(base + (direction == .increment ? 50 : -50), floor), ceiling)
@@ -370,7 +365,7 @@ struct GoalExplainerView: View {
                     VolumeStepper(volume: Binding(get: { doctor }, set: { v in
                         doctorDraft = v
                         model.updateProfile { $0.doctorLimitML = v }
-                    }), range: 500...6_000)
+                    }), range: 500...6_000, unit: model.unit)
                 }
             } footer: {
                 ListNote("With a doctor's limit, Sip uses only your number and never adds extra.")
@@ -420,7 +415,7 @@ struct DrinkFactorsView: View {
                 ForEach(model.profile.presets.filter { p in DrinkPreset.defaults.contains { $0.id == p.id } }) { preset in
                     NavigationLink(value: Route.editPreset(preset.id)) {
                         HStack(spacing: SipSpace.s) {
-                            SettingLabel(symbol: preset.kind.symbolName, tint: preset.kind.tileTint, title: preset.name)
+                            SettingLabel(symbol: preset.kind.symbolName, tint: preset.tileTint, title: preset.name)
                             Spacer(minLength: SipSpace.s)
                             SettingValue(preset.factorPercent == 0 ? "Not counted" : "\(preset.factorPercent)%")
                         }
@@ -509,13 +504,10 @@ struct RemindersView: View {
                     }
                     // Kept switches the pack does not draw (D-101), after the rows it does.
                     SettingToggle("After my goal is done", isOn: bind(\.quietAfterGoal))
-                    SettingToggle("Streak reminder in the evening", isOn: bind(\.streakRiskOn))
-                    SettingToggle("Weekly recap on Monday", isOn: bind(\.recapOn))
+                    SettingToggle("Streak reminder in the evening", isOn: bind(\.streakRiskOn)).disabled(!r.enabled)
+                    SettingToggle("Weekly recap on Monday", isOn: bind(\.recapOn)).disabled(!r.enabled)
                 }
                 .settingRow()
-            }
-            Section {
-                Text("Sound: Droplet · Haptic: soft tap").font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
             }
         }
         .navigationTitle("Reminders")
@@ -585,13 +577,18 @@ struct NudgeLimitsView: View {
             Section {
                 Group {
                     Text("Today: \(model.nudgesSentToday) of \(r.maxPerDay) nudges sent").font(.settingTitle).foregroundStyle(SipColor.textPrimary)
-                    Button { model.pauseNudgesToday(!model.nudgesPaused) } label: {
-                        Text(model.nudgesPaused ? "Resume nudges today" : "Stop for today").font(.settingTitle).foregroundStyle(SipColor.link)
+                    // The safety pause cannot be lifted by hand, so it shows its reason in place of the button.
+                    if model.safetyTripped {
+                        SettingLabel(title: "Nudges are paused for today", subtitle: "You have had plenty of water, so Sip is not asking for more.")
+                    } else {
+                        Button { model.pauseNudgesToday(!model.nudgesPaused) } label: {
+                            Text(model.nudgesPaused ? "Resume nudges today" : "Stop for today").font(.settingTitle).foregroundStyle(SipColor.link)
+                        }
                     }
                 }
                 .settingRow()
             } footer: {
-                ListNote("Stop for today lasts until tomorrow morning. Siri and Control Center can do it too.")
+                if !model.safetyTripped { ListNote("Stop for today lasts until tomorrow morning. Siri and Control Center can do it too.") }
             }
             Section(plain: "Limits") {
                 HStack {

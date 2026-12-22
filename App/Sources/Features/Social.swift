@@ -1,3 +1,4 @@
+import CloudKit
 import CoreImage.CIFilterBuiltins
 import SipCore
 import SwiftUI
@@ -146,6 +147,7 @@ struct DuoView: View {
                         ForEach(partners.dropFirst()) { p in
                             SipRow(symbol: "person.crop.circle.fill", title: p.snapshot.displayName,
                                    subtitle: "\(p.snapshot.percent)% · \(p.snapshot.streak) days")
+                            StopSharingButton(partner: p)
                         }
                     }
                     if partners.count < Entitlements.circleLimit(hasPlus: model.hasPlus) {
@@ -163,8 +165,13 @@ struct DuoView: View {
         }
         .background { SkyBackdrop() }
         .glassBackBar()
-        .refreshable { await model.duo.refresh() }
+        .refreshable { await refresh() }
         .accessibilityIdentifier(partners.isEmpty ? "screen.81" : (model.duo.isOnline && !model.isOffline ? "screen.28" : "screen.78"))
+    }
+
+    /// Publishes too, so what could not go out while offline reaches the partner now.
+    private func refresh() async {
+        await model.refreshDuo()
     }
 
     /// Your avatar letter: the first letter of your name, "Y" without one.
@@ -175,6 +182,9 @@ struct DuoView: View {
         let shared = PearlEngine.sharedStreak(mine: model.myPercents, theirs: p.history, todayKey: model.todayKey)
         let myML = model.countedToday
         let theirML = p.snapshot.percent * model.goalML / 100
+        // A friend who has not opened Sip today still has an earlier day's snapshot.
+        let isToday = p.snapshot.dayKey == model.todayKey
+        let sharing = model.profile.shareWithDuo
         let featured = ChallengeEngine.all.first { $0.isDuo }
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
@@ -188,7 +198,7 @@ struct DuoView: View {
                     .sipText(.footnote)
                         .accessibilityLabel("Shared streak, \(shared) days. Both hit goal and the reef gets a pearl.")
                 } else {
-                    Label("No connection. Your glasses will reach \(name) later.", systemImage: "wifi.slash")
+                    Label(sharing ? "No connection. Your percent will reach \(name) later." : "No connection", systemImage: "wifi.slash")
                         .sipText(.caption).foregroundStyle(SipColor.textPrimary)
                         .padding(.horizontal, 12).padding(.vertical, 6)
                         .hybridCard(in: .capsule)
@@ -198,8 +208,8 @@ struct DuoView: View {
             HStack(alignment: .top, spacing: SipSpace.l) {
                 DuoGlass(name: "You", initial: myInitial, percent: model.percentToday, detail: "\(model.fmtLong(myML)) today",
                          art: .mine)
-                DuoGlass(name: name, initial: String(name.prefix(1)), percent: p.snapshot.percent, detail: "\(model.fmtLong(theirML)) today",
-                         art: .theirs, dimmed: !online, lastSeen: online ? nil : "Last seen \(model.relative(p.snapshot.updatedAt))")
+                DuoGlass(name: name, initial: String(name.prefix(1)), percent: p.snapshot.percent, detail: "\(model.fmtLong(theirML)) \(isToday ? "today" : "that day")",
+                         art: .theirs, dimmed: !online, lastSeen: online && isToday ? nil : "Last seen \(model.relative(p.snapshot.updatedAt))")
             }
             .overlay { if !reduceMotion, ReefWorld.frameInterval == nil { SplashRipple(trigger: sent) } }
             NavigationLink(value: Route.pearls) {
@@ -215,8 +225,8 @@ struct DuoView: View {
             .accessibilityLabel("Pearls, \(model.pearlKeys.count) together")
             Group {
                 if !online {
-                    Text("Splashes wait until you are back online")
-                } else if theirML != myML {
+                    Text("You can send a splash when you are back online")
+                } else if isToday, theirML != myML {
                     Text(theirML > myML ? "\(name) is ahead by about \(model.fmt(theirML - myML))"
                                         : "You are ahead by about \(model.fmt(myML - theirML))")
                 }
@@ -228,9 +238,13 @@ struct DuoView: View {
             VStack(spacing: SipSpace.l) {
                 Button {
                     Task {
+                        guard SplashLimit.canSend(sentToday: p.splashesSentToday) else {
+                            splashNote = "You have sent \(SplashLimit.perDay.value) splashes today. Try tomorrow."
+                            return
+                        }
                         let ok = await model.duo.sendSplash(to: p)
                         if ok { sent += 1 }
-                        splashNote = ok ? "Splash sent." : "You have sent \(SplashLimit.perDay.value) splashes today. Try tomorrow."
+                        splashNote = ok ? "Splash sent. It shows when \(name) next opens Sip." : "The splash was not sent. Try again in a moment."
                     }
                 } label: {
                     Label("Send a splash", systemImage: "hand.wave.fill")
@@ -238,22 +252,23 @@ struct DuoView: View {
                 .buttonStyle(.sipPrimary)
                 .disabled(!online)
                 .accessibilityHint("A gentle tap to drink together")
-                if let splashNote { Text(splashNote).sipText(.footnote).foregroundStyle(SipColor.textOnSkySecondary).frame(maxWidth: .infinity) }
+                if let splashNote {
+                    Text(splashNote).sipText(.footnote).foregroundStyle(SipColor.textOnSkySecondary)
+                        .multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                }
                 NavigationLink(value: Route.challenges) {
                     DuoChallengeCard(title: featured.map { "This week: \($0.title.prefix(1).lowercased())\($0.title.dropFirst())" } ?? "Challenges",
                                      subtitle: featured.map { "\(model.fmtLong(model.challengeProgress($0))) of \(model.fmtLong($0.target)) together" } ?? "Resets Monday")
                 }
                 .buttonStyle(.plain)
-                Text("\(name) sees your percent and streak, never your drinks.")
+                Text(sharing ? "\(name) sees your name, percent and streak, never your drinks." : "Share with my duo is off in Settings, so \(name) gets nothing new from you.")
                     .sipText(.caption).foregroundStyle(SipColor.textOnSkySecondary)
                     .multilineTextAlignment(.center).frame(maxWidth: .infinity)
                 // Below the design's last line (D-52, D-95): Try again when offline, and Stop sharing.
                 if !online {
-                    Button("Try again") { Task { await model.duo.refresh() } }.buttonStyle(.sipSecondary)
+                    Button("Try again") { Task { await refresh() } }.buttonStyle(.sipSecondary)
                 }
-                Button("Stop sharing with \(name)", role: .destructive) { Task { await model.duo.remove(p) } }
-                    .sipText(.footnote).foregroundStyle(SipColor.dangerText).minTapTarget()
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                StopSharingButton(partner: p)
             }
             .padding(.top, 18)
         }
@@ -264,7 +279,7 @@ struct DuoView: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: SipSpace.xs) {
                 Text("Hydrate with someone").sipText(.pageTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
-                Text("Invite one friend. They see your percent and streak, never your drinks.")
+                Text("Invite one friend. They see your name, percent and streak, never your drinks.")
                     .sipText(.footnote).foregroundStyle(SipColor.textOnSkySecondary)
             }
             .padding(.bottom, SipSpace.s)
@@ -290,6 +305,35 @@ struct DuoView: View {
                 .buttonStyle(.sipPrimary)
                 .padding(.top, 44)
         }
+    }
+}
+
+/// Asks first, because a circle ends for everyone in it (13.2), and says so when it did not work.
+private struct StopSharingButton: View {
+    let partner: Partner
+    @Environment(AppModel.self) private var model
+    @State private var asking = false
+    @State private var failed = false
+
+    var body: some View {
+        let name = partner.snapshot.displayName
+        let staying = Set(model.duo.partners.ending(partner.circles).map(\.id))
+        let others = model.duo.partners.filter { $0.id != partner.id && !staying.contains($0.id) }.map(\.snapshot.displayName)
+        VStack(alignment: .leading, spacing: SipSpace.xs) {
+            Button("Stop sharing with \(name)", role: .destructive) { asking = true }
+                .sipText(.footnote).foregroundStyle(SipColor.dangerText).minTapTarget()
+                .confirmationDialog("Stop sharing with \(name)?", isPresented: $asking, titleVisibility: .visible) {
+                    Button("Stop sharing", role: .destructive) { Task { failed = await !model.duo.remove(partner) } }
+                } message: {
+                    Text((others.isEmpty ? "" : "You share one circle, so sharing with \(others.formatted(.list(type: .and))) ends too. ")
+                         + "Neither of you sees the other's percent and streak after this. To share again, send a new invite.")
+                }
+            if failed {
+                Text("That did not work. You are still sharing with \(name). Try again when you are online.")
+                    .sipText(.footnote).foregroundStyle(SipColor.textPrimary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -493,7 +537,7 @@ struct InviteView: View {
                 VStack(alignment: .leading, spacing: SipSpace.s) {
                     // S0603 breaks the title after "with"; the system would balance it as "Hydrate / with someone".
                     Text("Hydrate with\nsomeone").sipText(.pageTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
-                    Text("Friends see your percent and streak and can splash you a nudge. They never see what you drink.")
+                    Text("Friends see your name, percent and streak and can send you a splash. They never see what you drink.")
                         .sipText(.body).foregroundStyle(SipColor.textOnSkySecondary)
                 }
                 .padding(.bottom, 26)
@@ -506,7 +550,7 @@ struct InviteView: View {
                             Spacer()
                             Button("Copy") { UIPasteboard.general.string = invite.phrase }.sipText(.rowTitle).minTapTarget()
                         }
-                        Text("Expires \(model.relative(invite.expires)).").sipText(.micro).foregroundStyle(SipColor.textOnSkySecondary)
+                        Text("Your friend sees the same code when they open the link. Anyone with the link can join, so send it only to them.").sipText(.micro).foregroundStyle(SipColor.textOnSkySecondary)
                     }
                     .padding(.horizontal, 18).padding(.vertical, 14)
                     .background(SipColor.cardSoft, in: .rect(cornerRadius: SipRadius.listCard))
@@ -546,7 +590,9 @@ struct InviteView: View {
     private func make() async {
         error = nil
         do {
+            guard await model.finishEndingDuo() else { throw CKError(.networkFailure) }
             invite = try await model.duo.createInvite(inviter: model.profile.displayName.isEmpty ? "a friend" : model.profile.displayName)
+            await model.publishDuo()
         } catch {
             self.error = model.duo.accountIssue ?? "The invite could not be made. Check you are signed in to iCloud and online."
         }
@@ -813,14 +859,17 @@ struct SplashReceivedView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var taps = 0
+    @State private var notSent = false
     /// S0606's sheet top sits 380 pt above the bottom edge; the system floats it up and adds its own inset, so 362. It grows with the
     /// text, and accessibility sizes open it full height.
     @ScaledMetric(relativeTo: .body) private var sheetHeight: CGFloat = 362
 
     var body: some View {
-        let p = model.duo.partners.first
+        // Whoever splashed last; the first partner when nobody has.
+        let p = model.duo.partners.max { ($0.lastSplash ?? .distantPast) < ($1.lastSplash ?? .distantPast) }
         let name = p?.snapshot.displayName ?? "Your duo"
-        let ahead = max(0, (p?.snapshot.percent ?? 0) * model.goalML / 100 - model.countedToday)
+        let theirPercent = p?.snapshot.dayKey == model.todayKey ? p?.snapshot.percent ?? 0 : 0
+        let ahead = max(0, theirPercent * model.goalML / 100 - model.countedToday)
         ScrollView {
             VStack(spacing: 0) {
                 Text(String(name.prefix(1))).scaledFont(28, weight: .bold).foregroundStyle(.white)
@@ -829,16 +878,21 @@ struct SplashReceivedView: View {
                 Text("SPLASH").sipText(.goalLabel).tracking(0.6).foregroundStyle(SipColor.textSecondary).padding(.top, 14)
                 Text("\(name) splashed you").sipText(SipTextStyle(size: 26, weight: .bold, relativeTo: .title2)).foregroundStyle(SipColor.textPrimary).multilineTextAlignment(.center)
                     .padding(.top, 12)
-                Text(ahead > 0 ? "\(name) is \(model.fmt(ahead)) ahead. One glass now keeps your shared streak going."
-                               : "A glass now keeps your shared streak going.")
+                Text(ahead > 0 ? "\(name) is about \(model.fmt(ahead)) ahead. One glass now helps your shared streak."
+                               : "A glass now helps your shared streak.")
                     .sipText(.body).multilineTextAlignment(.center).foregroundStyle(SipColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 10)
                 Button("Log a glass back") { model.log(.water, volumeML: model.profile.glassML); dismiss() }.buttonStyle(.sipPrimary)
                     .padding(.top, 22)
                 if let p {
-                    Button("Splash back") { Task { _ = await model.duo.sendSplash(to: p); dismiss() } }.buttonStyle(.sipSecondary)
+                    Button("Splash back") { Task { if await model.duo.sendSplash(to: p) { dismiss() } else { notSent = true } } }.buttonStyle(.sipSecondary)
                         .padding(.top, SipSpace.m)
+                    if notSent {
+                        Text(SplashLimit.canSend(sentToday: p.splashesSentToday) ? "The splash was not sent. Try again in a moment."
+                             : "You have sent \(SplashLimit.perDay.value) splashes today. Try tomorrow.")
+                            .sipText(.footnote).foregroundStyle(SipColor.textSecondary).multilineTextAlignment(.center).padding(.top, SipSpace.s)
+                    }
                 }
             }
             .padding(.horizontal, SipSpace.margin)

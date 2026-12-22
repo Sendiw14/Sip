@@ -1,6 +1,7 @@
 import Foundation
 import OSLog
 import StoreKit
+import WidgetKit
 
 /// Sip Plus with StoreKit 2 (13.3). Prices always come from `Product.displayPrice`, never literals.
 @MainActor @Observable
@@ -82,6 +83,7 @@ final class StoreService {
         if active, !wasPlus { justUnlocked = true }
         SharedStore.hasPlus = active
         SharedStore.defaults.set(expiry, forKey: SharedStore.Keys.plusExpiry)
+        if active != wasPlus { WidgetCenter.shared.reloadAllTimelines() }
     }
 
     func purchase(_ product: Product) async {
