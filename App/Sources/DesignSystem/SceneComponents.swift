@@ -298,10 +298,17 @@ struct VolumeDial: View {
     @Binding var volume: Int
     var range: ClosedRange<Int> = 50...1500
     /// Points per 10 ml step.
-    private let spacing: CGFloat = 8
+    private static let spacing: CGFloat = 8
     @State private var dragStart: Int?
 
+    /// The 10 ml detent a drag of `translation` points from `start` rests on. Each new value is one selection tick.
+    static func detent(from start: Int, translation: CGFloat, in range: ClosedRange<Int>) -> Int {
+        let steps = Int((-translation / spacing).rounded())
+        return min(max(start + steps * 10, range.lowerBound), range.upperBound)
+    }
+
     var body: some View {
+        let spacing = Self.spacing
         GeometryReader { proxy in
             let mid = proxy.size.width / 2
             Canvas { context, size in
@@ -324,8 +331,7 @@ struct VolumeDial: View {
             .gesture(DragGesture(minimumDistance: 2).onChanged { g in
                 let start = dragStart ?? volume
                 dragStart = start
-                let steps = Int((-g.translation.width / spacing).rounded())
-                volume = min(max(start + steps * 10, range.lowerBound), range.upperBound)
+                volume = Self.detent(from: start, translation: g.translation.width, in: range)
             }.onEnded { _ in dragStart = nil })
         }
         .frame(height: 44)
