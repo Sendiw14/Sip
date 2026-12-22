@@ -155,6 +155,7 @@ struct RhythmView: View {
 
 struct ThirstForecastView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -166,10 +167,16 @@ struct ThirstForecastView: View {
                         Text("Your need, hour by hour").sipText(.footnote).foregroundStyle(SipColor.textSecondary)
                     }
                     if let f = model.forecast {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text(Units.number(f.goalML, model.unit)).sipText(.statHero).foregroundStyle(SipColor.textPrimary)
-                            Text(Units.suffix(model.unit)).sipText(.heroUnit).foregroundStyle(SipColor.textPrimary)
-                            Spacer(minLength: 0)
+                        // At accessibility sizes the change goes under the need, so the number stays whole.
+                        let need = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: SipSpace.s))
+                            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
+                        need {
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Text(Units.number(f.goalML, model.unit)).sipText(.statHero).foregroundStyle(SipColor.textPrimary)
+                                    .lineLimit(1).minimumScaleFactor(0.5)
+                                Text(Units.suffix(model.unit)).sipText(.heroUnit).foregroundStyle(SipColor.textPrimary)
+                            }
+                            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
                             if f.deltaML != 0 {
                                 Label("\(f.deltaML > 0 ? "+" : "−")\(abs(f.deltaML)) today", systemImage: "sun.max.fill")
                                     .sipText(.caption).foregroundStyle(SipColor.ink)
@@ -181,8 +188,8 @@ struct ThirstForecastView: View {
                         let first = f.hourlyML.first?.hour ?? 7, last = f.hourlyML.last?.hour ?? 22
                         // The warm band sits on the hottest hour (S0408), wherever the weather puts it.
                         let warm = min(max(Double(f.peakHour - first) / Double(max(last - first, 1)), 0.05), 0.95)
-                        // Every 5 hours and the last one, with room between the last two labels.
-                        let marks = stride(from: first, through: last - 3, by: 5) + [last]
+                        // Every 5 hours and the last one, with room between the last two labels; at accessibility sizes only the ends fit.
+                        let marks = typeSize.isAccessibilitySize ? [first, last] : stride(from: first, through: last - 3, by: 5) + [last]
                         Chart(f.hourlyML, id: \.hour) { h in
                             AreaMark(x: .value("Hour", h.hour), y: .value("ml", h.ml))
                                 .foregroundStyle(LinearGradient(stops: [.init(color: SipColor.accentWater.opacity(0.45), location: 0),
@@ -210,6 +217,8 @@ struct ThirstForecastView: View {
                             }
                         }
                         .frame(height: 180)
+                        // "Now" stands above the chart: at accessibility sizes it needs room under the row above.
+                        .padding(.top, typeSize.isAccessibilitySize ? SipSpace.xxl : 0)
                         .drawIn()
                         .accessibilityLabel("Hourly need peaking at \(clock(f.peakHour * 60))")
                         Text("What shaped it").sipText(.rowTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
@@ -338,9 +347,12 @@ struct EnergyCheckInView: View {
 /// 33 Your year (S0406): one number, one comparison, two stat cards and two buttons, underwater.
 struct YearInWaterView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let y = year
+        let stacked = typeSize.isAccessibilitySize
+        let stats = stacked ? AnyLayout(VStackLayout(spacing: SipSpace.s)) : AnyLayout(HStackLayout(spacing: SipSpace.s))
         ScrollView {
             VStack(alignment: .leading, spacing: SipSpace.m) {
                 Text("SIP \(String(y.year))").sipText(.goalLabel)
@@ -361,11 +373,12 @@ struct YearInWaterView: View {
                                      : "That's \(Int(y.bathtubs * 100)) percent of a bathtub, filled one sip at a time.")
                     .sipText(.body)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: SipSpace.s) {
+                stats {
                     GlassStat(title: "Best month", value: y.bestMonth.map { Calendar.current.monthSymbols[$0.month - 1] } ?? "–")
                     GlassStat(title: "Longest streak", value: "\(y.longestStreak) day\(y.longestStreak == 1 ? "" : "s")")
                 }
                 .padding(.top, SipSpace.s)
+                if stacked { buttons.padding(.vertical, SipSpace.l) }
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -373,16 +386,23 @@ struct YearInWaterView: View {
             .padding(.top, SipSpace.s)
         }
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: SipSpace.m) {
-                NavigationLink(value: Route.share(.year)) { Text("Share your year") }.buttonStyle(.sipOnScene)
-                NavigationLink(value: Route.yearReef) { Text("Your year in the reef") }.buttonStyle(.sipGlassDark)
+            // Pinned, they cover a third of the screen at accessibility sizes; there they end the page instead.
+            if !stacked {
+                buttons
+                    .padding(.horizontal, SipSpace.margin).padding(.bottom, 40)  // S0405, S0406: the buttons end 74 pt above the screen bottom
             }
-            .padding(.horizontal, SipSpace.margin).padding(.bottom, 40)  // S0405, S0406: the buttons end 74 pt above the screen bottom
         }
         .background { StoryBackdrop() }
         .glassBackBar(.dark)
         .environment(\.colorScheme, .dark)
         .accessibilityIdentifier("screen.33")
+    }
+
+    private var buttons: some View {
+        VStack(spacing: SipSpace.m) {
+            NavigationLink(value: Route.share(.year)) { Text("Share your year") }.buttonStyle(.sipOnScene)
+            NavigationLink(value: Route.yearReef) { Text("Your year in the reef") }.buttonStyle(.sipGlassDark)
+        }
     }
 
     private var year: YearReplay.Year {
@@ -400,6 +420,7 @@ struct YearInWaterView: View {
 /// 62 Year in the reef (S0407): the reef rebuilt for the chosen month fills the screen; the card scrubs months.
 struct YearInReefView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var month = 1
     /// Its own world: the replay shows the fish of the chosen month, not today's (TU3.06).
     @State private var world = ReefWorld.fromLaunchArguments()
@@ -409,35 +430,14 @@ struct YearInReefView: View {
         let upTo = y.months.prefix(month)
         let goalDays = upTo.reduce(0) { $0 + $1.goalDays }
         let name = Calendar.current.monthSymbols[month - 1]
-        VStack(alignment: .leading, spacing: SipSpace.s) {
-            Text("YOUR YEAR IN THE REEF").sipText(.goalLabel)
-            // S0407 breaks the title after "shell".
-            Text("From one shell\nto a lagoon").sipText(.pageTitle).accessibilityAddTraits(.isHeader)
-            Spacer(minLength: SipSpace.xl)
-            VStack(alignment: .leading, spacing: SipSpace.s) {
-                HStack {
-                    Text(name).sipText(.rowTitle)
-                    Spacer()
-                    Text("Drag to replay the year").sipText(.caption).foregroundStyle(SipColor.textSecondary)
-                }
-                MonthSlider(month: $month, name: name)
-                HStack(spacing: SipSpace.s) {
-                    stat("goal days", "\(goalDays)")
-                    stat("fish", "\(upTo.reduce(0) { $0 + $1.fish })")
-                    stat("pearls", "\(upTo.reduce(0) { $0 + $1.pearls })")
-                }
+        Group {
+            if typeSize.isAccessibilitySize {
+                FitOrScroll { page(name: name, goalDays: goalDays, fish: upTo.reduce(0) { $0 + $1.fish }, pearls: upTo.reduce(0) { $0 + $1.pearls }) }
+            } else {
+                page(name: name, goalDays: goalDays, fish: upTo.reduce(0) { $0 + $1.fish }, pearls: upTo.reduce(0) { $0 + $1.pearls })
+                    .ignoresSafeArea(.container, edges: .bottom)
             }
-            .foregroundStyle(SipColor.ink)
-            .padding(SipSpace.l)
-            .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
-            .environment(\.colorScheme, .light)
         }
-        .foregroundStyle(.white)
-        .padding(.horizontal, SipSpace.floatingMargin)
-        .padding(.top, SipSpace.s)
-        // S0407: the card sits low, over the sand, 26 pt from the bottom of the screen.
-        .padding(.bottom, 26)
-        .ignoresSafeArea(.container, edges: .bottom)
         .background {
             ZStack(alignment: .top) {
                 SceneView(camera: .garden, lighting: model.profile.reefTheme.sceneLighting, corals: min(goalDays / 5, 8))
@@ -454,6 +454,40 @@ struct YearInReefView: View {
         .glassBackBar(.dark)
         .onAppear { month = Int(model.todayKey.dropFirst(5).prefix(2)) ?? 12 }
         .accessibilityIdentifier("screen.62")
+    }
+
+    private func page(name: String, goalDays: Int, fish: Int, pearls: Int) -> some View {
+        let stacked = typeSize.isAccessibilitySize
+        let heading = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout())
+        let stats = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: SipSpace.s)) : AnyLayout(HStackLayout(spacing: SipSpace.s))
+        return VStack(alignment: .leading, spacing: SipSpace.s) {
+            Text("YOUR YEAR IN THE REEF").sipText(.goalLabel)
+            // S0407 breaks the title after "shell".
+            Text("From one shell\nto a lagoon").sipText(.pageTitle).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: SipSpace.xl)
+            VStack(alignment: .leading, spacing: SipSpace.s) {
+                heading {
+                    Text(name).sipText(.rowTitle)
+                    if !stacked { Spacer() }
+                    Text("Drag to replay the year").sipText(.caption).foregroundStyle(SipColor.textSecondary)
+                }
+                MonthSlider(month: $month, name: name)
+                stats {
+                    stat("goal days", "\(goalDays)")
+                    stat("fish", "\(fish)")
+                    stat("pearls", "\(pearls)")
+                }
+            }
+            .foregroundStyle(SipColor.ink)
+            .padding(SipSpace.l)
+            .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
+            .environment(\.colorScheme, .light)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, SipSpace.floatingMargin)
+        .padding(.top, SipSpace.s)
+        // S0407: the card sits low, over the sand, 26 pt from the bottom of the screen.
+        .padding(.bottom, 26)
     }
 
     private func stat(_ title: String, _ value: String) -> some View {
@@ -575,6 +609,7 @@ struct ShareCardView: View {
     private var card: some View {
         let s = Self.styles[style]
         let name = model.profile.displayName
+        // The card is a picture of a fixed size, so accessibility text sizes would push its words out of it.
         return ZStack {
             LinearGradient(colors: s.bg.map { Color(hex: $0) }, startPoint: .top, endPoint: .bottom)
             reefArt
@@ -603,5 +638,6 @@ struct ShareCardView: View {
             .padding(.horizontal, SipSpace.l).padding(.top, 18).padding(.bottom, SipSpace.l)
             .foregroundStyle(s.fg)
         }
+        .transformEnvironment(\.dynamicTypeSize) { if $0.isAccessibilitySize { $0 = .large } }
     }
 }

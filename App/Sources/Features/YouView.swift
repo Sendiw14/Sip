@@ -209,6 +209,7 @@ struct GoalBodyView: View {
     var body: some View {
         let profile = model.profile
         Form {
+            ListTitle("Goal and body")
             Section {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(Units.number(model.goalML, model.unit)).sipText(SipTextStyle(size: 52, weight: .heavy, relativeTo: .largeTitle)).monospacedDigit()
@@ -264,7 +265,7 @@ struct GoalBodyView: View {
             }
         }
         .navigationTitle("Goal and body")
-        .plainList()
+        .plainList(titleInPage: true)
         .settingList()
         .sheet(isPresented: $settingOwn) { OwnGoalSheet() }
         .accessibilityIdentifier("screen.52")
@@ -342,6 +343,7 @@ struct GoalExplainerView: View {
     var body: some View {
         let doctor = model.profile.doctorLimitML
         List {
+            ListTitle("How your goal works")
             Section {
                 ForEach(model.goal.lines, id: \.self) { line in
                     let row = Self.row(line)
@@ -378,7 +380,7 @@ struct GoalExplainerView: View {
             }
         }
         .navigationTitle("How your goal works")
-        .plainList()
+        .plainList(titleInPage: true)
         .settingList()
         .accessibilityIdentifier("screen.70")
     }
@@ -413,6 +415,7 @@ struct DrinkFactorsView: View {
 
     var body: some View {
         List {
+            ListTitle("How drinks count")
             Section {
                 ForEach(model.profile.presets.filter { p in DrinkPreset.defaults.contains { $0.id == p.id } }) { preset in
                     NavigationLink(value: Route.editPreset(preset.id)) {
@@ -435,7 +438,7 @@ struct DrinkFactorsView: View {
             }
         }
         .navigationTitle("How drinks count")
-        .plainList()
+        .plainList(titleInPage: true)
         .accessibilityIdentifier("screen.71")
     }
 }
@@ -532,21 +535,25 @@ struct TimeRow: View {
     let minutes: Int
     let set: (Int) -> Void
     @State private var open = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         var calendar = Calendar.current
         calendar.timeZone = model.timeZone
         let base = calendar.startOfDay(for: model.now)
         let date = base.addingTimeInterval(Double(minutes) * 60)
+        // Beside its title the time breaks inside "AM" at accessibility sizes.
+        let stacked = typeSize.isAccessibilitySize
+        let row = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
         return VStack(spacing: 0) {
             Button { withAnimation(SipMotion.tap) { open.toggle() } } label: {
-                HStack {
+                row {
                     SettingLabel(title: title)
-                    Spacer(minLength: SipSpace.s)
+                    if !stacked { Spacer(minLength: SipSpace.s) }
                     Text(date.formatted(date: .omitted, time: .shortened)).font(.settingValue)
                         .foregroundStyle(open ? SipColor.link : SipColor.textSecondary)
                 }
-                .frame(minHeight: 26)
+                .frame(maxWidth: .infinity, minHeight: 26, alignment: .leading)
                 .rowTapArea()
             }
             .buttonStyle(.plain)
