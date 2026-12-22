@@ -35,6 +35,20 @@ final class WatchLinkTests: XCTestCase {
         XCTAssertEqual(WatchLink.Transfer(WatchLink.encode(entry))?.deleted, false)
     }
 
+    /// 77 asks only about drinks this iPhone has never seen: not one it has, one removed here, or an old one.
+    func testOnlyUnknownWatchDrinksAreAskedAbout() throws {
+        let container = try ModelContainer(for: Schema(SipSchema.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        func drink(_ daysAgo: Double = 0) -> DrinkEntry {
+            DrinkEntry(kind: .water, volumeML: 250, loggedAt: .now.addingTimeInterval(-daysAgo * 86_400), timeZone: .current, dayStartMinutes: 0)
+        }
+        let known = drink(), removed = drink(), lost = drink(), old = drink(3)
+        WatchLink.merge(known, in: context)
+        WatchLink.merge(removed, deleted: true, in: context)
+        let list = [known, removed, lost, old].compactMap { WatchLink.Transfer(WatchLink.encode($0)) }
+        XCTAssertEqual(WatchLink.unknown(list, in: context).map(\.id), [lost.id])
+    }
+
     func testTransferRejectsBadPayloads() {
         let good = WatchLink.encode(DrinkEntry(kind: .water, volumeML: 250, loggedAt: .now, timeZone: .current, dayStartMinutes: 0))
         XCTAssertNotNil(WatchLink.Transfer(good))

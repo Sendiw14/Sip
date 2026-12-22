@@ -582,6 +582,10 @@ private struct ScenePageLayout: Layout {
         // The top of what stands under the hero: the cards, then the toast or the hint on them.
         let cardsTop = middleBelow && middleHeight > 0 ? belowBottom - middleHeight - 12 : belowBottom
         let toastBelow = cardsTop - toastHeight >= belowTop
+        // Under quick add it must end above the tab bar, which takes 83 pt. On a short screen with large text it does not
+        // fit there either, and stands on the next-sip card for its 10 seconds.
+        let underQuickAdd = bottomTop + bottomHeight + 4
+        let toastFallback = underQuickAdd + toastHeight <= bounds.height - 83 ? underQuickAdd : belowBottom - toastHeight
         for v in subviews {
             switch v[Slot.self] {
             case .header: put(v, 62 * k)
@@ -600,7 +604,7 @@ private struct ScenePageLayout: Layout {
                 }
             case .toast:
                 // No room between the hero and the cards at some water levels: then under quick add, where the hint stood.
-                put(v, toastBelow ? cardsTop - toastHeight : bottomTop + bottomHeight + 4)
+                put(v, toastBelow ? cardsTop - toastHeight : toastFallback)
             case .hint:
                 // S0202 draws it just above the cards; S0201, with the cards up top, under quick add.
                 let h = height(v)

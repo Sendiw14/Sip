@@ -18,12 +18,16 @@ run() { "$@" >> "$log" 2>&1 || { echo "FAILED: $*  (see $log)"; tail -30 "$log";
 
 step "xcodegen"; run xcodegen generate
 step "SipCore swift test"; (cd Packages/SipCore && swift test) >> "$log" 2>&1 || { echo "FAILED: SipCore tests (see $log)"; exit 1; }
+if [[ "$mode" == "full" ]]; then
+    # Allows Health on the simulator first; without it the tests that write to the real Health store are skipped.
+    step "Health access"; run xcodebuild test -scheme Sip -destination "id=$SIM" -derivedDataPath $DD -only-testing:SipUITests/HealthAccessTests
+fi
 step "SipTests"; run xcodebuild test -scheme Sip -destination "id=$SIM" -derivedDataPath $DD -only-testing:SipTests
 
 if [[ "$mode" == "full" ]]; then
     step "SipWatch build"; run xcodebuild build -scheme SipWatch -destination 'generic/platform=watchOS Simulator' -derivedDataPath $DD
     step "SipUITests"; run xcodebuild test -scheme Sip -destination "id=$SIM" -derivedDataPath $DD -only-testing:SipUITests \
-        -skip-testing:SipUITests/AccessibilityAuditTests -skip-testing:SipUITests/TextBoxExportTests
+        -skip-testing:SipUITests/AccessibilityAuditTests -skip-testing:SipUITests/TextBoxExportTests -skip-testing:SipUITests/HealthAccessTests
     # The audit suite fails on main too (a known backlog, D-35): it gates as a ratchet on the issue count.
     step "accessibility audit (ratchet)"
     audit=build/verify-audit.log

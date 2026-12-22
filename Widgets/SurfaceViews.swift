@@ -108,7 +108,9 @@ struct MediumSurface: View {
                         .position(x: g.size.width * 0.78, y: g.size.height * 0.24)
                 }
                 VStack(alignment: .leading, spacing: 0) {
+                    // Capped: on the smallest widget a larger line pushes the number into the wave.
                     Text("Today").font(.caption.weight(.semibold)).foregroundStyle(style.accented ? .secondary : ink.opacity(0.72))
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text(Units.number(s.countedML, s.unit))
                             .font(.system(size: 36, weight: .heavy, design: .rounded))
@@ -168,7 +170,8 @@ struct StandBySurface: View {
                     }
                     HStack(alignment: .top) {
                         Text(Units.number(s.countedML, s.unit))
-                            .font(.system(size: 64, weight: .heavy, design: .rounded)).minimumScaleFactor(0.5).lineLimit(1)
+                            .font(.system(size: 64, weight: .heavy, design: .rounded)).minimumScaleFactor(0.3).lineLimit(1)
+                            .layoutPriority(1)
                             .contentTransition(.numericText(value: Double(s.countedML))).privacySensitive()
                         Spacer()
                         if let next = s.nextSipText {

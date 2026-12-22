@@ -29,6 +29,10 @@ enum SharedStore {
     /// The context Watch transfers are merged into; set by whichever app process owns the store.
     @MainActor static var linkContext: ModelContext?
 
+    /// Writes the ledger's changes to Apple Health. Set by the app, the only process with Health access; a drink added in
+    /// another process goes in when the app next runs.
+    @MainActor static var syncHealth: (() async -> Void)?
+
     static var storeURL: URL {
         let base = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)
             ?? URL.applicationSupportDirectory
@@ -62,6 +66,7 @@ enum SharedStore {
         static let hasPlus = "hasPlus"
         static let plusExpiry = "plusExpiry"
         static let pendingRoute = "pendingRoute"
+        static let healthSyncedThrough = "healthSyncedThrough"
         static let nudgesSentDay = "nudgesSentDay"
         static let nudgesSentCount = "nudgesSentCount"
     }

@@ -17,6 +17,7 @@ final class AccessibilityAuditTests: XCTestCase {
         app = XCUIApplication()
         // Scenes held at one time, so text over a moving reef is measured on the same frame every run (D-57).
         app.launchArguments = ["-SipFixture", fixture, "-SipPlus", plus ? "YES" : "NO", "-SipSceneTime", "4"]
+        if let measureSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", measureSize] }
         if let clock { app.launchArguments += ["-SipClock", clock] }
         if offline { app.launchArguments += ["-SipOffline", "YES"] }
         if let open { app.launchArguments += ["-SipOpen", open] }
@@ -25,7 +26,19 @@ final class AccessibilityAuditTests: XCTestCase {
         sleep(3)
     }
 
+    /// To check flagged lines by measuring them (gate-D.md): TEST_RUNNER_MEASURE_DIR=<folder> saves the pixels of every
+    /// contrast flag there; with TEST_RUNNER_MEASURE_SIZE=<content size> each screen instead lists its text heights at that size.
+    private let measureDir = ProcessInfo.processInfo.environment["MEASURE_DIR"]
+    private let measureSize = ProcessInfo.processInfo.environment["MEASURE_SIZE"]
+
     private func audit(_ screen: String, sheet: Bool = false) {
+        if measureSize != nil {
+            if sheet { expandSheet() }
+            for text in app.staticTexts.allElementsBoundByIndex.map({ ($0.label, $0.frame) }) {
+                print("SIZE|\(screen)|\(text.0)|\(text.1.width)x\(text.1.height)")
+            }
+            return
+        }
         do {
             let tabBar = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame : .null
             let navButtons = Set(app.navigationBars.buttons.allElementsBoundByIndex.map(\.frame.debugDescription))
@@ -45,6 +58,10 @@ final class AccessibilityAuditTests: XCTestCase {
                 if issue.auditType == .contrast, frame.intersects(tabBar) || navButtons.contains(frame.debugDescription) { return true }
                 let label = issue.element?.label ?? "-"
                 let type = Self.name(issue.auditType)
+                if issue.auditType == .contrast, let dir = self.measureDir, let element = issue.element, element.isHittable || element.exists {
+                    let file = "\(screen)|\(label)".replacingOccurrences(of: "/", with: "-").prefix(90) + ".png"
+                    try? element.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appending(path: String(file)))
+                }
                 self.issues.append("AUDIT|\(screen)|\(type)|\(label)|\(issue.compactDescription)|\(frame.isNull || frame.isInfinite ? "no frame" : "\(Int(frame.minX)),\(Int(frame.minY)),\(Int(frame.width))x\(Int(frame.height))")")
                 return true
             }
@@ -172,7 +189,7 @@ final class AccessibilityAuditTests: XCTestCase {
     }
 
     func testMoments() {
-        for moment in ["log", "askSip", "forecast", "paywall", "splash", "streak", "recap", "energy", "connectHealth",
+        for moment in ["log", "askSip", "forecast", "paywall", "splash", "streak", "recap", "energy", "connectHealth", "watchDiffers",
                        "pour", "scan", "camera", "run", "plusWelcome"] {
             launch(open: moment)
             audit("moment \(moment)", sheet: ["log", "askSip", "splash", "streak", "energy", "connectHealth"].contains(moment))

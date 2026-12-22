@@ -13,6 +13,10 @@ final class WatchLink: NSObject, WCSessionDelegate {
     private(set) var phoneCountedML: Int?
     private(set) var phoneDayKey: String?
     var onReceive: (() -> Void)?
+    var onActivate: (() -> Void)?
+    /// Phone: the drinks the Watch says it still holds and has finished sending. A drink here that this phone has never
+    /// seen was lost on the way, or was deleted here along with everything else; only the person knows which (77).
+    var onWatchList: (([Transfer]) -> Void)?
 
     func activate() {
         guard WCSession.isSupported() else { return }
@@ -49,6 +53,31 @@ final class WatchLink: NSObject, WCSessionDelegate {
         guard WCSession.default.isWatchAppInstalled else { return }
         #endif
         try? WCSession.default.updateApplicationContext(["goalML": goalML, "countedML": countedML, "dayKey": dayKey])
+    }
+
+    #if os(watchOS)
+    /// Watch: tell the phone which of today's drinks are here. One still on its way is left out, so it is not asked about.
+    func sendList(_ entries: [DrinkEntry]) {
+        guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
+        let onTheWay = Set((WCSession.default.outstandingUserInfoTransfers.map(\.userInfo) + Self.waiting).compactMap { $0["id"] as? String })
+        let settled = entries.filter { !onTheWay.contains($0.id.uuidString) }.map { Self.encode($0) }
+        try? WCSession.default.updateApplicationContext(["drinks": settled])
+    }
+
+    nonisolated func session(_ session: WCSession, didFinish userInfoTransfer: WCSessionUserInfoTransfer, error: Error?) {
+        Task { @MainActor in onReceive?() }
+    }
+    #endif
+
+    /// The Watch's drinks from today or yesterday that this phone has no record of, not even a removed one.
+    static func unknown(_ list: [Transfer], in context: ModelContext, now: Date = .now) -> [DrinkEntry] {
+        let dayStart = LedgerService.profile(in: context).dayStartMinutes
+        let yesterday = DayBucketing.key(DayBucketing.dayKey(for: now, timeZone: .current, dayStartMinutes: dayStart), addingDays: -1)
+        return list.map { $0.entry(dayStartMinutes: dayStart) }.filter { entry in
+            let id = entry.id
+            let known = try? context.fetchCount(FetchDescriptor<DrinkEntryRecord>(predicate: #Predicate { $0.id == id }))
+            return known == 0 && entry.dayKey >= yesterday
+        }
     }
 
     /// Inserts a drink from the other device unless its id is already stored, or removes it. A removal that arrives
@@ -105,7 +134,11 @@ final class WatchLink: NSObject, WCSessionDelegate {
             let payloads = Self.waiting
             Self.waiting = []
             payloads.forEach(transfer)
+            onActivate?()
         }
+        #if os(iOS)
+        receiveList(session.receivedApplicationContext)
+        #endif
     }
 
     #if os(iOS)
@@ -130,6 +163,15 @@ final class WatchLink: NSObject, WCSessionDelegate {
         }
     }
 
+    #if os(iOS)
+    private nonisolated func receiveList(_ context: [String: Any]) {
+        guard let drinks = context["drinks"] as? [[String: Any]] else { return }
+        let list = drinks.compactMap(Transfer.init)
+        Task { @MainActor in onWatchList?(list) }
+    }
+
+    nonisolated func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) { receiveList(context) }
+    #else
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {
         let goal = context["goalML"] as? Int, counted = context["countedML"] as? Int, day = context["dayKey"] as? String
         Task { @MainActor in
@@ -139,4 +181,5 @@ final class WatchLink: NSObject, WCSessionDelegate {
             onReceive?()
         }
     }
+    #endif
 }

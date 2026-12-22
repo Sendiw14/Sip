@@ -38,14 +38,11 @@ struct DayDetailView: View {
             }
             .padding(.horizontal, SipSpace.margin)
             .padding(.bottom, SipSpace.xl)
+            if typeSize.isAccessibilitySize { addButton }
         }
-        // S0403: Add a drink sits at the foot of the screen, under the list.
-        .safeAreaInset(edge: .bottom) {
-            if dayKey == model.todayKey {
-                Button("Add a drink") { model.moment = .log }.buttonStyle(.sipPrimary)
-                    .padding(.horizontal, SipSpace.margin).padding(.bottom, SipSpace.s)
-            }
-        }
+        // S0403: Add a drink sits at the foot of the screen, under the list. At accessibility sizes it would cover the
+        // list there, so it follows the last drink.
+        .safeAreaInset(edge: .bottom) { if !typeSize.isAccessibilitySize { addButton } }
         .scrollEdgeEffectStyle(.soft, for: .bottom)
         .background { PlainBackdrop() }
         .navigationTitle("")
@@ -57,6 +54,13 @@ struct DayDetailView: View {
         }
         .sheet(item: $editing) { EditEntrySheet(entry: $0) }
         .accessibilityIdentifier("screen.18")
+    }
+
+    @ViewBuilder private var addButton: some View {
+        if dayKey == model.todayKey {
+            Button("Add a drink") { model.moment = .log }.buttonStyle(.sipPrimary)
+                .padding(.horizontal, SipSpace.margin).padding(.bottom, SipSpace.s)
+        }
     }
 
     /// S0403: the counted total stepping up through the day in soft steps, the goal as a dashed line at the

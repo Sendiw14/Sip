@@ -41,7 +41,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         model.nudges.registerCategories()
         model.store.start()
         SharedStore.linkContext = model.context
-        WatchLink.shared.onReceive = { [model] in model.watchChangedLedger() }
+        SharedStore.syncHealth = { [model] in await model.syncHealth() }
+        WatchLink.shared.onReceive = { [model] in model.ledgerChangedOutside() }
+        WatchLink.shared.onWatchList = { [model] in model.watchListed($0) }
         WatchLink.shared.activate()
         SipShortcuts.updateAppShortcutParameters()
         return true

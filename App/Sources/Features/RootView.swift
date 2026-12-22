@@ -55,6 +55,8 @@ struct RootView: View {
             if scenePhase == .active {
                 model.tick()
                 model.reloadFromStore()
+                Task { await model.syncHealth() }
+                model.askAboutWatch()
                 model.replanNudges()
                 Task { await model.refreshServices() }
             }

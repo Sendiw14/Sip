@@ -26,6 +26,7 @@ extension SharedStore {
         WidgetCenter.shared.reloadAllTimelines()
         NotificationCenter.default.post(name: .sipLedgerChanged, object: nil)
         await SipActivityController.update(LedgerService.snapshot(in: shared.mainContext))
+        await syncHealth?()
     }
 }
 

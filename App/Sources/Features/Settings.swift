@@ -663,37 +663,53 @@ struct ConnectHealthView: View {
     }
 }
 
-/// 77 Watch and iPhone differ: shown only when automatic merge cannot decide.
-/// Merge is a union by entry id, so this lists drinks present on one device only.
+/// 77 Watch and iPhone differ: shown only when automatic merge cannot decide. The Watch holds these drinks and this iPhone
+/// has never seen them: they were lost on the way, or everything was deleted here.
 struct LedgerConflictSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    let onlyOnWatch: [DrinkEntry]
+    @State private var checking = false
+    @State private var leftOut: Set<UUID> = []
 
     var body: some View {
         NavigationStack {
             List {
+                ListTitle("Watch and iPhone differ")
                 Section {
-                    ForEach(onlyOnWatch) { EntryRow(entry: $0) }
+                    ForEach(model.onlyOnWatch) { entry in
+                        if checking {
+                            SettingToggle("\(entry.kind.displayName), \(model.fmt(entry.volumeML))", symbol: entry.kind.symbolName,
+                                          subtitle: entry.loggedAt.formatted(date: .omitted, time: .shortened),
+                                          isOn: Binding(get: { !leftOut.contains(entry.id) },
+                                                        set: { if $0 { leftOut.remove(entry.id) } else { leftOut.insert(entry.id) } }))
+                        } else {
+                            EntryRow(entry: entry).accessibilityHint("")
+                        }
+                    }
                 } header: {
                     ListNote("On your Watch, not on this iPhone", header: true)
                 } footer: {
-                    ListNote("Adding them never counts a drink twice: each drink has its own id.")
+                    ListNote(checking ? "Drinks you turn off are not added, and Sip does not ask about them again."
+                             : "Adding them never counts a drink twice: each drink has its own id.")
                 }
                 Section {
-                    Button("Add it to iPhone") {
-                        // By id: logging it again would make a new id and count the drink twice when the original lands.
-                        for e in onlyOnWatch { WatchLink.merge(e, in: model.context) }
-                        model.watchChangedLedger()
-                        dismiss()
+                    if checking {
+                        Button("Save") { settle(adding: model.onlyOnWatch.map(\.id).filter { !leftOut.contains($0) }) }
+                    } else {
+                        Button(model.onlyOnWatch.count == 1 ? "Add it to iPhone" : "Add them to iPhone") { settle(adding: model.onlyOnWatch.map(\.id)) }
+                        Button("Check each drink") { checking = true }
                     }
-                    Button("Check each drink") { dismiss() }
                 }
             }
             .navigationTitle("Watch and iPhone differ")
-            .plainList()
+            .plainList(titleInPage: true)
         }
         .accessibilityIdentifier("screen.77")
+    }
+
+    private func settle(adding ids: [UUID]) {
+        model.settleWatch(adding: Set(ids))
+        dismiss()
     }
 }
 
