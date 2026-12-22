@@ -15,7 +15,7 @@ Each screen has a note in `fidelity/<id>.md`, written by comparing the light Gal
 - **Match (1):** S0203.
 - **Accepted deviation (68):** every other id. "Accepted" is the builder's judgement under U-13, not the owner's. Each note names its DD or D id.
 - **Largest remaining differences from the pack, for the owner to look at first:**
-  - S0304, S0305, S0306 and S0409 were kept as built (D-54): the camera screens show a fallback on the simulator, and Ask Sip and Energy open at full height.
+  - S0304, S0305, S0306 and S0409 follow the pack since U7d (D-115, D-120, D-121). On the simulator the two camera screens show no real picture.
   - S0601 to S0607, S0702 and S0706 to S0712 carry extra rows or real values the pack does not draw (D-101 to D-103).
   - Glass cards are more opaque than the pack, for text contrast.
 - The notes are a model's judgement by eye. Most positions were not measured.
@@ -49,7 +49,7 @@ D-33 (Today seabed mapping), D-45 (ghost sharpening), D-61 (the dark values of t
 
 From U7c, the ones that change behaviour: D-79 with D-105 (undo toast), D-86 (weekly recap and forecast open as full-screen covers), D-90 (the Reef swim hint shows on every swim), D-100 (the own-goal ring moved to a sheet), D-106 (heat is claimed only when it raised the goal).
 
-Also D-31 to D-111 as a whole. They were taken under U-13 after Gate A and none is approved yet (`DECISIONS.md` header).
+Also D-31 to D-121 as a whole. They were taken under U-13 after Gate A and none is approved yet (`DECISIONS.md` header).
 
 ## Sample values in force
 
@@ -107,7 +107,7 @@ Mint Wrasse, Coral Puff, Night Tetra, Sea Glass, Reef Ray, Lantern Fish, Amber G
 
 ## Owner steps in order
 
-1. Read this report, then approve or change D-31 to D-111, the derived rules above first.
+1. Read this report, then approve or change D-31 to D-121, the derived rules above first.
 2. **Gate B:** install from Xcode and try Today on the phone. The list is in `OWNER_TODO.md`; add the U4 and U6 items to the same session.
 3. **Gate C:** walk the Gallery in light and dark (`OWNER_TODO.md`, "Gate C").
 4. Decide on the fallback species art.

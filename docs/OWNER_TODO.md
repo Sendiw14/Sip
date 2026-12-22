@@ -9,7 +9,7 @@ Device checks and decisions only the owner can make (upgrade prompt section 15).
 | Any time | Decide the art for the ten fallback species and the found Sea Turtle (list below; the prompt says eleven, the reef engine has ten without art): have them drawn in the Sip 2.0 style and delivered as SVG sets in the format of Appendix B, or ship with the fallback. A new set needs a manifest entry and `python3 -I scripts/import_art.py`, no code change. | Open |
 | Gate B | Look at the derived dawn and dusk sky and the two derived reef themes in the Gallery: launch with `-SipFixture figmaDay -SipGallery lightings` and `-SipGallery themes`. | Open (shown from U1) |
 | Gate C | Walk the Gallery in light and dark and approve the derived rules (section "Gate C" below). | Open |
-| Gate D | Read `docs/evidence/sip2/gate-D.md`; approve or change D-31 to D-111, including the accepted differences on 68 of the 69 screens; decide the placeholder privacy URL. | Open |
+| Gate D | Read `docs/evidence/sip2/gate-D.md`; approve or change D-31 to D-121, including the accepted differences on 68 of the 69 screens; decide the placeholder privacy URL. | Open |
 | Gate B | Install the build on a phone and try the list in "Gate B: try Today on your phone" below. | Open: no sign-off recorded; U3 to U7 went ahead on "keep going" |
 | Before release | A dietitian or doctor reviews the drink factors, goal constants and the too-much-water limit. Set real prices and any trial in App Store Connect. Measure frame pacing, memory and energy with Instruments on a phone. Test widgets and the Live Activity on a locked phone. | Open |
 

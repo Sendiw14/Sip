@@ -127,6 +127,8 @@ enum Gallery {
     static var opensDeleteSheet: Bool { fixtureID == "S0903" }
     /// S0303: the drawn tilt state (620 ml, tipped), since the Simulator has no motion data.
     static var pourStill: Bool { fixtureID == "S0303" }
+    /// S0306: the drawn line, typed in the field but not sent.
+    static var askLine: String { fixtureID == "S0306" ? "a coffee and two glasses of water" : "" }
     /// S0307: the drawn run, 24:10 in.
     static var runElapsed: TimeInterval { fixtureID == "S0307" ? 24 * 60 + 10 : 0 }
     /// S0106 draws the signed-in state; the simulator is not signed in to iCloud, so the Gallery says it is.
