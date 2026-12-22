@@ -346,13 +346,9 @@ struct YearInWaterView: View {
                 Text("SIP \(String(y.year))").sipText(.goalLabel)
                 Text("This year you drank").sipText(.rowTitle)
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    // Follows the unit setting (4.4): "69 litres" as S0406 draws it from 10 litres up, else "2,333 oz",
-                    // "292.3 cups", "4.2 L".
-                    let total = model.unit == .ml && y.totalML >= 10_000
-                        ? ["\(Int((Double(y.totalML) / 1_000).rounded()))", "litres"]
-                        : model.fmtLong(y.totalML).split(separator: " ", maxSplits: 1).map(String.init)
-                    Text(total.first ?? "").sipText(.yearHero).lineLimit(1).minimumScaleFactor(0.4)
-                    Text(total.count > 1 ? total[1] : "").sipText(.heroUnit)
+                    let total = Units.yearTotal(y.totalML, model.unit)
+                    Text(total.number).sipText(.yearHero).lineLimit(1).minimumScaleFactor(0.4)
+                    Text(total.word).sipText(.heroUnit)
                 }
                 // The 150 pt line box carries a tall ascent; S0406 sets the number close to the lines around it.
                 .padding(.vertical, -20)
@@ -588,9 +584,11 @@ struct ShareCardView: View {
                         .padding(.top, 12)
                     Text("day streak").font(.title2.weight(.semibold))
                 case .year:
-                    Text("\(model.totalCountedML / 1_000)").scaledFont(96, weight: .heavy, design: .rounded)
+                    let total = Units.yearTotal(model.totalCountedML, model.unit)
+                    Text(total.number).scaledFont(96, weight: .heavy, design: .rounded)
+                        .lineLimit(1).minimumScaleFactor(0.4)
                         .padding(.top, 24)
-                    Text("litres this year").font(.title2.weight(.semibold))
+                    Text("\(total.word) this year").font(.title2.weight(.semibold))
                 case .reefdex:
                     Text("\(model.reef.foundIDs.count)/\(ReefCatalog.species.count)").scaledFont(80, weight: .heavy, design: .rounded)
                         .padding(.top, 32)
