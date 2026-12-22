@@ -23,6 +23,26 @@ final class TodayFlowTests: XCTestCase {
         XCTAssertNil(m.celebration, "later logs that day only update the number")
     }
 
+    /// Starting a run stored its time for good, and "Before your run" then showed every day.
+    func testRunIsOverOnceStarted() {
+        let m = model()
+        m.updateProfile { $0.runAt = m.now.addingTimeInterval(3_600) }
+        XCTAssertNotNil(m.preRun, "still ahead today")
+        m.updateProfile { $0.runAt = m.now }
+        XCTAssertNil(m.preRun, "started")
+        m.updateProfile { $0.runAt = m.now.addingTimeInterval(86_400) }
+        XCTAssertNil(m.preRun, "not today")
+    }
+
+    /// The delete sheet offers the export first, so it has to hold everything the person entered.
+    func testExportHasDrinksAndCheckIns() throws {
+        let m = model()
+        _ = m.log(.water, volumeML: 250)
+        let files = m.exportCSV()
+        XCTAssertEqual(files.count, 2)
+        for file in files { XCTAssertFalse(try String(contentsOf: file, encoding: .utf8).isEmpty) }
+    }
+
     func testLogLatency() {
         let m = model()
         let start = ContinuousClock.now

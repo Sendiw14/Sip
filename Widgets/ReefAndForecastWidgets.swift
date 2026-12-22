@@ -89,7 +89,7 @@ struct ForecastWidgetView: View {
                 Text("Weather").font(.caption2).foregroundStyle(SipColor.textSecondary)
             }
         } else {
-            Text("Turn on weather in Sip to see your forecast.").font(.callout)
+            Text("Open Sip to see today's forecast.").font(.callout)
         }
     }
 }

@@ -23,8 +23,9 @@ struct LedgerProvider: TimelineProvider {
             let entry = Self.current()
             var calendar = Calendar.current
             calendar.timeZone = .current
-            let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: .now)) ?? .now.addingTimeInterval(3_600)
-            let nextDayStart = tomorrow.addingTimeInterval(4 * 3_600)
+            let dayStart = LedgerService.profile(in: SharedStore.shared.mainContext).dayStartMinutes
+            let nextDayStart = calendar.nextDate(after: .now, matching: DateComponents(hour: dayStart / 60, minute: dayStart % 60),
+                                                 matchingPolicy: .nextTime) ?? .now.addingTimeInterval(3_600)
             // Refresh at the next nudge so "Next sip" stays honest, else at the next day start.
             let nextNudge = entry.snapshot.nextNudge.map { calendar.startOfDay(for: .now).addingTimeInterval(Double($0.minuteOfDay) * 60 + 60) }
             completion(Timeline(entries: [entry], policy: .after(min(nextNudge ?? nextDayStart, nextDayStart))))
@@ -35,8 +36,9 @@ struct LedgerProvider: TimelineProvider {
         let snapshot = LedgerService.snapshot(in: SharedStore.shared.mainContext)
         let profile = LedgerService.profile(in: SharedStore.shared.mainContext)
         // Forecast widgets use cached weather only; the app fetches at most once an hour (11.7).
-        let weather = SharedStore.defaults.data(forKey: "weatherCache").flatMap { try? JSONDecoder().decode(WeatherSnapshot.self, from: $0) }
-        let forecast = weather.map { ForecastEngine.forecast(input: profile.goalInput, weather: $0) }
+        let today = DayBucketing.dayKey(for: .now, timeZone: .current, dayStartMinutes: profile.dayStartMinutes)
+        let weather = profile.weatherOn ? SharedStore.cachedWeather(on: today) : nil
+        let forecast = weather.map { ForecastEngine.forecast(input: LedgerService.goalInput(profile, dayKey: today), weather: $0) }
         return LedgerEntry(date: .now, snapshot: snapshot, forecast: forecast)
     }
 }

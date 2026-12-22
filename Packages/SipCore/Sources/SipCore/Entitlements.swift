@@ -35,19 +35,17 @@ public enum PrivacyInventory {
     }
 
     public static let healthWrites = ["Water"]
-    public static let healthReads = ["Workouts", "Body weight"]
-    public static let healthReadsOptIn = ["Sleep"]
+    public static let healthReads = ["Body weight"]
 
-    public static func healthTypes(sleepOn: Bool) -> [(name: String, access: String)] {
-        [("Water", "Read and write"), ("Workouts", "Read"), ("Body weight", "Read")]
-            + (sleepOn ? [("Sleep", "Read")] : [])
+    public static func healthTypes() -> [(name: String, access: String)] {
+        [("Water", "Read and write"), ("Body weight", "Read")]
     }
 
     public static func facts(iCloudSync: Bool, shareWithDuo: Bool) -> [Fact] {
         [
-            Fact(title: "Lives on your iPhone", detail: iCloudSync ? "And in your private iCloud, which only you can read." : "Nothing leaves this phone. iCloud sync is off.", symbol: "iphone"),
+            Fact(title: "Lives on your iPhone", detail: iCloudSync ? "And in your private iCloud, which only you can read." : "Your drinks stay on this phone. iCloud sync is off.", symbol: "iphone"),
             Fact(title: "Apple Health", detail: "Writes \(healthWrites.joined(separator: ", ").lowercased()). Reads \(healthReads.joined(separator: " and ").lowercased()) to set your goal. Never heart rate.", symbol: "heart.fill"),
-            Fact(title: "Your duo sees two numbers", detail: shareWithDuo ? "Your daily percent and your streak. Never what you drink." : "Nothing. Sharing with your duo is off.", symbol: "person.2.fill"),
+            Fact(title: "Your duo sees two numbers", detail: shareWithDuo ? "Your daily percent and your streak, with your name. Never what you drink." : "Nothing. Sharing with your duo is off.", symbol: "person.2.fill"),
             Fact(title: "Camera", detail: "Frames stay in memory and are never saved or sent.", symbol: "camera.fill"),
             Fact(title: "Location", detail: "Approximate, only while you use Sip, for hot-day goals. No history kept.", symbol: "location.fill"),
             Fact(title: "No ads, no tracking", detail: "No third-party analytics or advertising SDKs.", symbol: "hand.raised.fill"),

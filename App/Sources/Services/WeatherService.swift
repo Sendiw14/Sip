@@ -14,6 +14,8 @@ final class WeatherProvider: NSObject, CLLocationManagerDelegate {
     private(set) var status: Status = .off
     private(set) var attributionURL = URL(string: "https://weatherkit.apple.com/legal-attribution.html")!
     private(set) var markURL: URL?
+    /// The day the forecast is for; nil for a fixture's.
+    private(set) var dayKey: String?
     private let fixture: WeatherSnapshot?
     private let manager = CLLocationManager()
     private var lastFetch: Date?
@@ -45,6 +47,20 @@ final class WeatherProvider: NSObject, CLLocationManagerDelegate {
         }
     }
 
+    /// "Delete everything": the next refresh fetches again.
+    func forget() {
+        snapshot = fixture
+        dayKey = nil
+        lastFetch = nil
+    }
+
+    /// The forecast from the last time Sip ran, if it is for this day.
+    func restore(day: String) {
+        guard fixture == nil, let cached = SharedStore.cachedWeather(on: day) else { return }
+        snapshot = cached
+        dayKey = day
+    }
+
     func refresh(enabled: Bool) async {
         if fixture != nil { return }
         guard enabled else { status = .off; return }
@@ -73,11 +89,15 @@ final class WeatherProvider: NSObject, CLLocationManagerDelegate {
             let day = daily.forecast.first { calendar.isDate($0.date, inSameDayAs: today) }
             let maxC = day?.highTemperature.converted(to: .celsius).value ?? hours.values.max() ?? 20
             let humid = hourly.forecast.first.map { $0.humidity > 0.7 } ?? false
-            snapshot = WeatherSnapshot(maxTempC: maxC, hourlyC: hours, humid: humid, condition: day?.condition.description ?? "")
+            let fresh = WeatherSnapshot(maxTempC: maxC, hourlyC: hours, humid: humid, condition: day?.condition.description ?? "")
+            let key = DayBucketing.dayKey(for: today, timeZone: .current, dayStartMinutes: 0)
+            snapshot = fresh
+            dayKey = key
             lastFetch = .now
             status = .ready
-            // The forecast widget reads this; it holds temperatures only, never the location.
-            SharedStore.defaults.set(try? JSONEncoder().encode(snapshot), forKey: "weatherCache")
+            // The widgets, Siri and the Live Activity read this; it holds temperatures only, never the location.
+            let cached = CachedWeather(dayKey: key, weather: fresh)
+            SharedStore.defaults.set(try? JSONEncoder().encode(cached), forKey: SharedStore.Keys.weatherCache)
             if let attribution = try? await WeatherService.shared.attribution {
                 attributionURL = attribution.legalPageURL
                 markURL = attribution.combinedMarkLightURL

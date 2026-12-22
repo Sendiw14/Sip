@@ -140,5 +140,10 @@ U7c verify full: passed 2026-12-22 on `7b566c4` (audit 70, limit 91).
 | TU7e | Largest text on the smallest widgets, StandBy, the day list and short screens | Implemented and verified (simulator, by eye) | D-125, `WidgetSizeTests` |
 | TU7e | Blue selected tab in Dark Mode by day | Blocked by iOS 26; the tab stays black | D-126 |
 | TU7e | Every audit warning looked at; red words, Duo amount and clipped titles fixed; full verify | Implemented and verified (simulator); full verify passed on 59ad429 | D-127, D-128, `gate-D.md` defect 2 |
+| TU7f | Every control reviewed; the ones that did nothing work now or are gone; planned run, two-file export, own units | Implemented; Partially verified (unit tests, screens by eye on the simulator); no notification was seen arriving | D-129 to D-133, D-136 |
+| TU7f | The Watch follows the iPhone: goal, unit, day start, removals; drinks away from the iPhone count at once | Implemented and verified (paired simulators); no real Watch tried | D-134, `WatchLinkTests`, `gate-D.md` defect 14 |
+| TU7f | Duo: accept an invite, stop sharing, take back the shared day, show splashes | Implemented; the CloudKit part Unverified (needs two iCloud accounts) | D-135, `DuoTests` |
 
 U7d verify full: passed 2026-12-22 on `f116a3e` (audit 85, limit lowered from 91 to 85). The first run failed on the audit (109); part-height sheets were audited without being pulled up, see "Tests before and after" in gate-D.md. After the pass only this line changed.
+
+U7f verify full: passed 2026-12-22 on `91e6e84`, from a fresh install (81 core tests, 51 app tests, 20 UI tests of which the launch metric is skipped by design, audit 81, limit 85). The first run, on `8f6aec7`, failed: StoreKitTest gives no products to the first test process after an install, on the earlier `main` too, and three Health tests were skipped because access read as not determined, on an overloaded Mac; the cause of that was not found and it did not happen again. The check now wakes StoreKitTest first and fails on a skipped Health test. After the pass only documents changed.

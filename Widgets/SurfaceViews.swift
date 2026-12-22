@@ -198,7 +198,7 @@ struct StandBySurface: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Today \(Units.amount(s.countedML, s.unit)) of \(Units.amount(s.goalML, s.unit)). Adds 250 millilitres")
+        .accessibilityLabel("Today \(Units.amount(s.countedML, s.unit)) of \(Units.amount(s.goalML, s.unit)). Adds \(Units.spoken(250, s.unit))")
     }
 }
 

@@ -44,7 +44,7 @@ struct EntryRow: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(entry.kind.displayName), \(entry.volumeML) millilitres, \(entry.loggedAt.formatted(date: .omitted, time: .shortened)), counts as \(entry.countedML)")
+        .accessibilityLabel("\(entry.kind.displayName), \(Units.spoken(entry.volumeML, model.unit)), \(entry.loggedAt.formatted(date: .omitted, time: .shortened)), counts as \(Units.number(entry.countedML, model.unit))")
         .accessibilityHint("Double tap to edit")
     }
 
@@ -78,15 +78,73 @@ struct NextSipCard: View {
     let nudge: PlannedNudge
 
     var body: some View {
+        // Only drinks in the window before the run count toward the top-up, so the card waits for it to open.
+        let run = model.preRun.flatMap { plan in
+            plan.remainingML > 0 && plan.runAt.timeIntervalSince(model.now) <= Double(PreRunPlan.windowMinutes.value) * 60 ? plan : nil
+        }
         NavigationLink(value: Route.rhythm) {
-            GlassCard(symbol: "clock.fill", title: "Next sip at \(clock(nudge.minuteOfDay))",
-                      subtitle: model.preRun.map { "Before your run · \(model.fmt($0.remainingML)) to top up" }
-                          ?? "About \(model.fmt(nudge.suggestedML)) keeps you on pace")
+            if let run {
+                GlassCard(symbol: "figure.run", title: "Run at \(run.runAt.formatted(date: .omitted, time: .shortened))",
+                          subtitle: "Before your run · \(model.fmt(run.remainingML)) to top up")
+            } else {
+                GlassCard(symbol: "clock.fill", title: "Next sip at \(clock(nudge.minuteOfDay))",
+                          subtitle: "About \(model.fmt(nudge.suggestedML)) keeps you on pace")
+            }
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Shows your rhythm for today")
     }
+}
+
+/// 21: today's planned run, set and cleared on the forecast. The top-up, its nudge and the recovery follow `runAt`.
+struct PlannedRunRow: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = model.timeZone
+        // Later today only: up to 11:59 PM, and no row in the day's last minute.
+        let last = (calendar.dateInterval(of: .day, for: model.now)?.end ?? model.now).addingTimeInterval(-60)
+        let planned = model.profile.runAt.flatMap { $0 > model.now && $0 <= last ? $0 : nil }
+        let stacked = typeSize.isAccessibilitySize
+        let row = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: SipSpace.xs)) : AnyLayout(HStackLayout(spacing: SipSpace.m))
+        return Group {
+            if last > model.now {
+                row {
+                    // The decorative icon gives its width to the text there.
+                    if !stacked { IconTile(symbol: "figure.run", accent: SipColor.coral) }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Planned run").sipText(.rowTitleSmall).foregroundStyle(SipColor.textPrimary)
+                        if planned == nil { Text("Later today, with a top-up before").sipText(.caption).foregroundStyle(SipColor.textSecondary) }
+                    }
+                    if !stacked { Spacer(minLength: 0) }
+                    if let planned {
+                        HStack(spacing: 0) {
+                            DatePicker("Run time", selection: Binding(get: { planned }, set: { set($0) }),
+                                       in: model.now...last, displayedComponents: .hourAndMinute)
+                                .labelsHidden()
+                            Button { set(nil) } label: {
+                                Image(systemName: "xmark.circle.fill").foregroundStyle(SipColor.textSecondary).minTapTarget()
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Clear planned run")
+                        }
+                    } else {
+                        Button { set(min(model.now.addingTimeInterval(3_600), last)) } label: {
+                            Text("Set time").sipText(.rowTitleSmall).foregroundStyle(SipColor.link).minTapTarget()
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Set time for a planned run")
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+            }
+        }
+    }
+
+    private func set(_ date: Date?) { model.updateProfile { $0.runAt = date } }
 }
 
 struct PausedCard: View {
@@ -163,7 +221,7 @@ struct HeatDayCard: View {
             VStack(alignment: .leading, spacing: SipSpace.s) {
                 HStack {
                     Image(systemName: "sun.max.fill").foregroundStyle(SipColor.warmth)
-                    Text("Hot day, \(Int((model.weather.snapshot?.maxTempC ?? 0).rounded()))° at peak").font(SipFont.headline)
+                    Text("Hot day, \(Int((model.todayWeather?.maxTempC ?? 0).rounded()))° at peak").font(SipFont.headline)
                     Spacer()
                     NavigationLink("Why", value: Route.goalExplainer).font(.subheadline.weight(.semibold)).minTapTarget()
                 }

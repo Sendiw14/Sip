@@ -37,8 +37,9 @@ To shake the simulator: `xcrun simctl spawn <sim> notifyutil -p com.apple.UIKit.
 
 ## Automated tests (SipTests, hosted in the app on the iPhone simulator)
 - StoreTests (6): products load; yearly and monthly purchases unlock Plus; expiry and refund lock it again; Ask to Buy stays pending and locked; a failed purchase shows the error. These use StoreKitTest with `App/Products.storekit`.
-- HealthTests (4): every source of a drink reaches HealthKit, the widget's button included; a repeat adds nothing; an edit replaces and an undo deletes. `HealthAccessTests` grants Health on the simulator first (`scripts/verify.sh full` runs it).
-- WatchLinkTests (2): a drink that arrives twice from the Watch is stored once; bad payloads are rejected.
+- HealthTests (5): every source of a drink reaches HealthKit, the widget's button included; a repeat adds nothing; an edit replaces and an undo deletes. `HealthAccessTests` grants Health on the simulator first (`scripts/verify.sh full` runs it).
+- WatchLinkTests: a drink that arrives twice from the Watch is stored once; bad payloads are rejected; the iPhone's goal, unit and day start reach the Watch; drinks logged away from the iPhone count at once.
+- DuoTests (6): stop sharing, splash limit and splashes shown once, without iCloud.
 - LiveActivityTests (1): the Live Activity's 250 ml button (QuickAddIntent) updates the activity, and undo restores it.
 
 ## Accessibility audits (SipUITests)

@@ -94,10 +94,10 @@ public struct PreRunPlan: Sendable, Equatable {
 }
 
 public enum ReminderPlanner {
-    /// Evenly spaced slots from 10 minutes after wake to one hour before quiet hours,
+    /// Evenly spaced slots from 10 minutes after wake, or the end of the quiet hours if later, to one hour before quiet hours,
     /// at most min(style target, `maxPerDay`), never closer than `minGapMinutes`, rounded to 5 minutes.
     public static func slots(_ settings: ReminderSettings) -> [Int] {
-        let first = settings.wakeMinutes + 10
+        let first = max(settings.wakeMinutes + 10, settings.quietUntilMinutes)
         let last = settings.quietFromMinutes - 60
         let count = max(1, min(settings.style.targetCount, settings.maxPerDay))
         guard last > first, count > 1 else { return [first] }
@@ -127,8 +127,9 @@ public enum ReminderPlanner {
                                        reason: reason, held: held))
         }
         if let run = runAtMinute {
-            result.append(PlannedNudge(minuteOfDay: run - 30, suggestedML: PreRunPlan.targetML.value, reason: "Before your run"))
-            result.append(PlannedNudge(minuteOfDay: run + 60, suggestedML: 500, reason: "Recovery"))
+            result += [PlannedNudge(minuteOfDay: run - 30, suggestedML: PreRunPlan.targetML.value, reason: "Before your run"),
+                       PlannedNudge(minuteOfDay: run + 60, suggestedML: 500, reason: "Recovery")]
+                .filter { $0.minuteOfDay >= settings.quietUntilMinutes && $0.minuteOfDay < settings.quietFromMinutes }
         }
         result.sort { $0.minuteOfDay < $1.minuteOfDay }
         // Keep the minimum gap after holds and run slots move things around.
@@ -154,5 +155,14 @@ public enum ReminderPlanner {
         if case .behind = PaceLine.status(minuteOfDay: minuteOfDay, countedML: countedML, goalML: goalML,
                                           wakeMinutes: settings.wakeMinutes, bedtimeMinutes: settings.bedtimeMinutes) { return true }
         return false
+    }
+
+    /// The nudges of `plan` to send if nothing more is logged. Those around a run follow the run, not the pace.
+    public static func due(_ plan: [PlannedNudge], countedML: Int, goalML: Int, settings: ReminderSettings) -> [PlannedNudge] {
+        guard settings.onlyWhenBehind else { return plan }
+        return plan.filter {
+            $0.reason == "Before your run" || $0.reason == "Recovery"
+                || isBehind(minuteOfDay: $0.minuteOfDay, countedML: countedML, goalML: goalML, settings: settings)
+        }
     }
 }

@@ -8,11 +8,8 @@ import WatchConnectivity
 @MainActor
 final class WatchLink: NSObject, WCSessionDelegate {
     static let shared = WatchLink()
-    /// Latest goal and total from the phone, shown on the Watch when it has them.
-    private(set) var phoneGoalML: Int?
-    private(set) var phoneCountedML: Int?
-    private(set) var phoneDayKey: String?
     var onReceive: (() -> Void)?
+    /// Both devices: the link is ready, or on the phone the Watch or its app changed.
     var onActivate: (() -> Void)?
     /// Phone: the drinks the Watch says it still holds and has finished sending. A drink here that this phone has never
     /// seen was lost on the way, or was deleted here along with everything else; only the person knows which (77).
@@ -30,8 +27,9 @@ final class WatchLink: NSObject, WCSessionDelegate {
         set { UserDefaults.standard.set(newValue, forKey: "watchLinkWaiting") }
     }
 
-    /// Watch: send a drink, or its removal, to the phone. A live message lands at once when the phone app is reachable;
-    /// the queued `transferUserInfo` survives the phone being away. Both may arrive, in any order; `merge` keeps one.
+    /// Watch: send a drink, or its removal, to the phone. Phone: send back the removal of a drink that came from the Watch.
+    /// A live message lands at once when the other app is reachable; the queued `transferUserInfo` survives it being away.
+    /// Both may arrive, in any order; `merge` keeps one. What arrives is never sent on, so the two cannot loop.
     func send(_ entry: DrinkEntry, deleted: Bool = false) {
         guard WCSession.isSupported() else { return }
         let payload = Self.encode(entry, deleted: deleted)
@@ -40,19 +38,24 @@ final class WatchLink: NSObject, WCSessionDelegate {
     }
 
     private func transfer(_ payload: [String: Any]) {
+        #if os(iOS)
+        guard WCSession.default.isWatchAppInstalled else { return }
+        #endif
         if WCSession.default.isReachable {
             WCSession.default.sendMessage(payload, replyHandler: nil, errorHandler: nil)
         }
         WCSession.default.transferUserInfo(payload)
     }
 
-    /// Phone: tell the Watch today's numbers. Only the latest context is kept, which is what the ring needs.
-    func sendToday(goalML: Int, countedML: Int, dayKey: String) {
+    /// Phone: tell the Watch today's numbers, unit and day start. Only the latest context is kept, which is what the ring needs.
+    func sendToday(goalML: Int, countedML: Int, dayKey: String, unit: VolumeUnit, dayStartMinutes: Int) {
         guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
         #if os(iOS)
         guard WCSession.default.isWatchAppInstalled else { return }
         #endif
-        try? WCSession.default.updateApplicationContext(["goalML": goalML, "countedML": countedML, "dayKey": dayKey])
+        try? WCSession.default.updateApplicationContext(
+            PhoneToday(goalML: goalML, countedML: countedML, dayKey: dayKey, sentAt: Date.now.timeIntervalSince1970, unit: unit,
+                       dayStartMinutes: dayStartMinutes).payload)
     }
 
     #if os(watchOS)
@@ -130,6 +133,10 @@ final class WatchLink: NSObject, WCSessionDelegate {
 
     nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
         guard state == .activated else { return }
+        #if os(watchOS)
+        // What the phone sent while this app was closed.
+        receiveToday(session.receivedApplicationContext)
+        #endif
         Task { @MainActor in
             let payloads = Self.waiting
             Self.waiting = []
@@ -144,6 +151,8 @@ final class WatchLink: NSObject, WCSessionDelegate {
     #if os(iOS)
     nonisolated func sessionDidBecomeInactive(_ session: WCSession) {}
     nonisolated func sessionDidDeactivate(_ session: WCSession) { session.activate() }
+    /// A Watch app installed just now has none of today's numbers yet.
+    nonisolated func sessionWatchStateDidChange(_ session: WCSession) { Task { @MainActor in onActivate?() } }
     #endif
 
     nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
@@ -172,14 +181,15 @@ final class WatchLink: NSObject, WCSessionDelegate {
 
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) { receiveList(context) }
     #else
-    nonisolated func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {
-        let goal = context["goalML"] as? Int, counted = context["countedML"] as? Int, day = context["dayKey"] as? String
+    private nonisolated func receiveToday(_ context: [String: Any]) {
+        guard let today = PhoneToday(context) else { return }
         Task { @MainActor in
-            phoneGoalML = goal
-            phoneCountedML = counted
-            phoneDayKey = day
+            PhoneToday.receive(today)
+            if let store = SharedStore.linkContext { LedgerService.adopt(today, in: store) }
             onReceive?()
         }
     }
+
+    nonisolated func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) { receiveToday(context) }
     #endif
 }

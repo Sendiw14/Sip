@@ -100,7 +100,7 @@ public struct Profile: Codable, Sendable, Equatable {
     public init() {}
 
     public var goalInput: GoalInput {
-        GoalInput(weightKg: weightKg, activity: activity, climate: climate,
+        GoalInput(weightKg: weightKg, activity: activity, climate: climate, hotDayExtraOn: reminders.adaptToHeat,
                   customGoalML: customGoalML, doctorLimitML: doctorLimitML)
     }
 

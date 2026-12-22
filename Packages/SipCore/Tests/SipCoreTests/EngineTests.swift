@@ -46,6 +46,14 @@ import Testing
         #expect(lines.last?.contains("a day, rounded") == true)
     }
 
+    @Test func linesSpeakThePersonsUnit() {
+        let result = GoalEngine.goal(base, unit: .oz)
+        #expect(result.goalML == GoalEngine.goal(base).goalML)
+        #expect(result.lines.first == "Body, 63 kg x 35 ml = 75 oz")
+        #expect(result.lines.last == "85 oz a day, rounded")
+        #expect(result.lines.dropFirst().allSatisfy { !$0.contains(" ml") })
+    }
+
     @Test func monotonicInWeight() {
         var last = 0
         for kg in stride(from: 30.0, through: 200, by: 0.5) {

@@ -3,7 +3,7 @@ import SwiftData
 import SwiftUI
 import WidgetKit
 
-/// Watch complications: the day's ring from the Watch's own store.
+/// Watch complications: the day's ring from the Watch's own store and the phone's last numbers, as in the Watch app.
 @main
 struct SipWatchWidgets: WidgetBundle {
     var body: some Widget { SipComplication() }
@@ -13,6 +13,7 @@ struct RingEntry: TimelineEntry {
     let date: Date
     let countedML: Int
     let goalML: Int
+    var unit = VolumeUnit.ml
     var progress: Double { goalML > 0 ? min(1, Double(countedML) / Double(goalML)) : 0 }
 }
 
@@ -26,8 +27,8 @@ struct RingProvider: TimelineProvider {
     private func current() -> RingEntry {
         MainActor.assumeIsolated {
             guard let container = try? SharedStore.makeContainer(inMemory: false) else { return RingEntry(date: .now, countedML: 0, goalML: 0) }
-            let s = LedgerService.snapshot(in: container.mainContext)
-            return RingEntry(date: .now, countedML: s.countedML, goalML: s.goalML)
+            let s = LedgerService.snapshot(in: container.mainContext, phone: PhoneToday.stored)
+            return RingEntry(date: .now, countedML: s.countedML, goalML: s.goalML, unit: s.unit)
         }
     }
 }
@@ -50,11 +51,11 @@ struct ComplicationView: View {
     var body: some View {
         switch family {
         case .accessoryInline:
-            Text("\(entry.countedML.formatted()) of \(entry.goalML.formatted()) ml")
+            Text("\(Units.number(entry.countedML, entry.unit)) of \(Units.amount(entry.goalML, entry.unit))")
         case .accessoryRectangular:
             VStack(alignment: .leading) {
                 Text("Sip").font(.headline)
-                Text("\(entry.countedML.formatted()) ml")
+                Text(Units.amount(entry.countedML, entry.unit))
                 Gauge(value: entry.progress) { EmptyView() }.gaugeStyle(.accessoryLinear)
             }
         case .accessoryCorner:

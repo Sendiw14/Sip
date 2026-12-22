@@ -34,7 +34,7 @@ struct TiltPourView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .animation(.spring(duration: 0.5, bounce: 0.15), value: ml)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Poured \(ml) millilitres")
+        .accessibilityLabel("Poured \(Units.spoken(ml, model.unit))")
     }
 
     /// The water stands a quarter up with nothing poured and rises with the pour (S0303).
@@ -100,7 +100,7 @@ struct TiltPourView: View {
                 } else {
                     Slider(value: $poured, in: 0...1_000, step: 10) { Text("Amount") }
                         .tint(.white)
-                        .accessibilityValue("\(ml) millilitres")
+                        .accessibilityValue(Units.spoken(ml, model.unit))
                     Text("Motion is not available here, so the slider sets the amount.")
                         .sipText(.footnote).foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
@@ -669,7 +669,8 @@ struct AskSipView: View {
             VStack(spacing: SipSpace.m) {
                 HStack(spacing: SipSpace.s) {
                     TextField("Tell me what you drank", text: $text,
-                              prompt: Text("Tell me what you drank").foregroundStyle(SipColor.textSecondary))
+                              prompt: Text(typeSize.isAccessibilitySize ? "A drink" : "Tell me what you drank").foregroundStyle(SipColor.textSecondary))
+                        .accessibilityLabel("Tell me what you drank")
                         .sipText(.body).foregroundStyle(SipColor.textPrimary)
                         .focused($focused).submitLabel(.send).onSubmit(send)
                         .frame(minHeight: 44).contentShape(.accessibility, .rect)
@@ -804,7 +805,7 @@ struct DrinksAndCupsView: View {
                 ForEach(presets) { p in
                     NavigationLink(value: Route.editPreset(p.id)) {
                         HStack(spacing: SipSpace.s) {
-                            SettingLabel(symbol: p.kind.symbolName, tint: p.kind.tileTint, title: p.name,
+                            SettingLabel(symbol: p.kind.symbolName, tint: p.tileTint, title: p.name,
                                          subtitle: "\(model.fmt(p.sizeML)) · \(p.factorPercent == 0 ? "not counted" : "counts \(p.factorPercent)%")")
                             Spacer(minLength: SipSpace.s)
                             Button {
@@ -858,6 +859,11 @@ extension DrinkKind {
     }
 }
 
+extension DrinkPreset {
+    /// The colour picked in Edit drink; an unpicked one (still the kind's own) keeps the pack's tile colour.
+    var tileTint: Color { colorHex == kind.colorHex ? kind.tileTint : Color(hex: colorHex) }
+}
+
 // MARK: - 36 Edit drink
 
 struct EditPresetView: View {
@@ -867,7 +873,8 @@ struct EditPresetView: View {
     @State private var draft = DrinkPreset(name: "", kind: .water, sizeML: 250)
     @State private var loaded = false
 
-    static let colors: [UInt32] = [0x3B9BFF, 0x2FC6B4, 0xC98B4A, 0x7FBF5F, 0xFFB020, 0xFF7A8C, 0xB07CFF]
+    // Brown is one step off tea's own colour, or picking it for tea would read as not picked.
+    static let colors: [UInt32] = [0x3B9BFF, 0x2FC6B4, 0xC98B4B, 0x7FBF5F, 0xFFB020, 0xFF7A8C, 0xB07CFF]
     static let colorNames = ["Blue", "Teal", "Brown", "Green", "Amber", "Pink", "Purple"]
 
     var body: some View {
@@ -879,7 +886,7 @@ struct EditPresetView: View {
                         TextField("Name", text: $draft.name).multilineTextAlignment(.trailing).font(.settingValue)
                             .foregroundStyle(SipColor.textSecondary)
                     }
-                    SettingPicker(title: "Kind", value: draft.kind.displayName, selection: $draft.kind) {
+                    SettingPicker(title: "Kind", value: draft.kind.displayName, selection: kindBinding) {
                         ForEach(DrinkKind.allCases) { Label($0.displayName, systemImage: $0.symbolName).tag($0) }
                     }
                 }
@@ -900,7 +907,7 @@ struct EditPresetView: View {
                 HStack {
                     SettingLabel(title: model.fmt(draft.sizeML))
                     Spacer(minLength: SipSpace.s)
-                    CompactStepper(label: "Cup size", value: $draft.sizeML, range: 10...2_000, step: 10, spoken: { "\($0) millilitres" })
+                    CompactStepper(label: "Cup size", value: $draft.sizeML, range: 10...2_000, step: model.unit == .ml ? 10 : 30, spoken: { Units.spoken($0, model.unit) })
                 }
                 .settingRow(vertical: 2)
             }
@@ -943,9 +950,15 @@ struct EditPresetView: View {
             loaded = true
             if let id = presetID, let p = model.profile.presets.first(where: { $0.id == id }) { draft = p }
         }
-        .onChange(of: draft.kind) { old, new in
-            if draft.factorPercent == old.defaultFactorPercent { draft.factorPercent = new.defaultFactorPercent }
-        }
         .accessibilityIdentifier("screen.36")
+    }
+
+    /// A new kind brings its own share and colour unless the person set them. Not onChange: loading a preset fires that too.
+    private var kindBinding: Binding<DrinkKind> {
+        Binding(get: { draft.kind }, set: { new in
+            if draft.factorPercent == draft.kind.defaultFactorPercent { draft.factorPercent = new.defaultFactorPercent }
+            if draft.colorHex == draft.kind.colorHex { draft.colorHex = new.colorHex }
+            draft.kind = new
+        })
     }
 }

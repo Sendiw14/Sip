@@ -301,6 +301,8 @@ struct LiveGlass: View {
 struct VolumeDial: View {
     @Binding var volume: Int
     var range: ClosedRange<Int> = 50...1500
+    /// Only for VoiceOver; the ruler itself has no words.
+    var unit: VolumeUnit = .ml
     /// Points per 10 ml step.
     private static let spacing: CGFloat = 8
     @State private var dragStart: Int?
@@ -342,10 +344,11 @@ struct VolumeDial: View {
         .sensoryFeedback(.selection, trigger: volume)
         .accessibilityElement()
         .accessibilityLabel("Amount")
-        .accessibilityValue("\(volume) millilitres")
+        .accessibilityValue(Units.spoken(volume, unit))
         .accessibilityAdjustableAction { direction in
-            let step = direction == .increment ? 10 : -10
-            volume = min(max(volume + step, range.lowerBound), range.upperBound)
+            // An ounce is 30 ml; a smaller step would be read as the same amount.
+            let step = unit == .ml ? 10 : 30
+            volume = min(max(volume + (direction == .increment ? step : -step), range.lowerBound), range.upperBound)
         }
     }
 }

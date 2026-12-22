@@ -389,7 +389,7 @@ private struct TodayScenePage: View {
     private var hint: some View {
         HStack(spacing: 6) {
             if canPour { Image(systemName: "hand.tap.fill").accessibilityHidden(true) }
-            Text(canPour ? "Hold the water to pour" : "Use the buttons below to add a drink")
+            Text(canPour ? "Hold the water to pour" : "Use the buttons to add a drink")
         }
             .sipText(.footnote).foregroundStyle(onDark ? Color.white.opacity(0.85) : Color.white)
             // A2-01: white on the day water above the cards measured 2.72:1, so by day it sits on dark glass (6.98:1
@@ -402,7 +402,7 @@ private struct TodayScenePage: View {
 
     private func quick(_ ml: Int, label: String, id: String, at x: Double) -> some View {
         QuickAddButton(amount: "+\(Units.number(ml, model.unit))", label: label) { log(ml, at: x) }
-            .accessibilityLabel("Log \(ml) millilitres of water")
+            .accessibilityLabel("Log \(Units.spoken(ml, model.unit)) of water")
             .accessibilityHint("Adds to today")
             .accessibilityIdentifier(id)
     }
@@ -426,7 +426,7 @@ private struct TodayScenePage: View {
                                cancelled: cancelPour))
             .padding(.top, top)
             .accessibilityElement()
-            .accessibilityLabel("Hydration, \(model.countedToday.formatted()) of \(model.goalML.formatted()) millilitres, \(model.percentToday) percent")
+            .accessibilityLabel("Hydration, \(Units.number(model.countedToday, model.unit)) of \(Units.spoken(model.goalML, model.unit)), \(model.percentToday) percent")
             .accessibilityHint("Double tap to log \(model.fmt(model.profile.glassML))")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { log(model.profile.glassML, at: 0.5) }
@@ -758,7 +758,7 @@ private struct HotDayNote: View {
         VStack(alignment: .leading, spacing: -6) {
             WeatherNote()
             NavigationLink(value: Route.goalExplainer) {
-                GlassCard(symbol: "sun.max.fill", title: "Hot day, \(Int((model.weather.snapshot?.maxTempC ?? 0).rounded()))° at peak",
+                GlassCard(symbol: "sun.max.fill", title: "Hot day, \(Int((model.todayWeather?.maxTempC ?? 0).rounded()))° at peak",
                           subtitle: "Most of the extra lands this afternoon", accent: SipColor.warmth)
             }
             .buttonStyle(.plain)

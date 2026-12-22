@@ -75,6 +75,33 @@ private func entry(_ iso: String, _ ml: Int, _ kind: DrinkKind = .water) -> Drin
         #expect(ReminderPlanner.slots(settings).count == 6) // capped by maxPerDay
     }
 
+    @Test func quietUntilHoldsTheFirstNudge() {
+        var settings = ReminderSettings()
+        settings.quietUntilMinutes = 9 * 60
+        #expect(ReminderPlanner.slots(settings).first == 9 * 60)
+        settings.quietUntilMinutes = 5 * 60
+        #expect(ReminderPlanner.slots(settings).first == settings.wakeMinutes + 10)
+    }
+
+    @Test func lateRunStaysOutOfQuietHours() {
+        let settings = ReminderSettings()
+        let plan = ReminderPlanner.plan(settings, goalML: 2_500, runAtMinute: settings.quietFromMinutes - 20)
+        #expect(plan.contains { $0.reason == "Before your run" })
+        #expect(!plan.contains { $0.reason == "Recovery" })
+    }
+
+    @Test func onlyWhenBehind() {
+        var settings = ReminderSettings()
+        let plan = ReminderPlanner.plan(settings, goalML: 2_500, runAtMinute: 17 * 60)
+        #expect(ReminderPlanner.due(plan, countedML: 2_400, goalML: 2_500, settings: settings) == plan)
+        settings.onlyWhenBehind = true
+        // Nearly done: only the run's own nudges stay. Nothing logged: every nudge after waking is due.
+        let ahead = ReminderPlanner.due(plan, countedML: 2_400, goalML: 2_500, settings: settings)
+        #expect(ahead.contains { $0.reason == "Before your run" })
+        #expect(!ahead.contains { $0.minuteOfDay < 16 * 60 })
+        #expect(ReminderPlanner.due(plan, countedML: 0, goalML: 2_500, settings: settings) == plan)
+    }
+
     @Test func preRunPlan() {
         let run = at("2026-12-13T17:00:00")
         let plan = PreRunPlan(runAt: run, now: at("2026-12-13T16:40:00"),
@@ -99,6 +126,20 @@ private func entry(_ iso: String, _ ml: Int, _ kind: DrinkKind = .water) -> Drin
         let f = ForecastEngine.forecast(input: GoalInput(weightKg: 63, activity: .active, climate: .warm), weather: .curve(max: 24))
         #expect(f.deltaML == 0)
         #expect(f.rows.compactMap(\.deltaML).isEmpty)
+    }
+
+    @Test func heatOffAddsNothing() {
+        let input = GoalInput(weightKg: 63, activity: .active, climate: .warm, hotDayExtraOn: false)
+        let f = ForecastEngine.forecast(input: input, weather: .curve(max: 34))
+        #expect(f.goalML == 2_500)
+        #expect(f.deltaML == 0)
+        #expect(f.rows.isEmpty)
+    }
+
+    @Test func rowsUseTheUnitAndTheCoffeeFactor() {
+        let f = ForecastEngine.forecast(input: GoalInput(weightKg: 63, activity: .active, climate: .warm), weather: .curve(max: 24),
+                                        coffeesToday: 2, coffeePercent: 65, runAt: at("2026-12-13T17:00:00"), unit: .oz)
+        #expect(f.rows.map(\.detail) == ["Top up 17 oz before", "Counted at 65%"])
     }
 }
 
@@ -198,6 +239,12 @@ private func entry(_ iso: String, _ ml: Int, _ kind: DrinkKind = .water) -> Drin
         #expect(Entitlements.themeAllowed(.coral, hasPlus: false))
         #expect(!Entitlements.themeAllowed(.night, hasPlus: false))
         #expect(Entitlements.circleLimit(hasPlus: true) == 5)
+    }
+
+    @Test func healthTypesAreOnlyWhatSipUses() {
+        #expect(PrivacyInventory.healthTypes().map(\.name) == ["Water", "Body weight"])
+        let health = PrivacyInventory.facts(iCloudSync: false, shareWithDuo: false).first { $0.title == "Apple Health" }
+        #expect(health?.detail == "Writes water. Reads body weight to set your goal. Never heart rate.")
     }
 
     @Test func profileDecodesOldJSON() throws {

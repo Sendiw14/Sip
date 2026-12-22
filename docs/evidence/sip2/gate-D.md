@@ -49,7 +49,7 @@ D-33 (Today seabed mapping), D-45 (ghost sharpening), D-61 (the dark values of t
 
 From U7c, the ones that change behaviour: D-79 with D-105 (undo toast), D-86 (weekly recap and forecast open as full-screen covers), D-90 (the Reef swim hint shows on every swim), D-100 (the own-goal ring moved to a sheet), D-106 (heat is claimed only when it raised the goal).
 
-Also D-31 to D-128 as a whole. They were taken under U-13 after Gate A and none is approved yet (`DECISIONS.md` header).
+Also D-31 to D-136 as a whole. They were taken under U-13 after Gate A and none is approved yet (`DECISIONS.md` header).
 
 ## Sample values in force
 
@@ -93,29 +93,31 @@ Mint Wrasse, Coral Puff, Night Tetra, Sea Glass, Reef Ray, Lantern Fish, Amber G
 ## Open defects and risks
 
 1. **Fidelity.** No note says fail, but 68 screens rest on deviations the owner has not approved (see Screens).
-2. **Accessibility audit.** It does not report zero (11.4): there are 83 issues, held by the ratchet (limit 85). U7e checked them:
+2. **Accessibility audit.** It does not report zero (11.4): there are 81 issues in the U7f run (83 in U7e, whose breakdown follows), held by the ratchet (limit 85). U7e checked them:
    - Contrast (37). Every one was measured on its own pixels (`TEST_RUNNER_MEASURE_DIR`). 35 read 4.6:1 or better. "Save check-in" reads 2.1:1 because the button is disabled, which the contrast rule exempts. "Stop sharing with Maya" lies under the home bar in the picture; its colour is 5.5:1. The measuring found three real faults, now fixed (D-127).
-   - Dynamic Type (35). Each text was compared at the default and at the largest standard size (`TEST_RUNNER_MEASURE_SIZE`). Of the 35 flagged in U7d, 28 grow. The other 7 were not proven by measuring: 4 are rows and headers with a minimum height, 3 are links and notes the list does not report. All 7 use scaling fonts in the code. The two buttons new on screen 77 were seen growing.
+   - Dynamic Type (35). Each text was compared at the default and at the largest standard size (`TEST_RUNNER_MEASURE_SIZE`). Of the 35 flagged in U7d, 28 grow. The other 7 were not proven by measuring: 4 are rows and headers with a minimum height, 3 are links and notes the list does not report. All 7 use scaling fonts in the code; read again in U7f, all are false alarms. The two buttons new on screen 77 were seen growing.
    - Hidden text (2). By design: the weekday letters and coming days on Month, and the axis of the Forecast chart, which VoiceOver reads as one sentence.
-   - Clipped text (9). Not each proven. Five have no place on the screen, two are the system search field, one is the empty Ask Sip field and one is a line on Plus welcome, which scrolls at large text.
+   - Clipped text (9). One was real: the empty Ask Sip field cut its prompt at the largest sizes; it is shorter there since U7f. The search field shows "Drinks and notes" whole at the largest size (seen). The other flags are false alarms by reading the code.
 3. **Gates B and C.** No owner sign-off is recorded.
 4. **U1 verify log.** It is incomplete; U1 is listed as Partially verified.
 5. **Dial haptics.** Closed in U7d: `Tests/VolumeDialTests.swift` counts one step for each 10 ml detent. The real haptic is Unverified until tried on a phone.
 6. **Contrast sweep coverage.** The probe swept 7 of about 35 scene and sheet ids across lightings (`u7/accessibility.md`).
-7. **Watch and iPhone differ (77).** Closed in U7e (D-124): the Watch sends its list, and the sheet asks about drinks this iPhone has never seen. The choice of drinks is unit tested; the message between a real Watch and iPhone is Unverified.
+7. **Watch and iPhone differ (77).** Closed in U7e (D-124): the Watch sends its list, and the sheet asks about drinks this iPhone has never seen. The choice of drinks is unit tested; between a real Watch and iPhone it is Unverified.
 8. **Share card units.** Closed in U7d (D-116).
 9. **Privacy policy links.** They point to the placeholder `https://example.com/sip/privacy` (`security.md`).
 10. **Medium widget at 100 percent.** Closed in U7d for standard text (D-117). The largest standard text size on the smallest widgets (321 by 148 pt, and 148 by 148 pt for StandBy) is closed in U7e (D-125); `WidgetSizeTests` attaches the pictures.
 11. **Watch complication.** It has no simulator capture.
 12. **Release launch arguments.** Closed in U7d (D-118). The Gallery code still ships in the binary, but nothing opens it.
 13. **Apple Health.** Closed in U7e (D-122): every drink is written, whoever logged it, and the write switch is obeyed. Tested against the simulator's Health store, the widget's button included. A drink logged while Sip is not running goes in when Sip next runs. Locked-phone retries and a real Watch are Unverified.
-14. **Watch on real devices.** Undo and early drinks are fixed in code and tested on the merge (D-119), but no real Watch and iPhone pair was used.
+14. **Watch on real devices.** Undo and early drinks are fixed in code and tested on the merge (D-119), but no real Watch and iPhone pair was used. In U7f a paired iPhone and Watch simulator agreed after: a goal set on the iPhone, a drink on the Watch, a drink on the iPhone, a drink and its undo on the Watch with Sip closed on the iPhone, a Watch drink deleted on the iPhone, and a change to ounces (D-134).
+15. **Duo.** Two iCloud accounts and a signed build are needed to try it (SP-5). U7f found by reading that an invite could not be accepted, a partner was not told of a splash and Stop sharing removed the partner only here; all are written new (D-135) and none has run against iCloud.
+16. **Known limits left.** A deletion on a second iPhone, and an edit made while the Health switch is off, are not corrected in Health. The complication follows only after the Watch app has run. A friend joins by link, so the circle size limit holds only on the Invite button. A drink re-typed in a build before U7f keeps its old blue tile until a colour is picked.
 15. **667 pt screens.** Closed in U7e (D-125): the undo message is whole at every text size, looked at on an iPhone SE simulator.
 16. **Selected tab in Dark Mode by day.** It stays black, not blue; iOS 26 ignores the tint there (D-126).
 
 ## Owner steps in order
 
-1. Read this report, then approve or change D-31 to D-128, the derived rules above first.
+1. Read this report, then approve or change D-31 to D-136, the derived rules above first.
 2. **Gate B:** install from Xcode and try Today on the phone. The list is in `OWNER_TODO.md`; add the U4 and U6 items to the same session.
 3. **Gate C:** walk the Gallery in light and dark (`OWNER_TODO.md`, "Gate C").
 4. Decide on the fallback species art.
