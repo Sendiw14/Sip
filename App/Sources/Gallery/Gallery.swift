@@ -131,6 +131,8 @@ enum Gallery {
     static var runElapsed: TimeInterval { fixtureID == "S0307" ? 24 * 60 + 10 : 0 }
     /// S0106 draws the signed-in state; the simulator is not signed in to iCloud, so the Gallery says it is.
     static var cloudPreview: String? { fixtureID == "S0106" ? "Signed in to iCloud." : nil }
+    /// S0409 draws "Good" selected; a real check-in starts with no chip selected.
+    static var energyLevel: Int? { fixtureID == "S0409" ? 4 : nil }
     private static var fixtureID: String? { UserDefaults.standard.string(forKey: "SipFixture") }
 
     /// S0503 is a Gallery entry; the tapped-fish still (M-10 evidence) is `-SipReefStill tag` on S0501, since the

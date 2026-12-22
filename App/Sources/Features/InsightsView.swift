@@ -185,7 +185,7 @@ struct InsightsView: View {
                 }
                 .buttonStyle(.plain)
                 link(.energy, "bolt.fill", "Energy check-in", model.profile.energyCheckIns.count == 1 ? "1 check-in" : "\(model.profile.energyCheckIns.count) check-ins")
-                link(.year, "drop.circle.fill", "Your year in water", model.fmtLong(model.totalCountedML))
+                link(.year, "drop.circle.fill", "Your year in water", model.fmtLong(model.year.totalML))
             }
             .padding(.horizontal, SipSpace.m)
             .background(SipColor.card, in: .rect(cornerRadius: SipRadius.listCard))

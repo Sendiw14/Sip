@@ -270,46 +270,58 @@ struct ThirstForecastView: View {
 struct EnergyCheckInView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @State private var level: Int?
+    @State private var level = Gallery.energyLevel
 
     var body: some View {
         let checkIns = model.profile.energyCheckIns
         let high = checkIns.filter { $0.countedBy2PM >= EnergyEngine.splitML.value }.map(\.level)
         let low = checkIns.filter { $0.countedBy2PM < EnergyEngine.splitML.value }.map(\.level)
-        ScrollView {
-            VStack(alignment: .leading, spacing: SipSpace.l) {
-                Text("3:00 PM CHECK-IN").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
-                Text("How is your energy right now?").font(SipFont.largeTitle)
-                // One row when the words fit whole, otherwise 3 + 2, otherwise one per line.
+        // S0409: a part-height sheet over Today. Insights also pushes it, where the sheet modifiers do nothing.
+        FittedSheet {
+            VStack(alignment: .leading, spacing: SipSpace.m) {
+                Text("3:00 PM CHECK-IN").sipText(.goalLabel).foregroundStyle(SipColor.textSecondary)
+                Text("How is your energy right now?").sipText(.statValue).foregroundStyle(SipColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                // One row when the words fit whole, otherwise 4 + 1 as drawn, 3 + 2, or one per line.
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: SipSpace.s) { chips(1...5) }
+                    VStack(alignment: .leading, spacing: SipSpace.s) {
+                        HStack(spacing: SipSpace.s) { chips(1...4) }
+                        chips(5...5)
+                    }
                     VStack(alignment: .leading, spacing: SipSpace.s) {
                         HStack(spacing: SipSpace.s) { chips(1...3) }
                         HStack(spacing: SipSpace.s) { chips(4...5) }
                     }
                     VStack(alignment: .leading, spacing: SipSpace.s) { chips(1...5) }
                 }
-                if let noticed = EnergyEngine.noticed(checkIns) {
+                let split = model.fmtLong(EnergyEngine.splitML.value)
+                if let noticed = EnergyEngine.noticed(checkIns, split: split) {
                     SipCard {
                         VStack(alignment: .leading, spacing: SipSpace.s) {
                             Text("WHAT SIP NOTICED").font(SipFont.caption).foregroundStyle(SipColor.textSecondary)
                             Text(noticed).font(SipFont.headline)
                             HStack {
-                                StatTile(title: "Below 1.5 L", value: avg(low))
-                                StatTile(title: "Above 1.5 L", value: avg(high))
+                                StatTile(title: "Below \(split)", value: avg(low))
+                                StatTile(title: "Above \(split)", value: avg(high))
                             }
                             Text("Based on \(checkIns.count) check-ins. A pattern, not medical advice.").font(SipFont.footnote)
                         }
                     }
                 } else {
                     Text("After \(EnergyEngine.minCheckIns.value) check-ins, Sip shows whether your water and energy move together. \(checkIns.count) so far.")
-                        .font(SipFont.footnote).foregroundStyle(SipColor.textSecondary)
+                        .sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Button("Save check-in") { save(logGlass: false) }.buttonStyle(.sipPrimary).disabled(level == nil)
                 Button("Log a glass and save") { save(logGlass: true) }.buttonStyle(.sipSecondary).disabled(level == nil)
             }
-            .padding(SipSpace.margin)
+            .padding(.horizontal, SipSpace.margin)
+            .padding(.top, SipSpace.l)
         }
+        .presentationDragIndicator(.visible)
+        .presentationBackground(SipColor.surface)
         .navigationTitle("Energy")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("screen.22")
@@ -346,13 +358,9 @@ struct YearInWaterView: View {
                 Text("SIP \(String(y.year))").sipText(.goalLabel)
                 Text("This year you drank").sipText(.rowTitle)
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    // Follows the unit setting (4.4): "69 litres" as S0406 draws it from 10 litres up, else "2,333 oz",
-                    // "292.3 cups", "4.2 L".
-                    let total = model.unit == .ml && y.totalML >= 10_000
-                        ? ["\(Int((Double(y.totalML) / 1_000).rounded()))", "litres"]
-                        : model.fmtLong(y.totalML).split(separator: " ", maxSplits: 1).map(String.init)
-                    Text(total.first ?? "").sipText(.yearHero).lineLimit(1).minimumScaleFactor(0.4)
-                    Text(total.count > 1 ? total[1] : "").sipText(.heroUnit)
+                    let total = Units.yearTotal(y.totalML, model.unit)
+                    Text(total.number).sipText(.yearHero).lineLimit(1).minimumScaleFactor(0.4)
+                    Text(total.word).sipText(.heroUnit)
                 }
                 // The 150 pt line box carries a tall ascent; S0406 sets the number close to the lines around it.
                 .padding(.vertical, -20)
@@ -386,7 +394,7 @@ struct YearInWaterView: View {
     }
 
     private var year: YearReplay.Year {
-        YearReplay.year(Int(model.todayKey.prefix(4)) ?? 2026, history: model.history, entries: model.entries, pearlKeys: Set(model.pearlKeys))
+        model.year
     }
 
     private func bathtubWords(_ n: Double) -> String {
@@ -588,9 +596,11 @@ struct ShareCardView: View {
                         .padding(.top, 12)
                     Text("day streak").font(.title2.weight(.semibold))
                 case .year:
-                    Text("\(model.totalCountedML / 1_000)").scaledFont(96, weight: .heavy, design: .rounded)
+                    let total = Units.yearTotal(model.year.totalML, model.unit)
+                    Text(total.number).scaledFont(96, weight: .heavy, design: .rounded)
+                        .lineLimit(1).minimumScaleFactor(0.4)
                         .padding(.top, 24)
-                    Text("litres this year").font(.title2.weight(.semibold))
+                    Text("\(total.word) this year").font(.title2.weight(.semibold))
                 case .reefdex:
                     Text("\(model.reef.foundIDs.count)/\(ReefCatalog.species.count)").scaledFont(80, weight: .heavy, design: .rounded)
                         .padding(.top, 32)

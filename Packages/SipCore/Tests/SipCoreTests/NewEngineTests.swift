@@ -179,6 +179,13 @@ private func entry(_ iso: String, _ ml: Int, _ kind: DrinkKind = .water) -> Drin
         #expect(Units.toML(1, .cups) == 237)
     }
 
+    @Test func yearTotalFollowsTheUnit() {
+        #expect(Units.yearTotal(69_000, .ml) == ("69", "litres"))
+        #expect(Units.yearTotal(4_200, .ml) == ("4.2", "L"))
+        #expect(Units.yearTotal(69_000, .oz) == ("2,333", "oz"))
+        #expect(Units.yearTotal(69_000, .cups) == ("291.1", "cups"))
+    }
+
     @Test func mixGroups() {
         let mix = InsightsEngine.mix([entry("2026-12-13T08:00:00", 250), entry("2026-12-13T09:00:00", 180, .coffee)])
         #expect(mix.first?.group == "Water")

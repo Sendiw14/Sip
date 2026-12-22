@@ -113,7 +113,8 @@ public enum EnergyEngine {
     public static let minDifference = Constant(0.5, .assumed)
 
     /// The "What Sip noticed" line, or nil when there is not enough data or no clear difference.
-    public static func noticed(_ checkIns: [EnergyCheckIn]) -> String? {
+    /// `split` is `splitML` in the person's unit.
+    public static func noticed(_ checkIns: [EnergyCheckIn], split: String = "1.5 L") -> String? {
         guard checkIns.count >= minCheckIns.value else { return nil }
         let high = checkIns.filter { $0.countedBy2PM >= splitML.value }.map(\.level)
         let low = checkIns.filter { $0.countedBy2PM < splitML.value }.map(\.level)
@@ -121,7 +122,7 @@ public enum EnergyEngine {
         let diff = Double(high.reduce(0, +)) / Double(high.count) - Double(low.reduce(0, +)) / Double(low.count)
         guard abs(diff) >= minDifference.value else { return nil }
         return diff > 0
-            ? "On days you reach 1.5 L by 2 PM, you rate your afternoon energy higher."
-            : "On days you reach 1.5 L by 2 PM, you rate your afternoon energy lower."
+            ? "On days you reach \(split) by 2 PM, you rate your afternoon energy higher."
+            : "On days you reach \(split) by 2 PM, you rate your afternoon energy lower."
     }
 }

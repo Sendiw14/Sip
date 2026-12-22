@@ -24,7 +24,7 @@ struct MomentRouter: ViewModifier {
         case .safety: TooMuchWaterView()
         case .streakRisk: StreakRiskView()
         case .splash: SplashReceivedView()
-        case .energy: NavigationStack { EnergyCheckInView().sipRoutes() }
+        case .energy: EnergyCheckInView()
         // S0105: a part-height sheet over Today, opaque so its grey lines keep their contrast.
         case .connectHealth: ConnectHealthView().presentationDetents([.medium, .large]).presentationBackground(SipColor.surface)
         default: EmptyView()
