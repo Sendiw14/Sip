@@ -93,7 +93,7 @@ Mint Wrasse, Coral Puff, Night Tetra, Sea Glass, Reef Ray, Lantern Fish, Amber G
 ## Open defects and risks
 
 1. **Fidelity.** No note says fail, but 68 screens rest on deviations the owner has not approved (see Screens).
-2. **Accessibility audit.** It does not report zero (11.4): there are 83 issues, held by the ratchet (limit 85). U7e checked them:
+2. **Accessibility audit.** It does not report zero (11.4): there are 81 issues in the U7f run (83 in U7e, whose breakdown follows), held by the ratchet (limit 85). U7e checked them:
    - Contrast (37). Every one was measured on its own pixels (`TEST_RUNNER_MEASURE_DIR`). 35 read 4.6:1 or better. "Save check-in" reads 2.1:1 because the button is disabled, which the contrast rule exempts. "Stop sharing with Maya" lies under the home bar in the picture; its colour is 5.5:1. The measuring found three real faults, now fixed (D-127).
    - Dynamic Type (35). Each text was compared at the default and at the largest standard size (`TEST_RUNNER_MEASURE_SIZE`). Of the 35 flagged in U7d, 28 grow. The other 7 were not proven by measuring: 4 are rows and headers with a minimum height, 3 are links and notes the list does not report. All 7 use scaling fonts in the code; read again in U7f, all are false alarms. The two buttons new on screen 77 were seen growing.
    - Hidden text (2). By design: the weekday letters and coming days on Month, and the axis of the Forecast chart, which VoiceOver reads as one sentence.

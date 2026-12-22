@@ -145,3 +145,5 @@ U7c verify full: passed 2026-12-22 on `7b566c4` (audit 70, limit 91).
 | TU7f | Duo: accept an invite, stop sharing, take back the shared day, show splashes | Implemented; the CloudKit part Unverified (needs two iCloud accounts) | D-135, `DuoTests` |
 
 U7d verify full: passed 2026-12-22 on `f116a3e` (audit 85, limit lowered from 91 to 85). The first run failed on the audit (109); part-height sheets were audited without being pulled up, see "Tests before and after" in gate-D.md. After the pass only this line changed.
+
+U7f verify full: passed 2026-12-22 on `91e6e84`, from a fresh install (81 core tests, 51 app tests, 20 UI tests of which the launch metric is skipped by design, audit 81, limit 85). The first run, on `8f6aec7`, failed: StoreKitTest gives no products to the first test process after an install, on the earlier `main` too, and three Health tests were skipped because access read as not determined, on an overloaded Mac; the cause of that was not found and it did not happen again. The check now wakes StoreKitTest first and fails on a skipped Health test. After the pass only documents changed.
