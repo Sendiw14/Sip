@@ -143,7 +143,8 @@ struct InsightsView: View {
                     return "\(name) \(litres(day.countedML))\(day.isGoalDay ? ", goal" : "")"
                 }.joined(separator: ". "))
 
-            HStack(spacing: SipSpace.m) {
+            let tiles = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: SipSpace.m)) : AnyLayout(HStackLayout(spacing: SipSpace.m))
+            tiles {
                 StatTile(title: "Goal days", value: "\(summary.goalDays) of \(length)", symbol: "target", tint: SipColor.coral)
                 StatTile(title: "Streak", value: "\(model.streak) day\(model.streak == 1 ? "" : "s")", symbol: "flame.fill", tint: SipColor.warmth)
             }

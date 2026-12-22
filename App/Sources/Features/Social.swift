@@ -331,6 +331,7 @@ private struct DuoGlass: View {
     let art: Art
     var dimmed = false
     var lastSeen: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var waterHeight: CGFloat { Self.height * min(max(Double(percent) / 100, 0.16), 0.74) }
 
@@ -338,6 +339,7 @@ private struct DuoGlass: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 Text(initial).sipText(.tag).foregroundStyle(SipColor.action)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)  // stays inside its 26 pt circle
                     .frame(width: 26, height: 26)
                     .background(.white, in: .circle)
                     .overlay(Circle().strokeBorder(SipColor.action.opacity(0.25), lineWidth: 1))
@@ -354,10 +356,13 @@ private struct DuoGlass: View {
                 Text(detail).sipText(.caption).foregroundStyle(SipColor.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
+                    // Larger text reaches down into the darker water, where ink is hard to read, so it gets its own ground.
+                    .padding(typeSize.isAccessibilitySize ? SipSpace.s : 0)
+                    .background { if typeSize.isAccessibilitySize { RoundedRectangle(cornerRadius: SipRadius.tag).fill(.white) } }
                 if let lastSeen {
                     Text(lastSeen).sipText(.caption).foregroundStyle(SipColor.ink)
                         .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(.white, in: .capsule)
+                        .background(.white, in: typeSize.isAccessibilitySize ? AnyShape(.rect(cornerRadius: SipRadius.tag)) : AnyShape(.capsule))
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -389,13 +394,18 @@ private struct DuoGlass: View {
                     case .mine:
                         Image("kelp").resizable().scaledToFit().frame(height: 150).position(x: w * 0.1, y: h - 75)
                         Image("staghorn-pink").resizable().scaledToFit().frame(width: w * 0.34).position(x: w * 0.78, y: h - w * 0.22)
-                        Image("blue-tang").resizable().scaledToFit().frame(width: w * 0.44).position(x: w * 0.42, y: h * 0.45)
+                        // The larger fish of each glass swims where text at accessibility sizes sits.
+                        if !typeSize.isAccessibilitySize {
+                            Image("blue-tang").resizable().scaledToFit().frame(width: w * 0.44).position(x: w * 0.42, y: h * 0.45)
+                        }
                         Image("clown-fish").resizable().scaledToFit().frame(width: w * 0.24).position(x: w * 0.24, y: h * 0.73)
                     case .theirs:
                         Image("kelp").resizable().scaledToFit().frame(height: 140).position(x: w * 0.88, y: h - 70)
                         Image("staghorn-gold").resizable().scaledToFit().frame(width: w * 0.34).position(x: w * 0.24, y: h - w * 0.22)
                         Image("moon-jelly").resizable().scaledToFit().frame(width: w * 0.17).position(x: w * 0.73, y: h * 0.22)
-                        Image("golden-koi").resizable().scaledToFit().frame(width: w * 0.5).position(x: w * 0.44, y: h * 0.4)
+                        if !typeSize.isAccessibilitySize {
+                            Image("golden-koi").resizable().scaledToFit().frame(width: w * 0.5).position(x: w * 0.44, y: h * 0.4)
+                        }
                         Image("clown-fish").resizable().scaledToFit().frame(width: w * 0.22).position(x: w * 0.6, y: h * 0.68)
                     }
                 }

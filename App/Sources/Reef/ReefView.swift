@@ -9,6 +9,7 @@ struct ReefView: View {
     @Environment(AppModel.self) private var model
     @Environment(ReefWorld.self) private var world
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var depth = 0.0
@@ -69,8 +70,10 @@ struct ReefView: View {
                     // Every swim keeps the way back in sight, as S0503 draws it (D-90).
                     if chromeHidden {
                         GlassChip(text: "Tap anywhere to bring controls back", symbol: "hand.tap.fill", recipe: .dark)
-                            .frame(maxWidth: .infinity)
-                            .offset(y: size.height - 68 * k)
+                            // At accessibility sizes the chip takes several lines, so it is held by its foot and grows up.
+                            .padding(typeSize.isAccessibilitySize ? SipSpace.floatingMargin : 0)
+                            .frame(maxWidth: .infinity, maxHeight: typeSize.isAccessibilitySize ? .infinity : nil, alignment: .bottom)
+                            .offset(y: typeSize.isAccessibilitySize ? 0 : size.height - 68 * k)
                             .allowsHitTesting(false)
                             .transition(.opacity)
                     }
@@ -265,6 +268,8 @@ struct ReefView: View {
                     .accessibilityLabel("Reefdex")
                 }
                 .font(.body.weight(.semibold))
+                // Past this size the symbols outgrow their 44 pt frames and run together.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 6)
                 .sipGlass(.dark, in: .capsule)

@@ -109,7 +109,11 @@ struct ReefdexView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @Environment(\.reefZoom) private var zoom
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: SipSpace.m), count: 3)
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// At accessibility sizes a name needs half the width, and wraps.
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: SipSpace.m), count: typeSize.isAccessibilitySize ? 2 : 3)
+    }
 
     var body: some View {
         let reef = model.reef
@@ -158,11 +162,12 @@ struct ReefdexView: View {
                 .frame(height: 64)
                 Text(found || next != nil ? s.name : "?").sipText(.tag)
                     .foregroundStyle(found ? .white : .white.opacity(0.75))
-                    .lineLimit(1).minimumScaleFactor(0.75)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.75)
                 if let left {
                     Text("\(left) goal day\(left == 1 ? "" : "s")").sipText(.footnote).foregroundStyle(.white.opacity(0.75))
                 }
             }
+            .multilineTextAlignment(typeSize.isAccessibilitySize ? .center : .leading)
             .padding(.vertical, SipSpace.m)
             .frame(maxWidth: .infinity, minHeight: 122)
             .background(.white.opacity(found ? 0.16 : 0.08), in: .rect(cornerRadius: 20))

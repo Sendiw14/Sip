@@ -5,17 +5,21 @@ import SwiftUI
 struct DayDetailView: View {
     let dayKey: String
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var editing: DrinkEntry?
 
     var body: some View {
         let entries = model.entries(on: dayKey)
         let counted = model.counted(on: dayKey)
+        let total = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
         ScrollView {
             VStack(alignment: .leading, spacing: SipSpace.m) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(dayTitle).sipText(.sectionTitle).foregroundStyle(SipColor.textPrimary).accessibilityAddTraits(.isHeader)
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    total {
                         Text(Units.number(counted, model.unit)).sipText(.dayTotal).foregroundStyle(SipColor.textPrimary)
+                            .lineLimit(1).minimumScaleFactor(0.5)
                         Text("\(Units.suffix(model.unit)) of \(Units.number(model.goalML, model.unit))").sipText(.rowTitle).foregroundStyle(SipColor.textSecondary)
                     }
                     .accessibilityElement(children: .combine)
@@ -159,6 +163,7 @@ private struct StepArea: Shape {
 /// 19 Month: heat map with five levels, goal-day count, average and best streak from the ledger (C-14).
 struct MonthView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
 
     var body: some View {
@@ -174,6 +179,7 @@ struct MonthView: View {
         let best = StreakEngine.longestRun(model.history, where: \.countsForStreak)
 
         let monthLength = (parts.count == 3 ? DayBucketing.date(for: firstOfMonth).flatMap { Calendar.current.range(of: .day, in: .month, for: $0)?.count } : nil) ?? daysSoFar
+        let tiles = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: SipSpace.m)) : AnyLayout(HStackLayout(spacing: SipSpace.m))
         ScrollView {
             VStack(alignment: .leading, spacing: SipSpace.l) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -195,6 +201,7 @@ struct MonthView: View {
                     ForEach(max(daysSoFar + 1, 1)...max(monthLength, daysSoFar + 1), id: \.self) { n in
                         if n <= monthLength {
                             Text("\(n)").sipText(.caption).foregroundStyle(SipColor.textSecondary)
+                                .lineLimit(1).minimumScaleFactor(0.4).padding(.horizontal, 5)
                                 .frame(width: 42, height: 42)
                                 .overlay(Circle().stroke(SipColor.divider, lineWidth: 1.5))
                                 .frame(maxWidth: .infinity)
@@ -203,7 +210,7 @@ struct MonthView: View {
                     }
                 }
                 .padding(.top, 10)
-                HStack(spacing: SipSpace.m) {
+                tiles {
                     StatTile(title: "Average", value: model.fmt(average))
                     StatTile(title: "Best streak", value: "\(best) day\(best == 1 ? "" : "s")")
                 }
@@ -245,6 +252,8 @@ struct HeatCell: View {
             // Ink once the water reaches the number: white on the light water measured under 4.5:1 (D-87).
             Text("\(dayNumber)")
                 .font(.caption.weight(.semibold).monospacedDigit())
+                // The number shrinks to stay inside its 42 pt circle.
+                .lineLimit(1).minimumScaleFactor(0.4).padding(.horizontal, 5)
                 .foregroundStyle(day.isGoalDay ? Color.white : level >= 0.5 ? SipColor.ink : SipColor.textPrimary)
         }
         .frame(width: 42, height: 42)

@@ -211,6 +211,8 @@ struct CompactStepper: View {
         let enabled = range.contains(value + delta)
         return Button { withAnimation(SipMotion.tap) { change(delta) } } label: {
             Image(systemName: symbol).font(.subheadline.weight(.semibold))
+                // Past this size the two symbols outgrow their halves of the pill and run together.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .foregroundStyle(colour.opacity(enabled ? 1 : 0.3))
                 .frame(width: 36, height: 44)
                 .frame(width: 44, alignment: delta < 0 ? .trailing : .leading)
@@ -327,6 +329,7 @@ struct PrivacyDataView: View {
 
     var body: some View {
         Form {
+            ListTitle("Privacy and data")
             Section {
                 Group {
                     SettingToggle("Write water to Health", symbol: "heart.fill", tint: SipColor.coral, isOn: Binding(get: { model.profile.healthWrite }, set: { on in
@@ -359,7 +362,7 @@ struct PrivacyDataView: View {
             }
         }
         .navigationTitle("Privacy and data")
-        .plainList()
+        .plainList(titleInPage: true)
         .settingList()
         .sheet(isPresented: $showDelete) { DeleteAllSheet() }
         .accessibilityIdentifier("screen.39")
@@ -551,6 +554,7 @@ struct PrivacyGlanceView: View {
 
     var body: some View {
         List {
+            ListTitle("Privacy at a glance")
             ForEach(PrivacyInventory.facts(iCloudSync: model.profile.iCloudSync, shareWithDuo: model.profile.shareWithDuo)) { fact in
                 SettingLabel(symbol: fact.symbol, tint: Self.tint(fact.symbol), title: fact.title, subtitle: fact.detail).settingRow()
             }
@@ -565,7 +569,7 @@ struct PrivacyGlanceView: View {
             }
         }
         .navigationTitle("Privacy at a glance")
-        .plainList()
+        .plainList(titleInPage: true)
         .settingList()
         .accessibilityIdentifier("screen.72")
     }
@@ -944,24 +948,26 @@ struct PlusWelcomeView: View {
                 .ignoresSafeArea()
                 .opacity(0.4 + 0.6 * night)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: SipSpace.m) {
-                Spacer()
-                Text("Welcome to\nSip Plus").sipText(PlusPaywallView.headline).accessibilityAddTraits(.isHeader)
-                Text("The night reef is open, and a Moon Jelly joined your reef.").sipText(.body)
-                VStack(alignment: .leading, spacing: 10) {
-                    Label("Thirst forecast", systemImage: "sun.max.fill")
-                    Label("Run mode", systemImage: "figure.run")
-                    Label("Reef themes", systemImage: "paintpalette.fill")
-                    Label("Widgets and Watch", systemImage: "applewatch")
+            FitOrScroll {
+                VStack(alignment: .leading, spacing: SipSpace.m) {
+                    Spacer()
+                    Text("Welcome to\nSip Plus").sipText(PlusPaywallView.headline).accessibilityAddTraits(.isHeader)
+                    Text("The night reef is open, and a Moon Jelly joined your reef.").sipText(.body)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label("Thirst forecast", systemImage: "sun.max.fill")
+                        Label("Run mode", systemImage: "figure.run")
+                        Label("Reef themes", systemImage: "paintpalette.fill")
+                        Label("Widgets and Watch", systemImage: "applewatch")
+                    }
+                    .sipText(.rowTitleSmall)
+                    Button("Dive in") { dismiss() }.buttonStyle(.sipOnScene)
+                        .padding(.top, 38).padding(.horizontal, -4)
                 }
-                .sipText(.rowTitleSmall)
-                Button("Dive in") { dismiss() }.buttonStyle(.sipOnScene)
-                    .padding(.top, 38).padding(.horizontal, -4)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, SipSpace.xl)
+                .padding(.bottom, SipSpace.m)
             }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, SipSpace.xl)
-            .padding(.bottom, SipSpace.m)
         }
         .sensoryFeedback(.success, trigger: done)
         .accessibilityIdentifier("screen.54")

@@ -43,8 +43,8 @@ enum SipColor {
     static let violet = Color(hex: 0x7B4FE0)
     static let teal = Color(hex: 0x17A596)
     static let brown = Color(hex: 0x8A5A2B)
-    /// Mint dark enough for small text on white.
-    static let mintText = Color(hex: 0x0E7A53)
+    /// Mint for small text: dark enough on white, bright enough on the dark surface.
+    static let mintText = dynamic(0x0E7A53, 0x2BC48A)
     static let ink = Color(hex: 0x0B1220)
 
     static let waterTop = dynamic(0x7CC0FF, 0x1F5FB8)  // dark: white text over it stays above 4.5:1
