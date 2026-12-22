@@ -18,6 +18,10 @@ run() { "$@" >> "$log" 2>&1 || { echo "FAILED: $*  (see $log)"; tail -30 "$log";
 
 step "xcodegen"; run xcodegen generate
 step "SipCore swift test"; (cd Packages/SipCore && swift test) >> "$log" 2>&1 || { echo "FAILED: SipCore tests (see $log)"; exit 1; }
+# StoreKitTest gives no products to the first test process after an install (main too, 2026-12-22). This run only wakes
+# it; its result does not count, and the same tests must pass in the SipTests step.
+step "StoreKitTest warm-up"; xcodebuild test -scheme Sip -destination "id=$SIM" -derivedDataPath $DD \
+    -only-testing:SipTests/StoreTests/testProductsLoadAndNothingIsOwned > build/verify-warmup.log 2>&1 || true
 if [[ "$mode" == "full" ]]; then
     # Allows Health on the simulator first; without it the tests that write to the real Health store are skipped.
     step "Health access"; run xcodebuild test -scheme Sip -destination "id=$SIM" -derivedDataPath $DD -only-testing:SipUITests/HealthAccessTests
@@ -25,6 +29,7 @@ fi
 step "SipTests"; run xcodebuild test -scheme Sip -destination "id=$SIM" -derivedDataPath $DD -only-testing:SipTests
 
 if [[ "$mode" == "full" ]]; then
+    ! grep -q "Allow Sip to write water in Health first" "$log" || { echo "FAILED: the Health tests were skipped (see $log)"; exit 1; }
     step "SipWatch build"; run xcodebuild build -scheme SipWatch -destination 'generic/platform=watchOS Simulator' -derivedDataPath $DD
     step "SipUITests"; run xcodebuild test -scheme Sip -destination "id=$SIM" -derivedDataPath $DD -only-testing:SipUITests \
         -skip-testing:SipUITests/AccessibilityAuditTests -skip-testing:SipUITests/TextBoxExportTests -skip-testing:SipUITests/HealthAccessTests
