@@ -918,7 +918,7 @@ struct EditPresetView: View {
                     Button(role: .destructive) {
                         model.updateProfile { $0.presets.removeAll { $0.id == presetID } }
                         dismiss()
-                    } label: { Text("Delete drink").font(.settingTitle) }
+                    } label: { Text("Delete drink").font(.settingTitle).foregroundStyle(SipColor.dangerText) }
                     .settingRow()
                 }
             }

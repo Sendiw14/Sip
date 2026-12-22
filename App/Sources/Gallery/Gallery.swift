@@ -145,8 +145,10 @@ enum Gallery {
         return nil
     }
 
-    /// S0204 holds the undo toast for its still instead of letting it go after 10 s.
+    /// S0204 holds the undo toast for its still instead of letting it go after 10 s; `-SipHoldToast YES` does so for a
+    /// layout test, which on a busy Mac can take longer than that to read the screen.
     static var holdsToast: Bool {
+        if LaunchOptions.arguments?.bool(forKey: "SipHoldToast") == true { return true }
         if case .toast = launch?.show { return true }
         return false
     }

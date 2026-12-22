@@ -252,7 +252,7 @@ struct DuoView: View {
                     Button("Try again") { Task { await model.duo.refresh() } }.buttonStyle(.sipSecondary)
                 }
                 Button("Stop sharing with \(name)", role: .destructive) { Task { await model.duo.remove(p) } }
-                    .sipText(.footnote).minTapTarget()
+                    .sipText(.footnote).foregroundStyle(SipColor.dangerText).minTapTarget()
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.top, 18)
@@ -333,6 +333,9 @@ private struct DuoGlass: View {
     var lastSeen: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// The larger fish of each glass swims where text at accessibility sizes sits, and in low water right behind the amount.
+    private var roomForLargeFish: Bool { !typeSize.isAccessibilitySize && waterHeight > 130 }
+
     private var waterHeight: CGFloat { Self.height * min(max(Double(percent) / 100, 0.16), 0.74) }
 
     var body: some View {
@@ -394,8 +397,7 @@ private struct DuoGlass: View {
                     case .mine:
                         Image("kelp").resizable().scaledToFit().frame(height: 150).position(x: w * 0.1, y: h - 75)
                         Image("staghorn-pink").resizable().scaledToFit().frame(width: w * 0.34).position(x: w * 0.78, y: h - w * 0.22)
-                        // The larger fish of each glass swims where text at accessibility sizes sits.
-                        if !typeSize.isAccessibilitySize {
+                        if roomForLargeFish {
                             Image("blue-tang").resizable().scaledToFit().frame(width: w * 0.44).position(x: w * 0.42, y: h * 0.45)
                         }
                         Image("clown-fish").resizable().scaledToFit().frame(width: w * 0.24).position(x: w * 0.24, y: h * 0.73)
@@ -403,7 +405,7 @@ private struct DuoGlass: View {
                         Image("kelp").resizable().scaledToFit().frame(height: 140).position(x: w * 0.88, y: h - 70)
                         Image("staghorn-gold").resizable().scaledToFit().frame(width: w * 0.34).position(x: w * 0.24, y: h - w * 0.22)
                         Image("moon-jelly").resizable().scaledToFit().frame(width: w * 0.17).position(x: w * 0.73, y: h * 0.22)
-                        if !typeSize.isAccessibilitySize {
+                        if roomForLargeFish {
                             Image("golden-koi").resizable().scaledToFit().frame(width: w * 0.5).position(x: w * 0.44, y: h * 0.4)
                         }
                         Image("clown-fish").resizable().scaledToFit().frame(width: w * 0.22).position(x: w * 0.6, y: h * 0.68)

@@ -26,6 +26,7 @@ final class WatchModel {
         container = Self.makeContainer()
         SharedStore.linkContext = container.mainContext
         WatchLink.shared.onReceive = { [weak self] in self?.reload() }
+        WatchLink.shared.onActivate = { [weak self] in self?.reload() }
         WatchLink.shared.activate()
         reload()
     }
@@ -76,6 +77,7 @@ final class WatchModel {
 
     func reload() {
         snapshot = LedgerService.snapshot(in: container.mainContext)
+        WatchLink.shared.sendList(snapshot.entries)
         WidgetCenter.shared.reloadAllTimelines()
     }
 }

@@ -29,7 +29,7 @@ enum DayPhase { case morning, day, night, goalDone }
 
 /// Full-screen moments and sheets opened from anywhere: deep links, notifications, intents.
 enum Moment: String, Identifiable {
-    case log, pour, scan, camera, askSip, forecast, run, paywall, plusWelcome, safety, streakRisk, splash, recap, energy, connectHealth
+    case log, pour, scan, camera, askSip, forecast, run, paywall, plusWelcome, safety, streakRisk, splash, recap, energy, connectHealth, watchDiffers
     var id: String { rawValue }
 }
 
@@ -59,6 +59,10 @@ final class AppModel {
     var searchActive = false
     var moment: Moment?
     var logDayKey: String?
+    /// 77: drinks the Watch holds that this iPhone has never seen. The sheet asks about them once per launch.
+    private(set) var onlyOnWatch: [DrinkEntry] = []
+    private var watchList: [WatchLink.Transfer] = []
+    @ObservationIgnored private var askedAboutWatch = false
     var notificationStatus: UNAuthorizationStatus = .notDetermined
     var nudgesSentToday = 0
     /// 42: drinks always save locally; this only drives the banner.
@@ -107,7 +111,7 @@ final class AppModel {
         }
         pathMonitor.start(queue: DispatchQueue(label: "sip.path"))
         NotificationCenter.default.addObserver(forName: .sipLedgerChanged, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.reloadFromStore() }
+            MainActor.assumeIsolated { self?.ledgerChangedOutside() }
         }
     }
 
@@ -304,6 +308,8 @@ final class AppModel {
     @discardableResult
     func log(_ kind: DrinkKind, volumeML: Int, at date: Date? = nil, source: EntrySource = .manual, note: String? = nil,
              factorPercent: Int? = nil) -> DrinkEntry {
+        // A notification button logs in the background, where the clock has stood still since the app was last open.
+        tick()
         let volume = min(max(volumeML, 1), 2_000)
         let foundBefore = reef.foundIDs
         let fishBefore = fishToday
@@ -334,7 +340,6 @@ final class AppModel {
             celebration = Celebration(reachedAt: now, countedML: countedToday, streak: streak)
             updateProfile { $0.celebratedDayKey = todayKey }
         }
-        Task { await health.save(entry) }
         afterWrite()
         return entry
     }
@@ -350,6 +355,7 @@ final class AppModel {
 
     func update(_ entry: DrinkEntry) {
         guard let record = record(for: entry.id) else { return }
+        tick()
         var edited = entry
         edited.countedML = HydrationCatalog.counted(volumeML: entry.volumeML, factorPercent: entry.factorPercent)
         edited.dayKey = DayBucketing.dayKey(for: entry.loggedAt, timeZone: TimeZone(identifier: entry.tzID) ?? timeZone,
@@ -357,17 +363,16 @@ final class AppModel {
         record.apply(edited, now: now)
         save()
         reload()
-        Task { await health.save(edited, version: Int(now.timeIntervalSince1970)) }
         afterWrite()
     }
 
     func delete(_ id: UUID) {
         guard let record = record(for: id) else { return }
+        tick()
         record.deletedAt = now
         record.updatedAt = now
         save()
         reload()
-        Task { await health.delete(id) }
         afterWrite()
     }
 
@@ -428,7 +433,14 @@ final class AppModel {
         let snapshot = LedgerService.snapshot(in: context, now: now, timeZone: timeZone)
         Task { await SipActivityController.update(snapshot) }
         Task { await publishDuo() }
+        Task { await syncHealth() }
         WatchLink.shared.sendToday(goalML: goalML, countedML: countedToday, dayKey: todayKey)
+    }
+
+    /// Fixtures stay out of Health: their drinks are made up and their clock is pinned.
+    func syncHealth() async {
+        guard !isFixture else { return }
+        await health.sync(context, writes: profile.healthWrite)
     }
 
     func publishDuo() async {
@@ -459,7 +471,6 @@ final class AppModel {
     /// Screen 53: removes every drink, the profile, Health samples Sip wrote, notifications,
     /// Live Activities, widget data and preferences, then returns to onboarding.
     func deleteAllData() async {
-        await health.deleteAllWritten()
         do {
             try context.delete(model: DrinkEntryRecord.self)
             try context.delete(model: ProfileRecord.self)
@@ -467,6 +478,8 @@ final class AppModel {
         } catch {
             Self.log.error("Delete all failed: \(error.localizedDescription, privacy: .public)")
         }
+        // After the drinks, so a sync running now finds nothing to write again.
+        await health.deleteAllWritten()
         nudges.cancelAll()
         await SipActivityController.endAll()
         for key in [SharedStore.Keys.iCloudSync, SharedStore.Keys.pendingRoute, SharedStore.Keys.syncError,
@@ -554,10 +567,39 @@ final class AppModel {
 
     // MARK: - Storage
 
-    /// A Watch drink landed or was undone: widgets, nudges and the Watch's total follow, as after a phone log.
-    func watchChangedLedger() {
+    /// The Watch, a widget, Siri or a control changed the ledger: nudges, the Watch's total and Health follow, as after a
+    /// log in the app.
+    func ledgerChangedOutside() {
+        tick()
         reloadFromStore()
         afterWrite()
+    }
+
+    func watchListed(_ list: [WatchLink.Transfer]) {
+        watchList = list
+        onlyOnWatch = WatchLink.unknown(list, in: context, now: now)
+        guard !isFixture, !onlyOnWatch.isEmpty else { return }
+        Task {
+            // The drink itself may be a moment behind the list.
+            try? await Task.sleep(for: .seconds(5))
+            askAboutWatch()
+        }
+    }
+
+    /// Never over another sheet or during onboarding; asked again when the app is next opened.
+    func askAboutWatch() {
+        guard !isFixture else { return }
+        onlyOnWatch = WatchLink.unknown(watchList, in: context, now: now)
+        guard !onlyOnWatch.isEmpty, !askedAboutWatch, moment == nil, celebration == nil, profile.onboardingDone else { return }
+        askedAboutWatch = true
+        moment = .watchDiffers
+    }
+
+    /// The drinks to count are added by id; the others are remembered as removed, so they are not asked about again.
+    func settleWatch(adding ids: Set<UUID>) {
+        for entry in onlyOnWatch { WatchLink.merge(entry, deleted: !ids.contains(entry.id), in: context, now: clock()) }
+        onlyOnWatch = []
+        ledgerChangedOutside()
     }
 
     func reloadFromStore() {

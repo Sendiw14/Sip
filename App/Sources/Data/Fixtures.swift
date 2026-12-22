@@ -86,5 +86,9 @@ enum Fixtures {
                                       dayStartMinutes: start, note: note))
         }
         model.seed(entries, profile: profile)
+        // 77, opened by `-SipOpen watchDiffers`: two drinks only the Watch has.
+        model.watchListed([(DrinkKind.water, 250, 11, 20), (.tea, 240, 14, 10)].compactMap { kind, ml, h, m in
+            WatchLink.Transfer(WatchLink.encode(DrinkEntry(kind: kind, volumeML: ml, loggedAt: at(today, h, m), timeZone: tz, dayStartMinutes: start)))
+        })
     }
 }
