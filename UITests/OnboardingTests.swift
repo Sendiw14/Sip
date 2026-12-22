@@ -16,8 +16,8 @@ final class OnboardingTests: XCTestCase {
         app.buttons["Continue"].tap()
         XCTAssert(app.buttons["Not now"].waitForExistence(timeout: 3))
         app.buttons["Not now"].tap()
-        XCTAssert(app.buttons["Log your first glass"].waitForExistence(timeout: 3))
-        app.buttons["Log your first glass"].tap()
+        XCTAssert(app.buttons["Log my first glass"].waitForExistence(timeout: 3))
+        app.buttons["Log my first glass"].tap()
         XCTAssert(app.tabBars.buttons["Today"].waitForExistence(timeout: 5), "onboarding did not finish into Today")
     }
 

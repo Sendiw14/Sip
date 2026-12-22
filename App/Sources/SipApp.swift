@@ -41,7 +41,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         model.nudges.registerCategories()
         model.store.start()
         SharedStore.linkContext = model.context
-        WatchLink.shared.onReceive = { [model] in model.reloadFromStore() }
+        WatchLink.shared.onReceive = { [model] in model.watchChangedLedger() }
         WatchLink.shared.activate()
         SipShortcuts.updateAppShortcutParameters()
         return true
@@ -112,17 +112,27 @@ struct SipShortcuts: AppShortcutsProvider {
     }
 }
 
-/// DEBUG-friendly launch arguments (7.7, 16.5):
+/// Launch arguments of a test build (7.7, 16.5); a shipping build ignores them all:
 /// `-SipFixture figmaDay|fresh|heatDay|lightDay|safety|newUser` uses an in-memory store,
 /// `-SipClock 2026-12-13T16:10:00` pins the clock (local time) and lets it run from there, for fixtures only,
 /// `-SipPlus YES|NO` overrides the Plus entitlement for fixtures only,
 /// `-SipOffline YES` shows the offline states for fixtures only.
 enum LaunchOptions {
+    /// Where every `-Sip...` argument is read; nil in a shipping build, so none can open a fixture or set Plus.
+    /// SIP_LAUNCH_ARGUMENTS is only for the Release draw-time run in docs/evidence/sip2/perf.md.
+    static var arguments: UserDefaults? {
+        #if DEBUG || SIP_LAUNCH_ARGUMENTS
+        .standard
+        #else
+        nil
+        #endif
+    }
+
     @MainActor
     static func makeModel() -> AppModel {
-        let defaults = UserDefaults.standard
+        let defaults = arguments
         // A Sip 2.0 screen id (`-SipFixture S0202`) names a Gallery entry, which names the data fixture (11.2).
-        let named = defaults.string(forKey: "SipFixture")
+        let named = defaults?.string(forKey: "SipFixture")
         let entry = Gallery.launch
         let fixture = entry?.fixture ?? named
         var clock: () -> Date = { Date() }
@@ -132,11 +142,11 @@ enum LaunchOptions {
         default: nil
         }
         // Fixtures only, like -SipPlus: a pinned clock on the real store would stamp real drinks with the wrong time.
-        if fixture != nil, let iso = defaults.string(forKey: "SipClock") ?? entry?.clock ?? pinnedDefault, let pinned = localDate(iso) {
+        if fixture != nil, let iso = defaults?.string(forKey: "SipClock") ?? entry?.clock ?? pinnedDefault, let pinned = localDate(iso) {
             let launched = Date()
             clock = { pinned.addingTimeInterval(Date().timeIntervalSince(launched)) }
         }
-        let plus: Bool? = fixture == nil ? nil : defaults.object(forKey: "SipPlus").map { _ in defaults.bool(forKey: "SipPlus") } ?? entry?.plus
+        let plus: Bool? = fixture == nil ? nil : defaults?.object(forKey: "SipPlus").map { _ in defaults?.bool(forKey: "SipPlus") == true } ?? entry?.plus
         let weather: WeatherSnapshot? = switch fixture {
         case nil, "fresh": nil
         case "heatDay": .curve(max: 33, humid: true)
@@ -144,14 +154,15 @@ enum LaunchOptions {
         }
         let start = clock()
         let todayKey = DayBucketing.dayKey(for: start, timeZone: .current, dayStartMinutes: 240)
-        let partners: [Partner]? = switch fixture {
+        var partners: [Partner]? = switch fixture {
         case nil: nil
         case "fresh", "newUser": []
         default: [InMemorySharing.maya(todayKey: todayKey, now: start)]
         }
+        if entry?.solo == true { partners = [] }
         let model = AppModel(inMemory: fixture != nil, clock: clock, weatherFixture: weather, plusOverride: plus, partners: partners)
         if let fixture, fixture != "fresh" { Fixtures.seed(fixture, into: model) }
-        if fixture != nil { model.forceOffline = defaults.bool(forKey: "SipOffline") || entry?.offline == true }
+        if fixture != nil { model.forceOffline = defaults?.bool(forKey: "SipOffline") == true || entry?.offline == true }
         if let entry { Gallery.apply(entry, to: model) }
         return model
     }

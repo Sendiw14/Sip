@@ -60,6 +60,13 @@ public enum Units {
         }
     }
 
+    /// A year's total as a big number and its word (Your year and the share card, 4.4): "69 litres" from 10 litres up,
+    /// as S0406 draws it, else "4.2 L", "2,333 oz", "292.3 cups".
+    public static func yearTotal(_ ml: Int, _ unit: VolumeUnit) -> (number: String, word: String) {
+        if unit == .ml, ml >= 10_000 { return (Int((Double(ml) / 1_000).rounded()).formatted(), "litres") }
+        return unit == .ml ? ((Double(ml) / 1_000).formatted(.number.precision(.fractionLength(1))), "L") : (number(ml, unit), suffix(unit))
+    }
+
     /// Converts a value typed in the user's unit back to millilitres.
     public static func toML(_ value: Double, _ unit: VolumeUnit) -> Int {
         switch unit {

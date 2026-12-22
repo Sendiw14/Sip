@@ -20,11 +20,22 @@ final class WatchLink: NSObject, WCSessionDelegate {
         WCSession.default.activate()
     }
 
-    /// Watch: send a drink to the phone. A live message lands at once when the phone app is reachable;
-    /// the queued `transferUserInfo` survives the phone being away. Both may arrive; `merge` keeps one.
-    func send(_ entry: DrinkEntry) {
-        guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
-        let payload = Self.encode(entry)
+    /// Drinks logged before the session was ready. Kept on disk, so closing the app at once does not lose them.
+    private static var waiting: [[String: Any]] {
+        get { UserDefaults.standard.array(forKey: "watchLinkWaiting") as? [[String: Any]] ?? [] }
+        set { UserDefaults.standard.set(newValue, forKey: "watchLinkWaiting") }
+    }
+
+    /// Watch: send a drink, or its removal, to the phone. A live message lands at once when the phone app is reachable;
+    /// the queued `transferUserInfo` survives the phone being away. Both may arrive, in any order; `merge` keeps one.
+    func send(_ entry: DrinkEntry, deleted: Bool = false) {
+        guard WCSession.isSupported() else { return }
+        let payload = Self.encode(entry, deleted: deleted)
+        guard WCSession.default.activationState == .activated else { return Self.waiting.append(payload) }
+        transfer(payload)
+    }
+
+    private func transfer(_ payload: [String: Any]) {
         if WCSession.default.isReachable {
             WCSession.default.sendMessage(payload, replyHandler: nil, errorHandler: nil)
         }
@@ -40,25 +51,31 @@ final class WatchLink: NSObject, WCSessionDelegate {
         try? WCSession.default.updateApplicationContext(["goalML": goalML, "countedML": countedML, "dayKey": dayKey])
     }
 
-    /// Inserts a drink from the other device unless its id is already stored. Returns true when it was new.
+    /// Inserts a drink from the other device unless its id is already stored, or removes it. A removal that arrives
+    /// first is stored as removed, so the drink cannot come back after it. Returns true when something changed.
     @discardableResult
-    static func merge(_ entry: DrinkEntry, in context: ModelContext, now: Date = .now) -> Bool {
+    static func merge(_ entry: DrinkEntry, deleted: Bool = false, in context: ModelContext, now: Date = .now) -> Bool {
         let id = entry.id
-        let existing = FetchDescriptor<DrinkEntryRecord>(predicate: #Predicate { $0.id == id })
-        if let count = try? context.fetchCount(existing), count > 0 { return false }
-        context.insert(DrinkEntryRecord(entry, now: now))
+        let stored = try? context.fetch(FetchDescriptor<DrinkEntryRecord>(predicate: #Predicate { $0.id == id })).first
+        if let stored, !deleted || stored.deletedAt != nil { return false }
+        let record = stored ?? DrinkEntryRecord(entry, now: now)
+        if stored == nil { context.insert(record) }
+        if deleted {
+            record.deletedAt = now
+            record.updatedAt = now
+        }
         try? context.save()
         return true
     }
 
-    static func encode(_ e: DrinkEntry) -> [String: Any] {
+    static func encode(_ e: DrinkEntry, deleted: Bool = false) -> [String: Any] {
         ["id": e.id.uuidString, "kind": e.kind.rawValue, "volumeML": e.volumeML, "factor": e.factorPercent,
-         "loggedAt": e.loggedAt.timeIntervalSince1970, "tz": e.tzID]
+         "loggedAt": e.loggedAt.timeIntervalSince1970, "tz": e.tzID, "deleted": deleted]
     }
 
     /// The validated fields of one transferred drink, checked before it crosses actors.
     struct Transfer: Sendable {
-        let id: UUID, kind: DrinkKind, volumeML: Int, factor: Int?, loggedAt: Date, tz: TimeZone
+        let id: UUID, kind: DrinkKind, volumeML: Int, factor: Int?, loggedAt: Date, tz: TimeZone, deleted: Bool
 
         init?(_ info: [String: Any]) {
             guard let idString = info["id"] as? String, let id = UUID(uuidString: idString),
@@ -71,6 +88,7 @@ final class WatchLink: NSObject, WCSessionDelegate {
             factor = (info["factor"] as? Int).map { min(max($0, 0), 100) }
             loggedAt = Date(timeIntervalSince1970: at)
             tz = (info["tz"] as? String).flatMap(TimeZone.init(identifier:)) ?? .current
+            deleted = info["deleted"] as? Bool ?? false
         }
 
         func entry(dayStartMinutes: Int) -> DrinkEntry {
@@ -81,7 +99,14 @@ final class WatchLink: NSObject, WCSessionDelegate {
 
     // MARK: WCSessionDelegate
 
-    nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {}
+    nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
+        guard state == .activated else { return }
+        Task { @MainActor in
+            let payloads = Self.waiting
+            Self.waiting = []
+            payloads.forEach(transfer)
+        }
+    }
 
     #if os(iOS)
     nonisolated func sessionDidBecomeInactive(_ session: WCSession) {}
@@ -101,7 +126,7 @@ final class WatchLink: NSObject, WCSessionDelegate {
         Task { @MainActor in
             guard let context = SharedStore.linkContext else { return }
             let entry = transfer.entry(dayStartMinutes: LedgerService.profile(in: context).dayStartMinutes)
-            if Self.merge(entry, in: context) { onReceive?() }
+            if Self.merge(entry, deleted: transfer.deleted, in: context) { onReceive?() }
         }
     }
 

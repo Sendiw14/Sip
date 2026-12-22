@@ -1,4 +1,4 @@
-91
+85
 Upper limit of distinct AUDIT issue lines from AccessibilityAuditTests (scripts/verify.sh full, D-35). Lower it as the backlog is fixed; never raise it without a decision.
 Measured 2026-12-21: baseline commit 3cecb69 gave 122 (4 failing tests). U1 gives 130 (same 4 failing tests). The 8 extra are existing issues now in view, not caused by the restyle:
 - footers and rows on pushed screens (Settings, Drinks and cups, Rhythm, Shortcuts, Privacy at a glance) that the tab bar used to cover, now visible because pushed screens hide the bar (D-20);
@@ -8,3 +8,4 @@ U2 (2026-12-21): lowered to 121 after the U2 fixes (pace chip, card subtitle, pr
 U3 (2026-12-21): lowered to 106 after Reef moved to the scene engine.
 U4 (2026-12-21): raised to 114 under D-56 (two runs in a row gave 114; one earlier run gave 113). The U4 screens give 98 or 99 (below 106). 15 lines are on Settings screens audited for the first time (Drinks and cups footer, Units, Shortcuts, Help): system List section headers and footers on code U4 did not touch, reached now because back() falls back to the glass Back button. TU5.03 rebuilds those screens and must bring the limit back to 98 or lower. Two lines move between runs: the Reef "Sea Turtle · 2 goal days away" chip, already in the U3 list and 12.1:1 when measured on the pixels, and the Units footer, counted twice when its frame moves.
 U5 (2026-12-21): verify full measured 92 after the plain tier (TU5.03 list template, D-60). Limit lowered from 114 to 92, under the 98 that D-56 required.
+U7d (2026-12-22): lowered from 91 to 85, the count on the merged U7c and U7d build. The run on U7c alone gave 70; the difference is named in gate-D.md, defect 2. Every part-height sheet is now pulled to full height for the text checks (D-111). The paywall and Run contrast lines come and go between runs; the ones measured on the pixels read 9.9:1 or more.

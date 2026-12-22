@@ -97,8 +97,8 @@ struct MediumSurface: View {
     let style: SurfaceStyle
 
     var body: some View {
-        // The controls sit on the water at any progress; the band still rises with the day.
-        let level = 0.46 + 0.1 * min(max(s.progress, 0), 1)
+        // The controls sit on the water at any progress; the band still rises with the day, but stops under the number.
+        let level = 0.48 + 0.04 * min(max(s.progress, 0), 1)
         ZStack(alignment: .topLeading) {
             if !style.accented { LinearGradient(colors: [skyTop, skyBottom], startPoint: .top, endPoint: .bottom) }
             MiniWater(level: level, fish: [], corner: 0, track: .clear, tone: style.water)
@@ -118,7 +118,7 @@ struct MediumSurface: View {
                     .foregroundStyle(style.accented ? .primary : ink)
                     .widgetAccentable()
                 }
-                .padding(16)
+                .padding(.horizontal, 16).padding(.top, 12)
                 VStack(alignment: .leading, spacing: 6) {
                     Text("\(s.percent)%" + (s.nextSipText.map { " · next sip \($0)" } ?? ""))
                         .font(.caption2.weight(.semibold)).foregroundStyle(style.accented ? Color.primary : .white)
@@ -153,7 +153,8 @@ struct StandBySurface: View {
     let style: SurfaceStyle
 
     var body: some View {
-        let level = 0.3 + 0.2 * min(max(s.progress, 0), 1)
+        // Stops under the number at 100 percent.
+        let level = 0.3 + 0.14 * min(max(s.progress, 0), 1)
         Button(intent: QuickAddIntent(.water, 250)) {
             ZStack(alignment: .topLeading) {
                 if !style.accented { Color.black }

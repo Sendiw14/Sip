@@ -17,7 +17,7 @@ Raw outputs: `perf/budget-release.txt`, `perf/launch-before-3cecb69.txt`, `perf/
 
 ## How
 
-- **Draw time.** Release build, Gallery pages `-SipFixture figmaDay -SipGallery budget` and `budgetReef`. Each page resets the counters, waits 30 s and prints them (frames, static redraws, p50, p95 and max draw time).
+- **Draw time.** Release build, Gallery pages `-SipFixture figmaDay -SipGallery budget` and `budgetReef`. Each page resets the counters, waits 30 s and prints them (frames, static redraws, p50, p95 and max draw time). A Release build ignores launch arguments since TU7d.K, so to repeat this add `SWIFT_ACTIVE_COMPILATION_CONDITIONS=SIP_LAUNCH_ARGUMENTS` to the `xcodebuild` command.
   - Today: frames 1781.
   - Reef: frames 1793.
 - **Launch.** `UITests/LaunchMetricTests.swift` uses `XCTApplicationLaunchMetric` and runs only with `TEST_RUNNER_SIP_LAUNCH_METRIC=1`, so verify stays fast. The same file was run in a worktree of the pre-upgrade commit 3cecb69 and on this branch, on the same simulator, back to back.

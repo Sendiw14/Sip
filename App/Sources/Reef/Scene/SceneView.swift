@@ -36,6 +36,8 @@ struct SceneView: View, @preconcurrency Animatable {
     var goalML: Int?
     /// Boxes of the chrome's text and controls; particles stay 8 pt clear of them (6.7).
     var keepClear: [CGRect] = []
+    /// At night, the Moon Jelly glows through the night wash (S0801, S0802). Off by default.
+    var glowingJelly = false
 
     @Environment(ReefWorld.self) private var world
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -51,9 +53,10 @@ struct SceneView: View, @preconcurrency Animatable {
         }
     }
 
-    /// The layout every screen shares with its chrome: date line ending at 124 and the tab bar 84 from the bottom, scaled.
+    /// The layout every screen shares with its chrome: the header starts 62 of 874 down and is 62 pt of text, which does
+    /// not scale with the screen; the tab bar is 84 from the bottom.
     static func layout(_ size: CGSize) -> SceneLayout {
-        SceneLayout(dateLineBottom: 124 * size.height / 874, tabBarTop: size.height - 84)
+        SceneLayout(dateLineBottom: 62 * size.height / 874 + 62, tabBarTop: size.height - 84)
     }
 
     var body: some View {
@@ -284,6 +287,13 @@ struct SceneView: View, @preconcurrency Animatable {
             s.clip(to: Path(CGRect(x: 0, y: start, width: size.width, height: size.height - start)))
             s.draw(shafts, in: CGRect(x: 0, y: start, width: size.width, height: size.height * (0.46 + 0.34 * depth)))
         }
+        if lighting.nightWash > 0, depth < 0.5 {
+            // S0207 draws the night water near navy (about #14265F at mid depth); the token's 40 percent wash alone left
+            // it teal. This extra wash sits under the creatures, so the fish keep the token's dimming only. It fades out on the way down; the garden is unchanged.
+            let y = max(top, 0)
+            ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: size.height - y)),
+                     with: .color(Color(hex: 0x040A2B).opacity(lighting.nightWash * 1.25 * (1 - depth * 2))))
+        }
         if let seabed = layers?.seabed { ctx.draw(seabed, in: CGRect(origin: .zero, size: size)) }
         drawKelp(&ctx, size, t: t, depth: depth)
         if let coral = layers?.coral { ctx.draw(coral, in: CGRect(origin: .zero, size: size)) }
@@ -301,7 +311,8 @@ struct SceneView: View, @preconcurrency Animatable {
         if lighting.nightWash > 0 {
             let wash = depth > 0.5 ? Color(hex: 0x030824).opacity(0.5 * lighting.nightWash / 0.4) : Color(hex: 0x040A2B).opacity(lighting.nightWash)
             ctx.fill(Path(CGRect(x: 0, y: max(top, 0), width: size.width, height: size.height - max(top, 0))), with: .color(wash))
-            drawPlankton(&ctx, size, top: top, t: t)
+            drawPlankton(&ctx, size, top: top, t: t, depth: depth)
+            if glowingJelly { drawJellyGlow(&ctx, size, top: top, t: t, depth: depth) }
         }
         if let goalML, depth < 0.5 { drawScale(&ctx, size, goalML: goalML, top: top) }
     }
@@ -379,12 +390,8 @@ struct SceneView: View, @preconcurrency Animatable {
         // With little water fish stay out of view at the surface (6.5).
         let visible = depth > 0 || progress >= 0.2
         guard visible else { return }
-        let lower = size.height * 600 / 874
         for c in world.flock.creatures {
-            let gardenY = c.depth * size.height
-            let surfaceY = top + 50 + (c.depth - 0.18) / 0.62 * max(lower - top - 50, 20)
-            let y = surfaceY + (gardenY - surfaceY) * depth
-            let x = c.x * size.width
+            let (x, y) = position(c, size, top: top, depth: depth)
             let far = c.kind == .fish && c.id % 5 == 4
             var cc = ctx
             cc.opacity = far ? 0.5 : 1
@@ -397,6 +404,30 @@ struct SceneView: View, @preconcurrency Animatable {
                 let length = (56 + 14 * depth) * c.scale * (far ? 0.5 : 1)
                 ReefArt.drawFish(species, in: &cc, at: CGPoint(x: x, y: y), length: length, facingRight: c.facingRight, wag: c.phase)
             }
+        }
+    }
+
+    private func position(_ c: ReefFlock.Creature, _ size: CGSize, top: CGFloat, depth: Double) -> (CGFloat, CGFloat) {
+        let lower = size.height * 600 / 874
+        let gardenY = c.depth * size.height
+        let surfaceY = top + 50 + (c.depth - 0.18) / 0.62 * max(lower - top - 50, 20)
+        return (c.x * size.width, surfaceY + (gardenY - surfaceY) * depth)
+    }
+
+    /// A soft lavender halo, then the jelly again over the wash, so it reads as glowing.
+    private func drawJellyGlow(_ ctx: inout GraphicsContext, _ size: CGSize, top: CGFloat, t: Double, depth: Double) {
+        for c in world.flock.creatures {
+            guard let art = ArtRegistry.species[c.speciesID], art.motion == .jelly else { continue }
+            let (x, y) = position(c, size, top: top, depth: depth)
+            let surfaceWidth = art.todayWidth ?? art.reefWidth * 0.8
+            let width = (surfaceWidth + (art.reefWidth - surfaceWidth) * depth) * c.scale
+            let r = width * 1.6
+            ctx.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
+                     with: .radialGradient(Gradient(colors: [Color(hex: 0xC9BEFF).opacity(0.45 * lighting.nightWash / 0.4), .clear]),
+                                           center: CGPoint(x: x, y: y), startRadius: width * 0.2, endRadius: r))
+            var lit = ctx
+            lit.opacity = min(1, lighting.nightWash / 0.4)
+            drawArt(art, creature: c, at: CGPoint(x: x, y: y), width: width, t: t, &lit)
         }
     }
 
@@ -467,17 +498,22 @@ struct SceneView: View, @preconcurrency Animatable {
     }
 
     /// Glowing plankton at night, kept clear of the chrome.
-    private func drawPlankton(_ ctx: inout GraphicsContext, _ size: CGSize, top: CGFloat, t: Double) {
-        for i in 0..<18 {
+    /// In the garden (the Reef, S0502) the bioluminescence carries the light: more specks, cyan, brighter `[Figma2]`.
+    /// Today's surface camera keeps the first 18 white specks unchanged.
+    private func drawPlankton(_ ctx: inout GraphicsContext, _ size: CGSize, top: CGFloat, t: Double, depth: Double) {
+        let reef = depth > 0.5
+        for i in 0..<(reef ? 46 : 18) {
             var rng = SplitMix(seed: UInt64(9_000 + i))
             let x = rng.next() * size.width + CGFloat(sin(t * 0.3 + Double(i))) * 6
-            let y = max(top, 0) + 30 + rng.next() * (size.height * 0.8 - max(top, 0))
-            let r = rng.range(1.2, 2.4)
+            let floor = reef ? 110 * size.height / 874 : max(top, 0) + 30
+            let y = floor + rng.next() * (size.height * 0.8 - floor + (reef ? 0 : 30))
+            let r = rng.range(1.2, 2.4) * (reef ? 0.9 : 1)
             let rect = CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)
             guard clear(rect) else { continue }
             let pulse = 0.55 + 0.35 * sin(t * 1.1 + Double(i) * 1.7)
-            ctx.fill(Path(ellipseIn: rect.insetBy(dx: -r, dy: -r)), with: .color(Color(hex: 0xB9F3FF).opacity(0.25 * pulse)))
-            ctx.fill(Path(ellipseIn: rect), with: .color(Color(hex: 0xE6FBFF).opacity(pulse)))
+            let halo = reef ? Color(hex: 0x3FE3F2).opacity(0.3 * pulse) : Color(hex: 0xB9F3FF).opacity(0.25 * pulse)
+            ctx.fill(Path(ellipseIn: rect.insetBy(dx: -r, dy: -r)), with: .color(halo))
+            ctx.fill(Path(ellipseIn: rect), with: .color((reef ? Color(hex: 0x8FF4FF) : Color(hex: 0xE6FBFF)).opacity(reef ? min(1, pulse + 0.25) : pulse)))
         }
     }
 

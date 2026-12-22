@@ -7,6 +7,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shakeShot: ShakeShot?
+    @State private var galleryDelete = Gallery.opensDeleteSheet
 
     var body: some View {
         Group {
@@ -32,6 +33,7 @@ struct RootView: View {
             shakeShot = ShakeShot(image: note.object as? UIImage)
         }
         .sheet(item: $shakeShot) { FeedbackComposer(image: $0.image) }
+        .sheet(isPresented: $galleryDelete) { DeleteAllSheet() }
         .tint(SipColor.link)
         .preferredColorScheme(model.profile.appearance == .light ? .light : model.profile.appearance == .dark ? .dark : nil)
         .task {
@@ -86,13 +88,22 @@ extension UIWindow {
 
 struct MainTabs: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.colorScheme) private var scheme
+
+    /// By day the tab bar on Today and Reef stands on bright water and sand in Dark Mode too, where its white labels
+    /// measured 2.45:1. The night scene keeps the system's choice, and so does light mode: a scheme set here drops the
+    /// blue of the selected tab.
+    private var sceneBar: ColorScheme? {
+        guard scheme == .dark else { return nil }
+        return LightingClock.lighting(minute: model.minuteOfDay, appearance: model.profile.appearance, hotDay: model.isHotDay).chromeOnDark > 0.5 ? nil : .light
+    }
 
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.selectedTab) {
-            Tab("Today", systemImage: "drop.fill", value: AppTab.today) { TodayView() }
+            Tab("Today", systemImage: "drop.fill", value: AppTab.today) { TodayView().toolbarColorScheme(sceneBar, for: .tabBar) }
             Tab("Insights", systemImage: "chart.bar.fill", value: AppTab.insights) { InsightsView() }
-            Tab("Reef", systemImage: "fish.fill", value: AppTab.reef) { ReefView() }
+            Tab("Reef", systemImage: "fish.fill", value: AppTab.reef) { ReefView().toolbarColorScheme(sceneBar, for: .tabBar) }
             Tab("You", systemImage: "person.fill", value: AppTab.you) { YouView() }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
@@ -121,7 +132,8 @@ struct MainTabs: View {
     }
 }
 
-/// Post-log toast with Undo for 10 seconds (04b).
+/// Post-log toast with Undo for 10 seconds (04b). The Today tab shows it itself, above the next-sip card (S0204) or
+/// over its pushed pages; the other tabs show it here, above the tab bar. The 10 s timer runs here either way.
 struct ToastHost: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -129,31 +141,52 @@ struct ToastHost: View {
     var body: some View {
         ZStack {
             if let toast = model.toast {
-                HStack(spacing: SipSpace.m) {
-                    IconTile(symbol: "drop.fill", accent: SipColor.action, size: SipSize.iconTileSmall)
-                    Text(toast.message).sipText(.rowTitleSmall).foregroundStyle(SipColor.ink)
-                        .lineLimit(2)
-                    Spacer(minLength: 0)
-                    if let id = toast.entryID {
-                        Button("Undo") { withAnimation(SipMotion.tap) { model.undo(id) } }
-                            .sipText(.button).foregroundStyle(SipColor.action)
-                            .frame(minWidth: 44, minHeight: 44)
-                            .accessibilityIdentifier("04b.undo")
+                if model.selectedTab != .today {
+                    UndoToast(toast: toast)
+                        .padding(.horizontal, SipSpace.margin)
+                        .padding(.bottom, 70)
+                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                }
+                Color.clear.frame(width: 0, height: 0)
+                    .task(id: toast.id) {
+                        guard !Gallery.holdsToast else { return }
+                        try? await Task.sleep(for: .seconds(10))
+                        withAnimation(SipMotion.tap) { if model.toast?.id == toast.id { model.toast = nil } }
                     }
-                }
-                .padding(.leading, SipSpace.s).padding(.trailing, SipSpace.s).padding(.vertical, SipSpace.s)
-                // glass.lightSolid: ink text passes 4.5:1 over anything behind it (F-03).
-                .sipGlass(.lightSolid, in: .capsule)
-                .padding(.horizontal, SipSpace.margin)
-                .padding(.bottom, 70)
-                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
-                .task(id: toast.id) {
-                    try? await Task.sleep(for: .seconds(10))
-                    withAnimation(SipMotion.tap) { if model.toast?.id == toast.id { model.toast = nil } }
-                }
-                .accessibilityElement(children: .combine)
             }
         }
         .animation(SipMotion.tap, value: model.toast)
+    }
+}
+
+/// The toast itself: "+250 ml" over what joined the reef, with Undo. A fish tile when a fish joined, else a drop.
+struct UndoToast: View {
+    let toast: Toast
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        // The model writes "+250 ml · A Blue Tang joined your reef"; the pack sets the two parts on two lines.
+        let parts = toast.message.components(separatedBy: " · ")
+        HStack(spacing: SipSpace.m) {
+            IconTile(symbol: parts.count > 1 ? "fish.fill" : "drop.fill", accent: SipColor.action, size: SipSize.iconTileSmall)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(parts[0]).sipText(.rowTitleSmall).foregroundStyle(SipColor.ink)
+                if parts.count > 1 {
+                    Text(parts.dropFirst().joined(separator: " · ")).sipText(.caption).foregroundStyle(SipColor.textSecondary)
+                }
+            }
+            Spacer(minLength: 0)
+            if let id = toast.entryID {
+                Button { withAnimation(SipMotion.tap) { model.undo(id) } } label: {
+                    Text("Undo").sipText(.button).foregroundStyle(SipColor.action).minTapTarget()
+                }
+                    .accessibilityIdentifier("04b.undo")
+            }
+        }
+        .padding(.leading, SipSpace.s).padding(.trailing, SipSpace.s).padding(.vertical, SipSpace.xs)
+        // glass.lightSolid: ink text passes 4.5:1 over anything behind it (F-03).
+        .sipGlass(.lightSolid, in: .capsule)
+        .environment(\.colorScheme, .light)
+        .accessibilityElement(children: .combine)
     }
 }

@@ -24,7 +24,51 @@ struct ReefBackdrop: View {
     var body: some View {
         LinearGradient(stops: zip(SceneLighting.day.reef, SceneLighting.reefStops).map { .init(color: Color($0), location: $1) },
                        startPoint: .top, endPoint: .bottom)
+            .overlay { Shafts() }
             .ignoresSafeArea()
+            .accessibilityHidden(true)
+    }
+
+    /// Soft light shafts slanting down from the upper right, fading by mid-screen, as S0505 to S0507 draw them `[derived]`.
+    private struct Shafts: View {
+        var body: some View {
+            Canvas { ctx, size in
+                let sx = size.width / 402, h = size.height * 0.62
+                ctx.addFilter(.blur(radius: 10))
+                for (x, w) in [(150.0, 46.0), (235, 70), (330, 54), (420, 80)] {
+                    var p = Path()
+                    p.move(to: CGPoint(x: x * sx, y: -20))
+                    p.addLine(to: CGPoint(x: (x + w) * sx, y: -20))
+                    p.addLine(to: CGPoint(x: (x + w - 260) * sx, y: h))
+                    p.addLine(to: CGPoint(x: (x - 230) * sx, y: h))
+                    p.closeSubpath()
+                    ctx.fill(p, with: .linearGradient(Gradient(colors: [.white.opacity(0.22), .white.opacity(0)]),
+                                                      startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
+                }
+            }
+            .allowsHitTesting(false)
+        }
+    }
+}
+
+/// A locked species: one large fish silhouette, the same shape for every species, as S0505 draws it.
+struct LockedSilhouette: View {
+    let width: CGFloat
+
+    var body: some View {
+        Canvas { ctx, size in
+            let c = Color(hex: 0x0B2A6E).opacity(0.62)
+            let midY = size.height / 2
+            var tail = Path()
+            tail.move(to: CGPoint(x: size.width * 0.24, y: midY))
+            tail.addLine(to: CGPoint(x: 0, y: midY - size.height * 0.42))
+            tail.addQuadCurve(to: CGPoint(x: 0, y: midY + size.height * 0.42), control: CGPoint(x: size.width * 0.1, y: midY))
+            tail.closeSubpath()
+            ctx.fill(tail, with: .color(c))
+            ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.16, y: 0, width: size.width * 0.84, height: size.height)), with: .color(c))
+        }
+        .frame(width: width, height: width * 0.48)
+        .accessibilityHidden(true)
     }
 }
 
@@ -65,7 +109,11 @@ struct ReefdexView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @Environment(\.reefZoom) private var zoom
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: SipSpace.m), count: 3)
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// At accessibility sizes a name needs half the width, and wraps.
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: SipSpace.m), count: typeSize.isAccessibilitySize ? 2 : 3)
+    }
 
     var body: some View {
         let reef = model.reef
@@ -86,7 +134,6 @@ struct ReefdexView: View {
                 }
             }
             .padding(.horizontal, SipSpace.floatingMargin)
-            .padding(.top, 8)
             .padding(.bottom, 110)
         }
         .background { ReefBackdrop() }
@@ -105,17 +152,24 @@ struct ReefdexView: View {
         let left = next.map { $0.target - $0.progress }
         return NavigationLink(value: Route.species(s.id)) {
             VStack(spacing: 6) {
-                SpeciesFigure(species: s, found: found, ghost: next != nil, width: 70)
-                    .frame(height: 54)
+                Group {
+                    if found || next != nil {
+                        SpeciesFigure(species: s, found: found, ghost: next != nil, width: 78)
+                    } else {
+                        LockedSilhouette(width: 76)
+                    }
+                }
+                .frame(height: 64)
                 Text(found || next != nil ? s.name : "?").sipText(.tag)
                     .foregroundStyle(found ? .white : .white.opacity(0.75))
-                    .lineLimit(1).minimumScaleFactor(0.75)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.75)
                 if let left {
                     Text("\(left) goal day\(left == 1 ? "" : "s")").sipText(.footnote).foregroundStyle(.white.opacity(0.75))
                 }
             }
+            .multilineTextAlignment(typeSize.isAccessibilitySize ? .center : .leading)
             .padding(.vertical, SipSpace.m)
-            .frame(maxWidth: .infinity, minHeight: 104)
+            .frame(maxWidth: .infinity, minHeight: 122)
             .background(.white.opacity(found ? 0.16 : 0.08), in: .rect(cornerRadius: 20))
             .overlay(RoundedRectangle(cornerRadius: 20).stroke(.white.opacity(0.22), lineWidth: 1))
             .reefZoomSource(s.id, zoom)
@@ -136,48 +190,51 @@ struct SpeciesDetail: View {
 
     var body: some View {
         let next = model.reef.nextVisitor.flatMap { $0.species.id == species.id ? $0 : nil }
-        VStack(spacing: SipSpace.l) {
-            HStack {
-                RoundGlassButton(symbol: "xmark", label: "Close") { dismiss() }
-                Spacer()
-                if found {
-                    ShareLink(item: "I found a \(species.name) in my Sip reef.") {
-                        Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44)
+        FitOrScroll {
+            VStack(spacing: SipSpace.l) {
+                HStack {
+                    RoundGlassButton(symbol: "xmark", label: "Close") { dismiss() }
+                    Spacer()
+                    if found {
+                        ShareLink(item: "I found a \(species.name) in my Sip reef.") {
+                            Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44)
+                        }
+                        .foregroundStyle(.white)
+                        .sipGlass(.dark, in: .circle)
+                        .accessibilityLabel("Share")
                     }
-                    .foregroundStyle(.white)
-                    .sipGlass(.dark, in: .circle)
-                    .accessibilityLabel("Share")
+                }
+                // S0506 draws the portrait about 245 pt wide, centred near a third of the screen.
+                SpeciesFigure(species: species, found: found, ghost: next != nil, width: 300)
+                    .frame(height: 200)
+                    .padding(.top, 66)
+                VStack(spacing: SipSpace.xs) {
+                    Text(found || next != nil ? species.name : "Not found yet").sipText(.largeTitle).accessibilityAddTraits(.isHeader)
+                    Text(found ? "In your reef" : "Not in your reef yet").sipText(.body).opacity(0.9)
+                }
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                ListCard(fill: .clear) {
+                    row("How to meet it", species.rule.description)
+                    if let next {
+                        row("Progress", "\(next.progress) of \(next.target)")
+                    }
+                }
+                .sipGlass(.light, in: .rect(cornerRadius: SipRadius.listCard))
+                .environment(\.colorScheme, .light)
+                Spacer(minLength: 0)
+                if found {
+                    Button("Find it in your reef") {
+                        model.selectedTab = .reef
+                        if let popToReef { popToReef() } else { dismiss() }
+                    }
+                    .buttonStyle(.sipOnScene)
                 }
             }
-            SpeciesFigure(species: species, found: found, ghost: next != nil, width: 230)
-                .frame(height: 170)
-                .padding(.top, SipSpace.l)
-            VStack(spacing: SipSpace.xs) {
-                Text(found || next != nil ? species.name : "Not found yet").sipText(.largeTitle).accessibilityAddTraits(.isHeader)
-                Text(found ? "In your reef" : "Not in your reef yet").sipText(.body).opacity(0.9)
-            }
-            .foregroundStyle(.white)
-            .multilineTextAlignment(.center)
-            ListCard {
-                row("How to meet it", species.rule.description)
-                if let next {
-                    Divider()
-                    row("Progress", "\(next.progress) of \(next.target)")
-                }
-            }
-            .environment(\.colorScheme, .light)
-            Spacer(minLength: 0)
-            if found {
-                Button("Find it in your reef") {
-                    model.selectedTab = .reef
-                    if let popToReef { popToReef() } else { dismiss() }
-                }
-                .buttonStyle(.sipOnScene)
-            }
+            .padding(.horizontal, SipSpace.floatingMargin)
+            .padding(.bottom, 52)
         }
-        .padding(.horizontal, SipSpace.floatingMargin)
-        .padding(.bottom, SipSpace.l)
-        .background { ReefBackdrop() }
+        .background { ReefBackdrop().overlay { Bubbles() } }
         .toolbar(.hidden, for: .navigationBar)
         .toolbarVisibility(.hidden, for: .tabBar)
         .accessibilityIdentifier("screen.G-05")
@@ -193,6 +250,25 @@ struct SpeciesDetail: View {
     }
 }
 
+/// A few still bubbles from the pack's bubble art around the portrait, where S0506 draws them.
+private struct Bubbles: View {
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        GeometryReader { proxy in
+            let sx = proxy.size.width / 402, sy = proxy.size.height / 874
+            ForEach(Array([(306.0, 126.0, 12.0), (67, 157, 13), (331, 211, 19), (98, 338, 15), (345, 345, 10)].enumerated()), id: \.offset) { _, b in
+                if let image = ArtStore.shared.image("bubble", width: b.2, scale: displayScale) {
+                    image.resizable().frame(width: b.2, height: b.2).position(x: b.0 * sx, y: b.1 * sy).opacity(0.8)
+                }
+            }
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 /// A 44 pt glass circle with one symbol, for back and close over the scene.
 struct RoundGlassButton: View {
     let symbol: String
@@ -203,7 +279,8 @@ struct RoundGlassButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.body.weight(.semibold)).frame(width: 44, height: 44)
+            // The circle is 44 pt at every text size, so its symbol stops growing before it spills out.
+            Image(systemName: symbol).font(.body.weight(.semibold)).dynamicTypeSize(...DynamicTypeSize.xxxLarge).frame(width: 44, height: 44)
         }
         .foregroundStyle(recipe == .dark ? Color.white : SipColor.ink)
         .sipGlass(recipe, in: .circle)
@@ -230,7 +307,7 @@ extension View {
     func glassBackBar(_ recipe: SipGlass = .light) -> some View { modifier(GlassBackBar(recipe: recipe)) }
 }
 
-/// The hybrid tier's sky behind Duo, Invite and Challenges (S0601 to S0605).
+/// The hybrid tier's sky behind Duo, Invite, Challenges and Share (S0601 to S0605, S0803): pale blue at the top to white.
 struct SkyBackdrop: View {
     @Environment(\.colorScheme) private var scheme
 
@@ -239,8 +316,8 @@ struct SkyBackdrop: View {
         LinearGradient(stops: scheme == .dark
                        ? [.init(color: Color(hex: 0x14305E), location: 0), .init(color: Color(hex: 0x0E1A33), location: 0.3),
                           .init(color: Color(hex: 0x0B1220), location: 0.6)]
-                       : [.init(color: Color(hex: 0xBDE3FF), location: 0), .init(color: Color(hex: 0xE6F3FF), location: 0.3),
-                          .init(color: Color(hex: 0xF7FAFF), location: 0.6)],
+                       : [.init(color: Color(hex: 0xD6ECFF), location: 0), .init(color: Color(hex: 0xEDF5FD), location: 0.38),
+                          .init(color: .white, location: 0.62)],
                        startPoint: .top, endPoint: .bottom)
             .ignoresSafeArea()
     }

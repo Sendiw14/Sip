@@ -1,27 +1,24 @@
-# Sip upgrade 02 report · 2026-12-21 · commit on milestone/U7-polish (see `git log -1` after the U7 merge)
+# Sip upgrade 02 report · 2026-12-22 · after U7c and U7d, the fidelity fixes and their review (see `git log -1` on main)
 
 ## In three lines
 
-U1 to U7 are built and merged one milestone at a time, and `verify.sh full` passes on U7 with the audit at 91 of 91.
+U1 to U7 and the U7c fidelity fixes are built and merged one milestone at a time. The last `verify.sh full` result is in `docs/STATUS.md`.
 The code holds the upgrade rules, per a fresh-context review: screen ids kept, art only from the pack, no new packages, fonts or sounds, no new permissions, nothing new leaves the phone, and every gesture has a button.
-Fidelity notes now exist for all 69 screens: 63 fail against the pack image and 6 are accepted deviations. Gates B and C have no owner sign-off. Everything about feel is Unverified until tried on a phone.
+The 63 screens that failed against the pack were changed. The notes now read 1 match and 68 accepted deviations, with no fail; those acceptances rest on decisions the owner has not approved yet. Gates B and C have no owner sign-off. Everything about feel is Unverified until tried on a phone.
 
 ## Screens
 
-`scripts/evidence.py --sip2`: **69 ids, 63 Failed, 6 Partially verified.**
+`scripts/evidence.py --sip2`: **69 ids, 69 Partially verified.** None is Verified: that needs the owner's own check.
 
-Each screen has a note in `fidelity/<id>.md`, written by comparing the light Gallery capture in `fidelity/captures/<id>.png` (simulator, 402 by 874 pt) with the pack image. Under 11.3 a `fail` blocks this Gate.
+Each screen has a note in `fidelity/<id>.md`, written by comparing the light Gallery capture in `fidelity/captures/<id>.png` (simulator, 402 by 874 pt) with the pack image. The first pass, on 2026-12-21, gave 63 fails. U7c changed those screens. After U7d all 69 were captured again from the verified build.
 
-- **Accepted deviation (6):** S0304, S0305, S0306 (D-54), S0409, S0501, S0702.
-- **Fail (63):** every other id. Shared causes, largest first:
-  - Settings sub-screens S0703 to S0715: regular weight row labels, missing or single-colour icon tiles, system time pickers and steppers, extra or missing rows, copy.
-  - Positions on the scene screens: water level, hero number, wordmark and text blocks sit 20 to 150 pt off the pack.
-  - Opaque cards and sheets where the pack draws glass, and sheets that open at a different height.
-  - Copy that differs from the pack with no recorded decision.
-  - The pour hint is hidden after three pours (4.3), so the Today captures lack it; no deviation id covers this.
-  - Art gaps: no light shafts on Reef screens, weak night glow (S0502), short Duo glasses with no coral, no koi art on S0604.
-  - Gallery set-up: S0405 and S0408 open as sheets, and S0504 renders at night.
-- Each note's Defects line names what to change. The notes are a model's judgement by eye; positions were not measured.
+- **Match (1):** S0203.
+- **Accepted deviation (68):** every other id. "Accepted" is the builder's judgement under U-13, not the owner's. Each note names its DD or D id.
+- **Largest remaining differences from the pack, for the owner to look at first:**
+  - S0304, S0305, S0306 and S0409 follow the pack since U7d (D-115, D-120, D-121). On the simulator the two camera screens show no real picture.
+  - S0601 to S0607, S0702 and S0706 to S0712 carry extra rows or real values the pack does not draw (D-101 to D-103).
+  - Glass cards are more opaque than the pack, for text contrast.
+- The notes are a model's judgement by eye. Most positions were not measured.
 
 Surfaces 8.3 (U6): built and captured on the Gallery page `surfaces`. The Watch was checked on the Watch simulator. Not checked on a phone.
 
@@ -50,7 +47,9 @@ Full table in `perf.md`; raw output in `perf/`.
 
 D-33 (Today seabed mapping), D-45 (ghost sharpening), D-61 (the dark values of the plain, hybrid and camera screens), D-64 (the widget water band and the starter fish).
 
-Also D-31 to D-67 as a whole. They were taken under U-13 after Gate A and none is approved yet (`DECISIONS.md` header).
+From U7c, the ones that change behaviour: D-79 with D-105 (undo toast), D-86 (weekly recap and forecast open as full-screen covers), D-90 (the Reef swim hint shows on every swim), D-100 (the own-goal ring moved to a sheet), D-106 (heat is claimed only when it raised the goal).
+
+Also D-31 to D-121 as a whole. They were taken under U-13 after Gate A and none is approved yet (`DECISIONS.md` header).
 
 ## Sample values in force
 
@@ -78,38 +77,44 @@ Mint Wrasse, Coral Puff, Night Tetra, Sea Glass, Reef Ray, Lantern Fish, Amber G
 
 ## Tests before and after
 
-| Suite | Before (3cecb69) | After (U7) |
+| Suite | Before (3cecb69) | After (U7d) |
 |---|---|---|
-| SipCore (Swift Testing) | 47 | 72 |
-| SipTests (unit) | 12 | 26 |
-| SipUITests | 11 | 25 |
+| SipCore (Swift Testing) | 47 | 74 |
+| SipTests (unit) | 12 | 32 |
+| SipUITests | 11 | 29 |
 
-- No test was deleted or weakened: the diff of `Tests` and `Packages/SipCore/Tests` has insertions only.
+- No test was deleted. Two were changed in U7d:
+  - The mint text pair in `TokenContrastTests` is measured on the card, not on fixed white: 5.3:1 in light, 7.2:1 in dark. Dark mint text is drawn only on the dark card (D-113).
+  - The audit pulls all seven part-height sheets to full height for the text checks (D-111), and looks for text VoiceOver cannot reach at full height only, since the dimmed page behind a sheet is hidden on purpose.
+- Skipped in the last run: `HealthTests.testSaveReplaceAndDeleteWater`, because the simulator has not granted Health access.
 - One test is skipped by design: `LaunchMetricTests`, which runs only with `TEST_RUNNER_SIP_LAUNCH_METRIC=1`.
 - The `StoreTests` expiry test has been flaky in earlier runs. It passed in this one.
 
 ## Open defects and risks
 
-1. **Fidelity.** 63 screens fail against the pack (see Screens). Under 11.3 this blocks Gate D.
-2. **Accessibility audit.** It does not pass on every screen (11.4): there are 91 issues, held by the ratchet. Most are the type scale's Dynamic Type flag on `sipText` and known false positives.
+1. **Fidelity.** No note says fail, but 68 screens rest on deviations the owner has not approved (see Screens).
+2. **Accessibility audit.** It does not pass on every screen (11.4): there are 85 issues, held by the ratchet. The run before U7d gave 70. The 15 new ones are six Dynamic Type flags on Duo, Goal and Privacy rows; one line on Plus welcome, which scrolls at large text; and eight contrast flags on the paywall, Run, Scan and the disabled "Save check-in". The flagged paywall, Run and Scan text measured 9.9:1 or more on the pixels; "Started" on Run and the disabled button were not measured. Most of the rest are the type scale's Dynamic Type flag on `sipText` and known false positives.
 3. **Gates B and C.** No owner sign-off is recorded.
 4. **U1 verify log.** It is incomplete; U1 is listed as Partially verified.
-5. **Missing test.** There is no test for the dial haptic detents (TU2.07).
+5. **Dial haptics.** Closed in U7d: `Tests/VolumeDialTests.swift` counts one step for each 10 ml detent. The real haptic is Unverified until tried on a phone.
 6. **Contrast sweep coverage.** The probe swept 7 of about 35 scene and sheet ids across lightings (`u7/accessibility.md`).
-7. **Never presented.** `LedgerConflictSheet` (77) is never shown anywhere.
-8. **Share card units.** The rendered share card ignores ounces.
+7. **Never presented.** `LedgerConflictSheet` (77) is never shown anywhere: the Watch does not send its list, and a union by id always decides (D-119).
+8. **Share card units.** Closed in U7d (D-116).
 9. **Privacy policy links.** They point to the placeholder `https://example.com/sip/privacy` (`security.md`).
-10. **Medium widget at 100 percent.** The wave can touch the number.
+10. **Medium widget at 100 percent.** Closed in U7d for standard text (D-117). At the largest standard text size the number still meets the wave on the smallest widget (321 by 148 pt). StandBy can cut a long total to "1,…" at 148 by 148 pt.
 11. **Watch complication.** It has no simulator capture.
-12. **Release launch arguments.** `-SipFixture` and `-SipGallery` work in Release builds. A fixture uses an in-memory store.
+12. **Release launch arguments.** Closed in U7d (D-118). The Gallery code still ships in the binary, but nothing opens it.
+13. **Apple Health.** Only drinks logged or edited in the iPhone app are written to Apple Health. Drinks from the Watch, widgets, Siri and controls are not. Found by reading the code in U7d; not changed.
+14. **Watch on real devices.** Undo and early drinks are fixed in code and tested on the merge (D-119), but no real Watch and iPhone pair was used.
+15. **667 pt screens.** At the largest standard text size, the second line of the undo message goes under the tab bar on Today. Undo stays reachable.
 
 ## Owner steps in order
 
-1. Read this report, then approve or change D-31 to D-67, the derived rules above first.
+1. Read this report, then approve or change D-31 to D-121, the derived rules above first.
 2. **Gate B:** install from Xcode and try Today on the phone. The list is in `OWNER_TODO.md`; add the U4 and U6 items to the same session.
 3. **Gate C:** walk the Gallery in light and dark (`OWNER_TODO.md`, "Gate C").
 4. Decide on the fallback species art.
-5. Decide how to handle the 63 failing screens: fix them to the pack, or accept some differences as deviations.
+5. Look at the 68 accepted deviations (`SCREENS.md` and the notes) and say which ones should change.
 6. **Before release:**
    - The drink factors, goal constants and too-much-water limit reviewed by a professional.
    - Real prices.

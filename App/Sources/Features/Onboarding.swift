@@ -16,7 +16,7 @@ struct OnboardingFlow: View {
         let step = Step(rawValue: model.profile.onboardingStep) ?? .splash
         ZStack {
             SceneView(camera: .surface, progress: step == .splash ? Self.splashLevel : Self.pageLevel,
-                      lighting: .day, corals: step == .splash ? 0 : 4)
+                      lighting: Self.lighting(step), corals: 4)
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
                 .animation(reduceMotion ? nil : .spring(duration: 0.9, bounce: 0.1), value: step)
@@ -30,6 +30,8 @@ struct OnboardingFlow: View {
             }
         }
         .environment(world)
+        // The sky is always the day's, so its text keeps the light colours in Dark Mode too.
+        .environment(\.colorScheme, .light)
         .animation(.easeInOut(duration: 0.3), value: model.profile.onboardingStep)
         // Sample fish show what the reef becomes; the plan step shows the egg the first fish hatches from.
         .onChange(of: step, initial: true) { _, step in
@@ -37,9 +39,17 @@ struct OnboardingFlow: View {
         }
     }
 
-    /// Where the water stands: low under the splash wordmark, higher behind every later step.
-    static let splashLevel = 0.58
-    static let pageLevel = 0.68
+    /// Where the water stands: low under the splash wordmark, higher behind every later step (S0101, S0102 to S0107).
+    static let splashLevel = 0.29
+    static let pageLevel = 0.56
+
+    /// The day sky. The splash, permissions and iCloud steps draw no cloud where the scene's cloud would sit
+    /// (S0101, S0104, S0106), and there it would cross the wordmark or the text.
+    private static func lighting(_ step: Step) -> SceneLighting {
+        var day = SceneLighting.day
+        if [.splash, .permissions, .sync].contains(step) { day.cloudOpacity = 0 }
+        return day
+    }
 
     private func go(_ step: Step) {
         model.updateProfile { $0.onboardingStep = step.rawValue }
@@ -68,7 +78,7 @@ struct OnboardingTopBar: View {
             HStack {
                 if let onBack {
                     Button(action: onBack) {
-                        Image(systemName: "chevron.left").font(.body.weight(.semibold)).frame(width: 44, height: 44)
+                        Image(systemName: "chevron.left").font(.body.weight(.semibold)).dynamicTypeSize(...DynamicTypeSize.xxxLarge).frame(width: 44, height: 44)
                     }
                     .foregroundStyle(SipColor.ink)
                     .sipGlass(.light, in: .circle)
@@ -79,23 +89,44 @@ struct OnboardingTopBar: View {
         }
         .frame(minHeight: 44)
         .padding(.horizontal, SipSpace.floatingMargin)
-        .padding(.top, 4)
+        // S0103 to S0107 draw the back button at y 58, 4 pt into the top safe area.
+        .padding(.top, -4)
     }
 }
 
 /// A step's title and line on the sky.
 struct OnboardingHeading: View {
+    /// A line break in the title puts it where the pack breaks it; the system would balance the lines.
     let title: String
     let detail: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: SipSpace.s) {
-            Text(title).sipText(.largeTitle).foregroundStyle(SipColor.ink)
+            // 30 pt as S0103 to S0107 draw it (5.2 lists 28; D-74).
+            Text(title).sipText(.pageTitle).foregroundStyle(SipColor.ink)
                 .accessibilityAddTraits(.isHeader)
             Text(detail).sipText(.body).foregroundStyle(SipColor.textSecondary)
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .skyTextGround()
+    }
+}
+
+extension View {
+    /// Text that stands on the sky runs down over the water at accessibility sizes, so there it gets a light card.
+    func skyTextGround() -> some View { modifier(SkyTextGround()) }
+}
+
+private struct SkyTextGround: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        if typeSize.isAccessibilitySize {
+            content.padding(SipSpace.l).sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
+        } else {
+            content
+        }
     }
 }
 
@@ -117,9 +148,25 @@ struct OnboardingFooter: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.horizontal, SipSpace.floatingMargin)
+        .padding(.horizontal, SipSpace.margin)
         .padding(.bottom, SipSpace.m)
         .onboardingScrim()
+    }
+}
+
+/// A step's scrolling content, pushed to the bottom of the space when it fits, so cards sit in the water
+/// just above the footer as the pack draws them (S0104, S0107). Larger text scrolls instead.
+struct OnboardingBottomScroll<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) { content }
+                    .frame(minHeight: proxy.size.height, alignment: .top)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
     }
 }
 
@@ -158,9 +205,10 @@ struct SplashIntroView: View {
             TimelineView(.animation(paused: still || reduceMotion)) { timeline in
                 let t = still ? Self.length : timeline.date.timeIntervalSince(begin)
                 ZStack {
-                    if !reduceMotion && !still { drop(t, surface: surface, width: size.width) }
+                    if still { poster(surface: surface, width: size.width) }
+                    else if !reduceMotion { drop(t, surface: surface, width: size.width) }
                     wordmark(t)
-                        .position(x: size.width / 2, y: surface * 0.62)
+                        .position(x: size.width / 2, y: surface * 0.56)
                     Color("LaunchBackground")
                         .opacity(still ? 0 : max(0, 1 - t / 0.3))
                         .allowsHitTesting(false)
@@ -197,17 +245,32 @@ struct SplashIntroView: View {
         let k = reduceMotion ? min(1, t / 0.4) : min(1, max(0, (t - 0.7) / 0.4))
         let settle = 1 - pow(1 - k, 3)
         return Text("sip")
-            .sipText(SipTextStyle(size: 92, weight: .heavy, relativeTo: .largeTitle, tracking: -0.02))
+            .sipText(SipTextStyle(size: 112, weight: .heavy, relativeTo: .largeTitle, tracking: -0.02))
             .foregroundStyle(SipColor.action)
             .opacity(k)
             .scaleEffect(reduceMotion ? 1 : 1.06 - 0.06 * settle)
     }
 
+    private var dropImage: some View {
+        Image(systemName: "drop.fill").font(.system(size: 50))
+            .foregroundStyle(LinearGradient(colors: [SipColor.surfaceAqua, SipColor.action], startPoint: .top, endPoint: .bottom))
+    }
+
+    /// Gallery stills (S0101): the pack's poster frame, the drop above the water and the rings on it at once.
+    @ViewBuilder private func poster(surface: CGFloat, width: CGFloat) -> some View {
+        dropImage.position(x: width / 2, y: surface - 94)
+        ForEach(0..<3, id: \.self) { i in
+            Ellipse().stroke(.white.opacity([0.9, 0.5, 0.3][i]), lineWidth: [3, 1.5, 1][i])
+                .frame(width: [90, 170, 255][i], height: [12, 22, 30][i])
+                .position(x: width / 2, y: surface)
+        }
+    }
+
     @ViewBuilder private func drop(_ t: Double, surface: CGFloat, width: CGFloat) -> some View {
         let fall = min(1, max(0, (t - 0.15) / (Self.impactAt - 0.15)))
         if fall < 1 {
-            Image(systemName: "drop.fill").font(.system(size: 30)).foregroundStyle(SipColor.action)
-                .position(x: width / 2, y: surface * 0.55 + (surface * 0.45 - 14) * fall * fall)
+            dropImage
+                .position(x: width / 2, y: surface * 0.55 + (surface * 0.45 - 18) * fall * fall)
                 .opacity(fall > 0 ? 1 : 0)
         }
         ForEach(0..<3, id: \.self) { i in
@@ -228,32 +291,45 @@ struct WelcomeView: View {
     let onStart: () -> Void
 
     var body: some View {
+        // Stacked, not inset: large text must stop above the footer, not scroll on behind its words.
+        VStack(spacing: 0) {
+        FitOrScroll {
         VStack(alignment: .leading, spacing: SipSpace.m) {
+            VStack(alignment: .leading, spacing: SipSpace.m) {
             Text("sip")
-                .sipText(SipTextStyle(size: 52, weight: .heavy, relativeTo: .largeTitle, tracking: -0.02))
+                .sipText(SipTextStyle(size: 76, weight: .heavy, relativeTo: .largeTitle, tracking: -0.02))
                 .foregroundStyle(SipColor.action)
                 .accessibilityAddTraits(.isHeader)
+            // Narrowed so the line breaks after "glass", as S0102 draws it.
             Text("Every glass grows a reef.").sipText(.largeTitle).foregroundStyle(SipColor.ink)
+                .frame(maxWidth: 260, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
+            // S0102 sets the promise with open leading.
             Text("Sip learns your day, nudges at the right moment, and turns each drink into something alive.")
-                .sipText(.body).foregroundStyle(SipColor.textSecondary)
+                .sipText(.body)
+                .lineSpacing(5)
+                .foregroundStyle(SipColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+            }
+            .skyTextGround()
             Spacer(minLength: 0)
-            HStack(spacing: 6) {
-                Circle().fill(SipColor.action).frame(width: 6, height: 6).accessibilityHidden(true)
-                Text("A Blue Tang joined your reef").sipText(.caption).foregroundStyle(SipColor.ink)
+            HStack(spacing: 8) {
+                Circle().fill(SipColor.action).frame(width: 8, height: 8).accessibilityHidden(true)
+                Text("A Blue Tang joined your reef").sipText(.tag).foregroundStyle(SipColor.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
             .sipGlass(.lightSolid, in: .capsule)
             .frame(maxWidth: .infinity)
-            .padding(.bottom, SipSpace.xl)
+            // Mid-water, as S0102 places it; gives way first when text is large.
+            Spacer(minLength: 0).frame(maxHeight: 120)
         }
-        .padding(.horizontal, SipSpace.floatingMargin)
-        .padding(.top, SipSpace.l)
-        .safeAreaInset(edge: .bottom) {
-            OnboardingFooter(title: "Get started", id: "02.getStarted",
-                             note: "No account needed. Your data stays on your iPhone.", action: onStart)
+        .padding(.horizontal, 28)
+        .padding(.top, SipSpace.m)
+        }
+        OnboardingFooter(title: "Get started", id: "02.getStarted",
+                         note: "No account needed. Your data stays on your iPhone.", action: onStart)
         }
         .accessibilityIdentifier("screen.02")
     }
@@ -276,21 +352,28 @@ struct GoalSetupView: View {
                 VStack(alignment: .leading, spacing: SipSpace.l) {
                     OnboardingHeading(title: "Your daily goal",
                                       detail: "Sip works it out from you and your day. Change it any time.")
+                        .padding(.horizontal, SipSpace.xs)
+                    // The number stands on the water as on Today (S0103).
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("A day · about \(goal / profile.glassML) glasses").sipText(.footnote).foregroundStyle(SipColor.textSecondary)
+                        Text("A day · about \(goal / profile.glassML) glasses").sipText(.body).foregroundStyle(SipColor.textSecondary)
+                            .padding(.leading, SipSpace.s)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(goal.formatted()).sipText(.heroNumber).monospacedDigit()
                                 .contentTransition(.numericText(value: Double(goal)))
                                 .minimumScaleFactor(0.5).lineLimit(1)
-                            Text("ml").sipText(.heroUnit)
+                            Text("ml").sipText(.statValue)
                         }
+                        .padding(.leading, SipSpace.xs)
                         .foregroundStyle(SipColor.ink)
                         .animation(SipMotion.tap, value: goal)
                     }
+                    .skyTextGround()
+                    .padding(.top, 48)
+                    .padding(.bottom, 6)
                     .accessibilityElement(children: .combine)
                     GoalInputsForm()
                         .padding(SipSpace.l)
-                        .sipGlass(.lightSolid, in: .rect(cornerRadius: SipRadius.glassCard))
+                        .sipGlass(.light, in: .rect(cornerRadius: SipRadius.glassCard))
                         .environment(\.colorScheme, .light)
                 }
                 .padding(.horizontal, SipSpace.floatingMargin)
@@ -304,48 +387,59 @@ struct GoalSetupView: View {
     }
 }
 
-/// Weight, activity and climate inputs, shared by 03 and 52.
-struct GoalInputsForm: View {
+/// Weight, activity and climate inputs on S0103's glass card.
+private struct GoalInputsForm: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         let profile = model.profile
-        VStack(alignment: .leading, spacing: SipSpace.l) {
-            SectionHeader(title: "Weight")
-            HStack {
+        VStack(alignment: .leading, spacing: SipSpace.m) {
+            HStack(spacing: SipSpace.xs) {
+                label("Weight")
+                Spacer(minLength: SipSpace.s)
                 stepButton("minus", label: "Less weight") { $0.weightKg = max(30, $0.weightKg - 1) }
-                Spacer()
-                Text("\(Int(profile.weightKg)) kg").font(SipFont.title).monospacedDigit()
-                    .foregroundStyle(SipColor.textPrimary)
-                    .contentTransition(.numericText(value: profile.weightKg))
-                Spacer()
+                weight(profile)
                 stepButton("plus", label: "More weight") { $0.weightKg = min(200, $0.weightKg + 1) }
             }
-            .padding(SipSpace.s)
-            .background(SipColor.surfaceRaised, in: .rect(cornerRadius: SipRadius.card))
             .accessibilityElement(children: .contain)
-            .accessibilityAdjustableAction { direction in
-                model.updateProfile {
-                    $0.weightKg = direction == .increment ? min(200, $0.weightKg + 1) : max(30, $0.weightKg - 1)
-                }
-            }
+            .accessibilityAdjustableAction(adjustWeight)
 
-            SectionHeader(title: "Activity")
-            HStack(spacing: SipSpace.s) {
-                ForEach(Activity.allCases, id: \.self) { a in
-                    SipChip(title: a.displayName, selected: profile.activity == a) {
-                        withAnimation(SipMotion.tap) { model.updateProfile { $0.activity = a } }
+            VStack(alignment: .leading, spacing: SipSpace.s) {
+                label("Activity")
+                HStack(spacing: SipSpace.s) {
+                    ForEach(Activity.allCases, id: \.self) { a in
+                        SipChip(title: a.displayName, selected: profile.activity == a) {
+                            withAnimation(SipMotion.tap) { model.updateProfile { $0.activity = a } }
+                        }
                     }
                 }
             }
-            SectionHeader(title: "Where you live")
-            HStack(spacing: SipSpace.s) {
-                ForEach(Climate.allCases, id: \.self) { c in
-                    SipChip(title: c.displayName, selected: profile.climate == c) {
-                        withAnimation(SipMotion.tap) { model.updateProfile { $0.climate = c } }
+            VStack(alignment: .leading, spacing: SipSpace.s) {
+                label("Where you live")
+                HStack(spacing: SipSpace.s) {
+                    ForEach(Climate.allCases, id: \.self) { c in
+                        SipChip(title: c.displayName, selected: profile.climate == c) {
+                            withAnimation(SipMotion.tap) { model.updateProfile { $0.climate = c } }
+                        }
                     }
                 }
             }
+        }
+    }
+
+    private func label(_ title: String) -> some View {
+        Text(title).sipText(.body).foregroundStyle(SipColor.textSecondary).accessibilityAddTraits(.isHeader)
+    }
+
+    private func weight(_ profile: Profile) -> some View {
+        Text("\(Int(profile.weightKg)) kg").monospacedDigit().sipText(.quickAdd)
+            .foregroundStyle(SipColor.textPrimary)
+            .contentTransition(.numericText(value: profile.weightKg))
+    }
+
+    private func adjustWeight(_ direction: AccessibilityAdjustmentDirection) {
+        model.updateProfile {
+            $0.weightKg = direction == .increment ? min(200, $0.weightKg + 1) : max(30, $0.weightKg - 1)
         }
     }
 
@@ -353,8 +447,12 @@ struct GoalInputsForm: View {
         Button {
             withAnimation(SipMotion.tap) { model.updateProfile(change) }
         } label: {
-            Image(systemName: symbol).font(.headline).frame(width: 44, height: 44)
-                .background(SipColor.surface, in: .circle)
+            // The circle is 36 pt (S0103) inside the 44 pt target.
+            Image(systemName: symbol).font(.headline)
+                .frame(width: 36, height: 36)
+                .background(SipColor.ink.opacity(0.06), in: .circle)
+                .frame(width: 44, height: 44)
+                .contentShape(.circle)
         }
         .buttonRepeatBehavior(.enabled)
         .accessibilityLabel(label)

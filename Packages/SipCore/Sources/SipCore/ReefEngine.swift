@@ -11,12 +11,12 @@ public enum UnlockRule: Sendable, Equatable {
 
     public var description: String {
         switch self {
-        case .firstGlass: "Log your first glass."
-        case .beforeHour(let h): "Log a glass before \(h) AM."
-        case .goalDays(let n): "Reach your goal on \(n) day\(n == 1 ? "" : "s")."
-        case .goalStreak(let n): "Hit your goal \(n) days running."
-        case .challengePrize(let name): "Win the \(name) challenge."
-        case .plusWelcome: "A welcome gift with Sip Plus."
+        case .firstGlass: "Log your first glass of the day"
+        case .beforeHour(let h): "Log a glass before \(h) AM"
+        case .goalDays(let n): "Reach your goal on \(n) day\(n == 1 ? "" : "s")"
+        case .goalStreak(let n): "Hit your goal \(n) days running"
+        case .challengePrize(let name): "Win the \(name) challenge"
+        case .plusWelcome: "A welcome gift with Sip Plus"
         }
     }
 }

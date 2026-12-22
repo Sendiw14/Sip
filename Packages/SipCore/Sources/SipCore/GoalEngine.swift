@@ -91,7 +91,10 @@ public enum GoalEngine {
         let kg = min(max(input.weightKg, 30), 200)
         let body = Int((kg * Double(SipConfig.bodyMLPerKg.value)).rounded())
         let hot = (input.hotDayExtraOn ? input.forecastMaxC.map(hotDayExtra(maxTempC:)) : nil) ?? 0
-        let total = min(max(round50(body + input.activity.adderML + input.climate.adderML + hot), floor), ceiling)
+        func goalML(_ extra: Int) -> Int { min(max(round50(body + input.activity.adderML + input.climate.adderML + extra), floor), ceiling) }
+        let total = goalML(hot)
+        // What the heat really added: at the floor and the ceiling that is less than the forecast's extra.
+        let added = total - goalML(0)
 
         var lines = ["Body, \(Int(kg)) kg x \(SipConfig.bodyMLPerKg.value) ml = \(ml(body))"]
         let activityAdder = input.activity.adderML
@@ -102,13 +105,13 @@ public enum GoalEngine {
         lines.append(climateAdder == 0
                      ? "\(input.climate.displayName) place: Included"
                      : "\(input.climate.displayName) place: +\(ml(climateAdder))")
-        if hot > 0 {
-            lines.append("Hot day extra: +\(ml(hot)) today")
+        if added > 0 {
+            lines.append("Hot day extra: +\(ml(added)) today")
         } else {
             lines.append("Hot day extra: only on hot days, up to \(ml(SipConfig.hotDayCapML.value))")
         }
         lines.append("\(ml(total)) a day, rounded")
-        return GoalResult(goalML: total, source: .computed, hotDayML: hot, lines: lines)
+        return GoalResult(goalML: total, source: .computed, hotDayML: added, lines: lines)
     }
 
     private static func ml(_ value: Int) -> String { "\(value.formatted()) ml" }

@@ -31,7 +31,8 @@ final class TokenContrastTests: XCTestCase {
         Pair(name: "white on action (primary button)", text: .white, background: SipColor.action),
         Pair(name: "ink on water (accent button)", text: SipColor.ink, background: SipColor.accentWater),
         Pair(name: "white on danger (17 pt bold only)", text: .white, background: SipColor.danger, minimum: 3),
-        Pair(name: "mint text on white", text: SipColor.mintText, background: .white),
+        // The card is white in light. In dark, mint text is drawn on the dark card only: onboarding stays light (D-113).
+        Pair(name: "mint text on card", text: SipColor.mintText, background: SipColor.card),
         Pair(name: "white on abyss (dark glass, solid)", text: .white, background: SipColor.abyss),
         Pair(name: "secondary text on raised list page (TU5.03)", text: SipColor.textSecondary, background: SipColor.surfaceRaised),
         Pair(name: "sky secondary text on card (TU5.04)", text: SipColor.textOnSkySecondary, background: SipColor.card),

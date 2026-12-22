@@ -31,3 +31,19 @@ final class TodayFlowTests: XCTestCase {
         XCTAssertLessThan(each, .milliseconds(50), "a log took \(each)")
     }
 }
+
+/// TU7c.G: every GoalEngine line splits into the pack's row (title, working, value) without losing a number.
+@MainActor
+final class GoalExplainerRowTests: XCTestCase {
+    func testRows() {
+        let lines = GoalEngine.goal(GoalInput(weightKg: 63, activity: .active, climate: .warm)).lines
+        let rows = lines.map(GoalExplainerView.row)
+        XCTAssertEqual(rows[0].title, "Body"); XCTAssertEqual(rows[0].detail, "63 kg x 35 ml"); XCTAssertEqual(rows[0].value, "2,205 ml")
+        XCTAssertEqual(rows[1].title, "Activity"); XCTAssertEqual(rows[1].detail, "Active"); XCTAssertEqual(rows[1].value, "+300 ml")
+        XCTAssertEqual(rows[2].title, "Warm place"); XCTAssertNil(rows[2].detail); XCTAssertEqual(rows[2].value, "Included")
+        XCTAssertEqual(rows[3].title, "Hot day extra"); XCTAssertEqual(rows[3].detail, "Only on hot days"); XCTAssertEqual(rows[3].value, "up to 400 ml")
+        XCTAssertEqual(rows[4].title, "Rounded"); XCTAssertEqual(rows[4].value, "2,500 ml")
+        let doctor = GoalExplainerView.row(GoalEngine.goal(GoalInput(weightKg: 63, activity: .active, climate: .warm, doctorLimitML: 2_000)).lines[0])
+        XCTAssertEqual(doctor.title, "Set by your doctor"); XCTAssertEqual(doctor.value, "2,000 ml a day")
+    }
+}

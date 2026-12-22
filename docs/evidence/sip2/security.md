@@ -26,5 +26,5 @@ A read-only review of `git diff 3cecb69..HEAD` (pre-upgrade baseline to U7), 202
 
 - **Fixed:** `-SipClock` pinned the clock even without a fixture, so a run on the real store could stamp real drinks with a wrong time. It now applies only with a fixture, like `-SipPlus` and `-SipOffline`. The finding predates the upgrade.
 - **Open, owner:** the Privacy policy links in Settings and on the paywall point to `https://example.com/sip/privacy`, a placeholder. They need the real URL before release.
-- **Open, low:** `-SipFixture` and `-SipGallery` are read in Release builds too. With a fixture the store is in memory, so no real data is touched. `-SipGallery` alone shows design pages over the real store, and those pages do not write. They are kept for evidence runs; they could be wrapped in `#if DEBUG` before release.
+- **Fixed in U7d:** the fixture and Gallery launch arguments were read in Release builds too. They now work in Debug builds only (D-118), checked by launching a Release build with them on the simulator.
 - **Not checked in depth:** that device motion stops when the tilt screen closes; the Core Haptics engine lifecycle; the Watch ledger path.

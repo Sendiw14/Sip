@@ -64,9 +64,9 @@ final class ReefWorld {
         flock = ReefFlock(seed: Self.seed, fishCount: 0, foundIDs: [], cap: SipConfig.fishDrawCap.value)
     }
 
-    static func fromLaunchArguments(_ defaults: UserDefaults = .standard) -> ReefWorld {
-        let time = defaults.object(forKey: "SipSceneTime").map { _ in defaults.double(forKey: "SipSceneTime") }
-        let lighting: SceneLighting? = switch defaults.string(forKey: "SipLighting") {
+    static func fromLaunchArguments(_ defaults: UserDefaults? = LaunchOptions.arguments) -> ReefWorld {
+        let time = defaults?.object(forKey: "SipSceneTime").flatMap { _ in defaults?.double(forKey: "SipSceneTime") }
+        let lighting: SceneLighting? = switch defaults?.string(forKey: "SipLighting") {
         case "day": .day
         case "hot": .hot
         case "night": .night

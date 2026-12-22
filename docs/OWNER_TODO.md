@@ -9,7 +9,7 @@ Device checks and decisions only the owner can make (upgrade prompt section 15).
 | Any time | Decide the art for the ten fallback species and the found Sea Turtle (list below; the prompt says eleven, the reef engine has ten without art): have them drawn in the Sip 2.0 style and delivered as SVG sets in the format of Appendix B, or ship with the fallback. A new set needs a manifest entry and `python3 -I scripts/import_art.py`, no code change. | Open |
 | Gate B | Look at the derived dawn and dusk sky and the two derived reef themes in the Gallery: launch with `-SipFixture figmaDay -SipGallery lightings` and `-SipGallery themes`. | Open (shown from U1) |
 | Gate C | Walk the Gallery in light and dark and approve the derived rules (section "Gate C" below). | Open |
-| Gate D | Read `docs/evidence/sip2/gate-D.md`; approve or change D-31 to D-67; decide on fidelity notes for the 69 screens and the placeholder privacy URL. | Open |
+| Gate D | Read `docs/evidence/sip2/gate-D.md`; approve or change D-31 to D-121, including the accepted differences on 68 of the 69 screens; decide the placeholder privacy URL. | Open |
 | Gate B | Install the build on a phone and try the list in "Gate B: try Today on your phone" below. | Open: no sign-off recorded; U3 to U7 went ahead on "keep going" |
 | Before release | A dietitian or doctor reviews the drink factors, goal constants and the too-much-water limit. Set real prices and any trial in App Store Connect. Measure frame pacing, memory and energy with Instruments on a phone. Test widgets and the Live Activity on a locked phone. | Open |
 
@@ -57,7 +57,7 @@ What to try, and what to tell me about how it feels (haptics, tilt and smoothnes
 These were built and checked on the simulator only. How they feel is Unverified until tried on a phone (U-10).
 
 1. Fresh install: the launch screen is the sky colour, then the splash drop lands with one light tap and the wordmark settles (M-15). Tap the splash to skip it.
-2. Onboarding: Get started, set a goal, Start sipping, Continue, Not now, Log your first glass. Back on the goal step goes back.
+2. Onboarding: Get started, set a goal, Start sipping, Continue, Not now, Log my first glass. Back on the goal step goes back.
 3. Plus paywall: the price lines and the trial line read right for your App Store Connect products. Buying Plus shows the day sky turning to night with the Moon Jelly and one success tap (M-19).
 4. Duo: Send a splash shows a ripple (M-17). Pearls: drag the pearl, it keeps turning and settles with a tick (M-18).
 5. Tilt to pour: tip the phone and the water rises with the number on its surface; level it and the pour stops.

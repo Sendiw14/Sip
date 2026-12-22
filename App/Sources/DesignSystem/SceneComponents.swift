@@ -61,18 +61,17 @@ struct HeroNumber: View {
     private var unitText: some View { Text(unit).sipText(.heroUnit) }
 }
 
-/// "58%" in Sip Blue Bold 17 and "1,050 ml to go" in body; at zero "Fresh day" and the goal.
+/// "58%" in Sip Blue Bold 17 and "1,050 ml to go" in body; at zero "Fresh day" and the whole goal to go.
 struct HeroLabel: View {
     let percent: Int
     let remaining: String
-    let goal: String
     var onWater = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             if percent == 0 {
                 Text("Fresh day").sipText(.button).foregroundStyle(onWater ? .white : SipColor.action)
-                Text("Goal \(goal)").sipText(.body).foregroundStyle(onWater ? .white.opacity(0.85) : SipColor.textSecondary)
+                Text("\(remaining) to go").sipText(.body).foregroundStyle(onWater ? .white.opacity(0.85) : SipColor.textSecondary)
             } else {
                 Text("\(percent)%").sipText(.button).monospacedDigit().foregroundStyle(onWater ? .white : SipColor.action)
                     .contentTransition(.numericText(value: Double(percent)))
@@ -101,19 +100,33 @@ struct PaceChip: View {
     }
 }
 
-/// Dashed goal line at the goal height with "Goal · 2,500 ml" right-aligned above it.
+/// Light dashed goal line at the goal height with "Goal · 2,500 ml" at its right end, on the same row.
 struct GoalLine: View {
     let label: String
-    /// Ink on day skies, white at night (lighting decides).
+    /// The label opens "Why this goal". Only the label is the link; the dashed line beside it is decoration.
+    var opensExplainer = false
+    /// Ink on day skies, white at night (lighting decides). The label keeps it; the line is a quieter share of it.
     var color: Color = SipColor.ink.opacity(0.55)
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 4) {
-            Text(label).sipText(.goalLabel).foregroundStyle(color)
-            Line().stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: [5, 5])).frame(height: 1.5)
-                .accessibilityHidden(true)
+        HStack(spacing: 8) {
+            // At accessibility sizes the label needs the whole width, and wraps.
+            if !typeSize.isAccessibilitySize {
+                Line().stroke(color.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [3, 4])).frame(height: 1)
+                    .accessibilityHidden(true)
+            }
+            if opensExplainer {
+                NavigationLink(value: Route.goalExplainer) { text.frame(minWidth: 44, minHeight: 44).contentShape(.rect) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Shows why your goal is this amount")
+            } else {
+                text
+            }
         }
     }
+
+    private var text: some View { Text(label).sipText(.goalLabel).foregroundStyle(color).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true) }
 
     private struct Line: Shape {
         func path(in rect: CGRect) -> Path {
@@ -151,10 +164,12 @@ struct GlassCard: View {
     var subtitle: String?
     var recipe: SipGlass = .light
     var showsChevron = true
+    /// The icon tile's accent when it is not Sip Blue (the sun on the hot-day card).
+    var accent: Color?
 
     var body: some View {
         HStack(spacing: SipSpace.m) {
-            IconTile(symbol: symbol, accent: recipe == .dark ? .white : SipColor.action)
+            IconTile(symbol: symbol, accent: accent ?? (recipe == .dark ? .white : SipColor.action))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).sipText(.rowTitle)
                 if let subtitle { Text(subtitle).sipText(.footnote) }
@@ -233,11 +248,20 @@ struct ListCard<Content: View>: View {
 struct WaterColumn: View {
     let level: Double
     var corner: CGFloat = 12
+    /// The colour at the bottom of the water; S0401 draws today's unfinished column lighter.
+    var bottom: Color = SipColor.deep
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            SipColor.textPrimary.opacity(0.05)
-            WaveFill(level: level, amplitude: 2).fill(WaterFill.gradient)
+        // S0401: the gradient runs over the water, aqua at its surface to deep at the floor, whatever the level.
+        GeometryReader { g in
+            ZStack(alignment: .bottom) {
+                SipColor.textPrimary.opacity(0.05)
+                // Hidden at zero, so an empty column has no sliver of wave at its foot (S0402).
+                WaveFill(level: 1, amplitude: 2)
+                    .fill(LinearGradient(colors: [SipColor.surfaceAqua, bottom], startPoint: .top, endPoint: .bottom))
+                    .frame(height: g.size.height * min(max(level, 0), 1))
+                    .opacity(level > 0 ? 1 : 0)
+            }
         }
         .clipShape(.rect(cornerRadius: corner))
         .accessibilityHidden(true)
@@ -278,10 +302,17 @@ struct VolumeDial: View {
     @Binding var volume: Int
     var range: ClosedRange<Int> = 50...1500
     /// Points per 10 ml step.
-    private let spacing: CGFloat = 8
+    private static let spacing: CGFloat = 8
     @State private var dragStart: Int?
 
+    /// The 10 ml detent a drag of `translation` points from `start` rests on. Each new value is one selection tick.
+    static func detent(from start: Int, translation: CGFloat, in range: ClosedRange<Int>) -> Int {
+        let steps = Int((-translation / spacing).rounded())
+        return min(max(start + steps * 10, range.lowerBound), range.upperBound)
+    }
+
     var body: some View {
+        let spacing = Self.spacing
         GeometryReader { proxy in
             let mid = proxy.size.width / 2
             Canvas { context, size in
@@ -304,8 +335,7 @@ struct VolumeDial: View {
             .gesture(DragGesture(minimumDistance: 2).onChanged { g in
                 let start = dragStart ?? volume
                 dragStart = start
-                let steps = Int((-g.translation.width / spacing).rounded())
-                volume = min(max(start + steps * 10, range.lowerBound), range.upperBound)
+                volume = Self.detent(from: start, translation: g.translation.width, in: range)
             }.onEnded { _ in dragStart = nil })
         }
         .frame(height: 44)
@@ -368,15 +398,18 @@ extension ButtonStyle where Self == GlassCapsuleButtonStyle {
 /// bottom so the text stays legible (U-08). Uses its own world with up to three of the person's found species.
 struct StoryBackdrop: View {
     @Environment(AppModel.self) private var model
-    var camera: SceneCamera = .dive(0.7)
+    /// Near the garden: the reef at the foot, open water with shafts above, no surface band (S0405, S0406).
+    var camera: SceneCamera = .dive(0.92)
     @State private var world = ReefWorld.fromLaunchArguments()
 
     var body: some View {
         ZStack {
             SceneView(camera: camera, lighting: .day, corals: 4)
-            LinearGradient(stops: [.init(color: Color(hex: 0x0B2A6B).opacity(0.6), location: 0),
-                                   .init(color: Color(hex: 0x0B2A6B).opacity(0.4), location: 0.55),
-                                   .init(color: Color(hex: 0x0B2A6B).opacity(0.55), location: 1)],
+            // A sapphire veil (the reef's own #0E47AC) keeps the water blue, not grey, while white text over it
+            // measures about 4.9:1 at the brightest shaft (U-08); lighter at the foot so the reef shows.
+            LinearGradient(stops: [.init(color: Color(hex: 0x0E47AC).opacity(0.7), location: 0),
+                                   .init(color: Color(hex: 0x0E47AC).opacity(0.5), location: 0.55),
+                                   .init(color: Color(hex: 0x0E47AC).opacity(0.25), location: 1)],
                            startPoint: .top, endPoint: .bottom)
         }
         .environment(world)
