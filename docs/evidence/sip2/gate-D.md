@@ -93,14 +93,17 @@ Mint Wrasse, Coral Puff, Night Tetra, Sea Glass, Reef Ray, Lantern Fish, Amber G
 2. **Accessibility audit.** It does not pass on every screen (11.4): there are 91 issues, held by the ratchet. Most are the type scale's Dynamic Type flag on `sipText` and known false positives.
 3. **Gates B and C.** No owner sign-off is recorded.
 4. **U1 verify log.** It is incomplete; U1 is listed as Partially verified.
-5. **Missing test.** There is no test for the dial haptic detents (TU2.07).
+5. **Dial haptics.** Closed in U7d: `Tests/VolumeDialTests.swift` counts one step for each 10 ml detent. The real haptic is Unverified until tried on a phone.
 6. **Contrast sweep coverage.** The probe swept 7 of about 35 scene and sheet ids across lightings (`u7/accessibility.md`).
-7. **Never presented.** `LedgerConflictSheet` (77) is never shown anywhere.
-8. **Share card units.** The rendered share card ignores ounces.
+7. **Never presented.** `LedgerConflictSheet` (77) is never shown anywhere: the Watch does not send its list, and a union by id always decides (D-119).
+8. **Share card units.** Closed in U7d (D-116).
 9. **Privacy policy links.** They point to the placeholder `https://example.com/sip/privacy` (`security.md`).
-10. **Medium widget at 100 percent.** The wave can touch the number.
+10. **Medium widget at 100 percent.** Closed in U7d for standard text (D-117). At the largest standard text size the number still meets the wave on the smallest widget (321 by 148 pt). StandBy can cut a long total to "1,…" at 148 by 148 pt.
 11. **Watch complication.** It has no simulator capture.
-12. **Release launch arguments.** `-SipFixture` and `-SipGallery` work in Release builds. A fixture uses an in-memory store.
+12. **Release launch arguments.** Closed in U7d (D-118). The Gallery code still ships in the binary, but nothing opens it.
+13. **Apple Health.** Only drinks logged or edited in the iPhone app are written to Apple Health. Drinks from the Watch, widgets, Siri and controls are not. Found by reading the code in U7d; not changed.
+14. **Watch on real devices.** Undo and early drinks are fixed in code and tested on the merge (D-119), but no real Watch and iPhone pair was used.
+15. **667 pt screens.** At the largest standard text size, the second line of the undo message goes under the tab bar on Today. Undo stays reachable.
 
 ## Owner steps in order
 

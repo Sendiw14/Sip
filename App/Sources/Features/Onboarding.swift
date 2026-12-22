@@ -292,7 +292,7 @@ struct WelcomeView: View {
 
     var body: some View {
         // Stacked, not inset: large text must stop above the footer, not scroll on behind its words.
-        VStack(spacing: SipSpace.s) {
+        VStack(spacing: 0) {
         FitOrScroll {
         VStack(alignment: .leading, spacing: SipSpace.m) {
             VStack(alignment: .leading, spacing: SipSpace.m) {
