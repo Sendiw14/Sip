@@ -16,6 +16,7 @@ Native water tracking for **iPhone + Apple Watch**. Built with SwiftUI, connecte
   <img src="https://img.shields.io/badge/iOS-26%2B-0B57D0?style=for-the-badge&logo=apple&logoColor=white" alt="iOS 26 or later" />
   <img src="https://img.shields.io/badge/watchOS-26%2B-4FC3F7?style=for-the-badge&logo=apple&logoColor=0B1220" alt="watchOS 26 or later" />
   <img src="https://img.shields.io/badge/Swift-6-FF7A59?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-A08CEB?style=for-the-badge" alt="MIT license" /></a>
 </p>
 
 <p>
@@ -212,7 +213,8 @@ Sip/
 ├── docs/                     Decisions, status and test evidence
 ├── scripts/                  Verification and asset tooling
 ├── project.yml               XcodeGen source of truth
-└── Sip.xcodeproj/            Committed Xcode project
+├── Sip.xcodeproj/            Committed Xcode project
+└── LICENSE                   MIT license
 ```
 
 </details>
@@ -264,7 +266,7 @@ scripts/verify.sh full    # adds the Watch build, UI tests, accessibility audit 
 
 ## Project status
 
-**Active development / pre-release.**
+**Open-source project · Active development / pre-release.**
 
 The planned features are built and checked on simulators. Sip is **not yet ready for App Store submission**. Outstanding items include testing on a real iPhone and Watch, Duo between two iCloud accounts, registered identifiers, prices, a live privacy policy page, a professional review of the goal and safety limits, and final art for some reef species.
 
@@ -281,11 +283,11 @@ The planned features are built and checked on simulators. Sip is **not yet ready
 | [Final gate report](docs/evidence/sip2/gate-D.md) | Measurements, known defects and limits |
 | [Assets](docs/ASSETS.md) | Artwork and its sources |
 
-## Creator
+## Creator & license
 
 **Created and maintained by [Sendiw (@Sendiw14)](https://github.com/Sendiw14).**
 
-© 2026 Sendiw14.
+Sip is open source under the [MIT License](LICENSE). © 2026 Sendiw14.
 
 ---
 
